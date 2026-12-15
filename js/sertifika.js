@@ -47,7 +47,7 @@ const Sertifika = (() => {
     c.fillText(metin, G / 2, y);
   }
 
-  /** bilgi: { isim, yuzde, unvan, hucre, seviye, puan, tarih, bitti } */
+  /** bilgi: { isim, yuzde, unvan, hucre, seviye, puan, tarih, bitti, ikiHucre } */
   async function ciz(canvas, bilgi) {
     const renk = RENK[bilgi.hucre];
     const resimler = await Promise.all(['cekirdek', bilgi.hucre === 'bitki' ? 'kloroplast' : 'sentrozom', 'mitokondri', 'golgi'].map(resim));
@@ -68,7 +68,7 @@ const Sertifika = (() => {
     sigdir(c, bilgi.isim || 'Hücre Araştırmacısı', 450, 92, 800, 1240);
     c.fillStyle = '#231A45';
     const tip = bilgi.hucre === 'bitki' ? 'Bitki' : 'Hayvan';
-    sigdir(c, bilgi.bitti ? `${tip} hücresini aşağıdaki başarıyla kurdu:` : `${tip} hücresi oyununda bu başarıyı gösterdi:`, 530, 38, 500, 1240);
+    sigdir(c, bilgi.ikiHucre ? 'Bitki ve hayvan hücresini aşağıdaki başarıyla kurdu:' : bilgi.bitti ? `${tip} hücresini aşağıdaki başarıyla kurdu:` : `${tip} hücresi oyununda bu başarıyı gösterdi:`, 530, 38, 500, 1240);
     c.fillStyle = renk.koyu;
     sigdir(c, `%${bilgi.yuzde}`, 735, 200, 800, 900);
     c.fillStyle = '#231A45';

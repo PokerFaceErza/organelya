@@ -1,0 +1,38 @@
+{
+  "surum": "1.0",
+  "sorular": {
+    "ortaokul": [
+      { "id": "o1", "konu": "gorev", "organel": "mitokondri", "soru": "Çok fazla enerji harcayan bir hücrede hangi organelin sayısının fazla olmasını beklersin?", "dogru": "Mitokondri", "yanlis": ["Golgi aygıtı", "Koful", "Sentrozom"] },
+      { "id": "o2", "konu": "gorev", "organel": "ribozom", "soru": "Hücrede proteinler hangi yapıda üretilir?", "dogru": "Ribozom", "yanlis": ["Lizozom", "Koful", "Sentrozom"] },
+      { "id": "o3", "konu": "gorev", "organel": "lizozom", "soru": "Bir hayvan hücresinde yaşlanmış organeller parçalanamıyor. Hangi organel görevini yapamıyor olabilir?", "dogru": "Lizozom", "yanlis": ["Ribozom", "Sentrozom", "Golgi aygıtı"] },
+      { "id": "o4", "konu": "gorev", "organel": "cekirdek", "soru": "Kalıtım bilgisini taşıyan ve hücreyi yöneten yapı hangisidir?", "dogru": "Çekirdek", "yanlis": ["Koful", "Golgi aygıtı", "Endoplazmik retikulum"] },
+      { "id": "o5", "konu": "gorev", "organel": "golgi", "soru": "Hücrede üretilen bir madde paketlenip hücre dışına gönderilecek. Bu işi hangi organel yapar?", "dogru": "Golgi aygıtı", "yanlis": ["Mitokondri", "Lizozom", "Sentrozom"] },
+      { "id": "o6", "konu": "gorev", "organel": "er", "soru": "Maddelerin hücre içinde taşındığı kanal ağı hangisidir?", "dogru": "Endoplazmik retikulum", "yanlis": ["Ribozom", "Lizozom", "Mitokondri"] },
+      { "id": "o7", "konu": "gorev", "organel": "koful", "soru": "Uzun süre sulanmayan bir bitkinin hücrelerinde en çok hangi organeldeki su azalır?", "dogru": "Koful", "yanlis": ["Ribozom", "Kloroplast", "Mitokondri"] },
+      { "id": "o8", "konu": "hucre_farki", "organel": "kloroplast", "soru": "Hangi organel bitki hücresinde bulunabilir ama hayvan hücresinde bulunmaz?", "dogru": "Kloroplast", "yanlis": ["Mitokondri", "Ribozom", "Golgi aygıtı"] },
+      { "id": "o9", "konu": "hucre_farki", "organel": "sentrozom", "soru": "Hangi organel hayvan hücresinde bulunur ama gelişmiş bitki hücresinde bulunmaz?", "dogru": "Sentrozom", "yanlis": ["Koful", "Mitokondri", "Endoplazmik retikulum"] },
+      { "id": "o10", "konu": "hucre_farki", "organel": "mitokondri", "soru": "Mitokondri hangi hücrelerde bulunur?", "dogru": "Hem bitki hem hayvan hücrelerinde", "yanlis": ["Yalnızca hayvan hücrelerinde", "Yalnızca bitki hücrelerinde", "Yalnızca kas hücrelerinde"] }
+    ],
+    "lise": [
+      { "id": "l1", "konu": "gorev", "organel": "mitokondri", "soru": "Oksijenli solunumu engelleyen bir madde, öncelikle hangi organelde ATP üretimini durdurur?", "dogru": "Mitokondri", "yanlis": ["Golgi aygıtı", "Lizozom", "Sentrozom"] },
+      { "id": "l2", "konu": "gorev", "organel": "ribozom", "soru": "Bir antibiyotik, bakteride amino asitlerin birleştirilmesini durduruyor. Bu antibiyotik hangi yapıyı etkilemektedir?", "dogru": "Ribozom", "yanlis": ["Mitokondri", "Lizozom", "Golgi aygıtı"] },
+      { "id": "l3", "konu": "gorev", "organel": "golgi", "soru": "Bol miktarda salgı üreten bir bez hücresinde hangi organelin çok gelişmiş olması beklenir?", "dogru": "Golgi aygıtı", "yanlis": ["Sentrozom", "Kloroplast", "Koful"] },
+      { "id": "l4", "konu": "gorev", "organel": "er", "soru": "Çekirdek zarıyla bağlantılı olan ve granülsüz çeşidi lipit üreten organel hangisidir?", "dogru": "Endoplazmik retikulum", "yanlis": ["Golgi aygıtı", "Ribozom", "Lizozom"] },
+      { "id": "l5", "konu": "gorev", "organel": "sentrozom", "soru": "Bölünmekte olan bir hayvan hücresinde iğ iplikleri düzgün oluşmuyor. Öncelikle hangi organelde sorun olduğu düşünülür?", "dogru": "Sentrozom", "yanlis": ["Lizozom", "Golgi aygıtı", "Koful"] },
+      { "id": "l6", "konu": "gorev", "organel": "kloroplast", "soru": "Bir yaprak hücresinde karbondioksit ve su kullanılarak besin üretimi hangi organelde gerçekleşir?", "dogru": "Kloroplast", "yanlis": ["Mitokondri", "Koful", "Ribozom"] },
+      { "id": "l7", "konu": "gorev", "organel": "cekirdek", "soru": "Taşıdığı DNA sayesinde hücrenin büyümesini, bölünmesini ve protein üretimini denetleyen yapı hangisidir?", "dogru": "Çekirdek", "yanlis": ["Ribozom", "Sentrozom", "Endoplazmik retikulum"] },
+      { "id": "l8", "konu": "hucre_farki", "organel": "koful", "soru": "Gelişmiş bitki hücrelerinde, hayvan hücresindeki lizozomun parçalama görevini büyük ölçüde hangi organel üstlenir?", "dogru": "Koful", "yanlis": ["Kloroplast", "Golgi aygıtı", "Ribozom"] },
+      { "id": "l9", "konu": "hucre_farki", "organel": "lizozom", "soru": "Hangi organel çifti hayvan hücresinde bulunur ama gelişmiş bitki hücresinde bulunmaz?", "dogru": "Lizozom ve sentrozom", "yanlis": ["Mitokondri ve ribozom", "Koful ve kloroplast", "Golgi aygıtı ve endoplazmik retikulum"] },
+      { "id": "l10", "konu": "hucre_farki", "organel": "sentrozom", "soru": "Gelişmiş bir bitkiden alınan hücrede tek büyük koful ve çok sayıda kloroplast görülüyor. Bu hücrede hangisinin bulunması beklenmez?", "dogru": "Sentrozom", "yanlis": ["Ribozom", "Mitokondri", "Golgi aygıtı"] }
+    ]
+  },
+  "anket": {
+    "secenekler": ["Hiç katılmıyorum", "Katılmıyorum", "Kararsızım", "Katılıyorum", "Tamamen katılıyorum"],
+    "maddeler": [
+      "Oyunu oynarken eğlendim.",
+      "Oyun, organellerin görevlerini öğrenmeme yardımcı oldu.",
+      "Bitki ve hayvan hücresi arasındaki farkları daha iyi anladım.",
+      "Başka konuları da böyle bir oyunla çalışmak isterim."
+    ]
+  }
+}

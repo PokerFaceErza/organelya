@@ -1,6 +1,6 @@
 /*
  * arayuz.js — Ekranları çizer ve tıklamaları oyun kurallarına (oyun.js) bağlar.
- * Ekranlar: ana, oyun, sonuc, rehber, kayit
+ * Ekranlar: ana, oyun, sonuc, rehber, kayit ve ölçüm modunun ekranları (test, ara, anket)
  */
 (() => {
   const $ = (s, kok = document) => kok.querySelector(s);
@@ -9,7 +9,9 @@
 
   let icerik, adlar;
   let oyun = null, secili = null;
-  const ayar = { mod: 'tek', seviye: 'ortaokul', hucre: 'bitki' };
+  let olcum = null;   // ölçüm modu açıksa süren oturum (bkz. olcum.js)
+  // Adresin sonuna ?olcum=1 eklenirse ölçüm modu seçili gelir.
+  const ayar = { mod: 'tek', seviye: 'ortaokul', hucre: 'bitki', olcum: new URLSearchParams(location.search).get('olcum') === '1' };
 
   const HUCRE_ADI = { bitki: 'Bitki hücresi', hayvan: 'Hayvan hücresi' };
   const SEVIYE_ADI = { ortaokul: 'Ortaokul', lise: 'Lise' };
@@ -17,9 +19,10 @@
   function goster(html, sinif) {
     ekran.className = sinif;
     ekran.innerHTML = html;
-    document.body.classList.toggle('oyunda', sinif === 'oyun');
-    $('#menu').hidden = sinif === 'oyun';
-    $('#cik').hidden = sinif !== 'oyun';
+    const suruyor = sinif === 'oyun' || olcum !== null;
+    document.body.classList.toggle('oyunda', suruyor);
+    $('#menu').hidden = suruyor;   // test sırasında cevap anahtarı açılamaz
+    $('#cik').hidden = !suruyor;
     window.scrollTo(0, 0);
   }
 
@@ -43,7 +46,7 @@
   }
 
   function anaEkran() {
-    oyun = null;
+    oyun = olcum = null;
     const p = Depo.profil();
     const s = [...icerik.seviyeler].reverse().find(x => p.puan >= x.puan);
     const sonraki = icerik.seviyeler.find(x => x.puan > p.puan);
@@ -59,6 +62,8 @@
             ${secim('mod', 'Kaç kişisiniz?', [['tek', 'Tek kişi'], ['iki', 'İki kişi', 'aynı cihazda']])}
             ${secim('seviye', 'Seviyeni seç', [['ortaokul', 'Ortaokul', '4 seçenek'], ['lise', 'Lise', '9 seçenek']])}
             <div id="hucre-secimi">${secim('hucre', 'Hangi hücreyi kuracaksın?', [['bitki', 'Bitki'], ['hayvan', 'Hayvan'], ['surpriz', 'Sürpriz']])}</div>
+            <label class="olcum-sec" id="olcum-secimi"><input type="checkbox" id="olcum" ${ayar.olcum ? 'checked' : ''}>
+              <span><b>Ölçüm modu</b> Ön test, iki hücre, son test ve kısa bir anket. Araştırma için kullanılır.</span></label>
             <p id="iki-notu" hidden>Hücreler kapalı dağıtılır: Birinize bitki, diğerinize hayvan hücresi gelir.</p>
             <button class="ana-dugme dev" type="submit">Oyuna başla</button>
           </form>
@@ -79,12 +84,14 @@
 
     const guncelle = () => {
       ['mod', 'seviye', 'hucre'].forEach(a => { ayar[a] = $(`[name=${a}]:checked`).value; });
-      $('#hucre-secimi').hidden = ayar.mod === 'iki';
+      ayar.olcum = $('#olcum').checked;
+      $('#olcum-secimi').hidden = ayar.mod === 'iki';
+      $('#hucre-secimi').hidden = ayar.mod === 'iki' || ayar.olcum;
       $('#iki-notu').hidden = ayar.mod !== 'iki';
     };
     guncelle();
     $('#ayarlar').onchange = guncelle;
-    $('#ayarlar').onsubmit = e => { e.preventDefault(); oyunuBaslat(); };
+    $('#ayarlar').onsubmit = e => { e.preventDefault(); if (ayar.mod === 'tek' && ayar.olcum) olcumTanitim(); else oyunuBaslat(); };
   }
 
   const rozetListesi = (liste, kazanilan) => `<ul class="rozetler">${liste.map(r => {
@@ -94,8 +101,8 @@
 
   /* ---------- Oyun ekranı ---------- */
 
-  function oyunuBaslat() {
-    oyun = Oyun.baslat(ayar);
+  function oyunuBaslat(secim = ayar) {
+    oyun = Oyun.baslat(secim);
     goster(`
       <div class="durum" id="durum"></div>
       <section class="kart" id="kart" aria-label="Görev kartı"></section>
@@ -260,29 +267,39 @@
 
   function ilerle(siraGecer) {
     Oyun.sonrakiTur(oyun, siraGecer);
-    if (oyun.bitti) sonucEkrani(); else tur();
+    if (!oyun.bitti) { tur(); return; }
+    oyun.sureSn = Math.round((Date.now() - new Date(oyun.tarih)) / 1000);
+    if (olcum) olcumOyunBitti(); else oyunSonu();
   }
 
   /* ---------- Sonuç ve sertifika ---------- */
 
-  function sonucEkrani() {
+  const rozetIsle = () => {
+    const o = oyun.oyuncular[0];
+    return Depo.profilGuncelle(o.puan, o.hucre, Oyun.rozetKazan(oyun, Depo.profil().tamamlanan));
+  };
+
+  /** Normal oyun bitti: kaydet ve sonucu göster. */
+  function oyunSonu() {
     Depo.oyunKaydet(oyun);
-    const tek = oyun.mod === 'tek', o = oyun.oyuncular[0];
-    let yeniRozet = [], baslik;
-    if (tek) {
-      yeniRozet = Depo.profilGuncelle(o.puan, o.hucre, Oyun.rozetKazan(oyun, Depo.profil().tamamlanan));
-      baslik = 'Sağlıklı bir hücre kurdun!';
+    if (oyun.mod === 'tek') {
+      sonucEkrani({ oyuncular: oyun.oyuncular, yeniRozet: rozetIsle(), baslik: 'Sağlıklı bir hücre kurdun!' });
     } else {
       const k = Oyun.kazanan(oyun);
-      baslik = k ? `${k.ad} kazandı!` : 'Berabere!';
+      sonucEkrani({ oyuncular: oyun.oyuncular, yeniRozet: [], baslik: k ? `${k.ad} kazandı!` : 'Berabere!' });
     }
+  }
+
+  /** olcumSonucu: yalnızca ölçüm modunda, biten ölçüm oturumu */
+  function sonucEkrani({ oyuncular, yeniRozet, baslik, olcumSonucu = null }) {
+    const tek = oyuncular.length === 1, o = oyuncular[0];
     const diger = o.hucre === 'bitki' ? 'hayvan' : 'bitki';
 
     goster(`
       <h1>${baslik}</h1>
       <div class="sonuc-izgara">
         <section class="sertifika">
-          ${tek ? '' : `<div class="secim" role="group" aria-label="Kimin sertifikası?">${oyun.oyuncular.map((p, i) =>
+          ${tek ? '' : `<div class="secim" role="group" aria-label="Kimin sertifikası?">${oyuncular.map((p, i) =>
             `<label><input type="radio" name="kimin" value="${i}" ${i ? '' : 'checked'}><span><b>${p.ad}</b><small>%${Oyun.yuzde(p)}, ${p.puan} puan</small></span></label>`).join('')}</div>`}
           <canvas id="belge" role="img"></canvas>
           <label class="isim">Sertifikadaki isim
@@ -296,10 +313,10 @@
     const isimler = ['', ''];
     let i = 0, cizimNo = 0;
     async function belgeCiz() {
-      const p = oyun.oyuncular[i], y = Oyun.yuzde(p), no = ++cizimNo;
+      const p = oyuncular[i], y = Oyun.yuzde(p), no = ++cizimNo;
       const gecici = document.createElement('canvas');
       await Sertifika.ciz(gecici, {
-        isim: isimler[i].trim(), yuzde: y, unvan: Oyun.unvan(y).ad, hucre: p.hucre, seviye: oyun.seviye, puan: p.puan, bitti: p.bitti,
+        isim: isimler[i].trim(), yuzde: y, unvan: Oyun.unvan(y).ad, hucre: p.hucre, seviye: oyun.seviye, puan: p.puan, bitti: p.bitti, ikiHucre: p.ikiHucre,
         tarih: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
       });
       const hedef = $('#belge');
@@ -309,21 +326,25 @@
       hedef.setAttribute('aria-label', `Başarı sertifikası: yüzde ${y}, ${Oyun.unvan(y).ad}`);
     }
     function ozetCiz() {
-      const p = oyun.oyuncular[i], y = Oyun.yuzde(p), hatali = Object.keys(p.hatalar);
-      $('#ozet').innerHTML = `
+      const p = oyuncular[i], y = Oyun.yuzde(p), hatali = Object.keys(p.hatalar);
+      $('#ozet').innerHTML = `${olcumSonucu ? testOzeti(olcumSonucu) : ''}
         <p class="yuzde ${p.hucre}">%${y}</p>
         <h2>${Oyun.unvan(y).ad}</h2>
         <p>${Oyun.unvan(y).soz} ${p.dogru + p.yanlis} cevabın ${p.dogru} tanesi doğruydu ve ${p.puan} puan topladın.</p>
         ${yeniRozet.length ? `<h3>Yeni rozetlerin</h3>${rozetListesi(icerik.rozetler.filter(r => yeniRozet.includes(r.id)), yeniRozet)}` : ''}
         ${hatali.length ? `<h3>Tekrar bak</h3><ul class="tekrar">${hatali.map(id => {
           const x = Oyun.organel(id);
-          return `<li>${Cizimler.organel(id)}<div><b>${x.ad}</b><p>${x[p.hucre] ? x.bilgi : x.neden}</p></div></li>`;
+          return `<li>${Cizimler.organel(id)}<div><b>${x.ad}</b><p>${p.ikiHucre ? `${x.bilgi} ${x.neden || ''}` : x[p.hucre] ? x.bilgi : x.neden}</p></div></li>`;
         }).join('')}</ul>` : '<p><b>Hiç yanlış yapmadın!</b></p>'}
         <div class="dugmeler">
-          <button type="button" class="ana-dugme" id="yeniden">${tek ? `Şimdi ${HUCRE_ADI[diger].toLocaleLowerCase('tr')} kur` : 'Rövanş oyna'}</button>
+          <button type="button" class="ana-dugme" id="yeniden">${olcumSonucu ? 'Sıradaki oyuncuya geç' : tek ? `Şimdi ${HUCRE_ADI[diger].toLocaleLowerCase('tr')} kur` : 'Rövanş oyna'}</button>
           <button type="button" class="ikinci-dugme" id="anaya">Ana ekrana dön</button>
         </div>`;
-      $('#yeniden').onclick = () => { if (tek) ayar.hucre = diger; oyunuBaslat(); };
+      $('#yeniden').onclick = () => {
+        if (olcumSonucu) { Depo.yeniOyuncu(); anaEkran(); return; }
+        if (tek) ayar.hucre = diger;
+        oyunuBaslat();
+      };
       $('#anaya').onclick = anaEkran;
     }
     $('#isim').oninput = e => { isimler[i] = e.target.value; belgeCiz(); };
@@ -332,6 +353,107 @@
     belgeCiz(); ozetCiz();
     duyur(baslik);
   }
+
+  /* ---------- Ölçüm modu ---------- */
+
+  function olcumTanitim() {
+    olcum = Olcum.baslat(ayar.seviye);
+    goster(`<h1>Ölçüm moduna hoş geldin</h1>
+      <p class="buyuk">Bu mod, oyunun öğrenmeye yardımcı olup olmadığını araştırmak için hazırlandı.</p>
+      <ol class="adimlar"><li>10 soruluk ön test</li><li>Bitki hücresini kur</li><li>Hayvan hücresini kur</li><li>10 soruluk son test</li><li>4 maddelik anket</li></ol>
+      <ul class="sartlar">
+        <li>Katılmak gönüllüdür. İstediğin an üstteki düğmeyle çıkabilirsin; o zaman cevapların kaydedilmez.</li>
+        <li>Adın sorulmaz. Cevapların rastgele bir kodla, yalnızca bu cihazda saklanır.</li>
+        <li>Bu bir sınav değil, not verilmez. Bilmediğin soruda “Bilmiyorum” seçeneğini işaretle.</li>
+        <li>18 yaşından küçüksen, başlamadan önce velinin onay vermiş olması gerekir.</li>
+      </ul>
+      <div class="dugmeler"><button type="button" class="ana-dugme" id="kabul">Katılmak istiyorum</button>
+        <button type="button" class="ikinci-dugme" id="anaya">Vazgeç</button></div>`, 'sayfa');
+    $('#kabul').onclick = () => testEkrani('on');
+    $('#anaya').onclick = anaEkran;
+  }
+
+  /** tur: 'on' (ön test) veya 'son' (son test). Sorular tek tek gösterilir, geri dönülmez. */
+  function testEkrani(tur) {
+    const test = olcum[tur] = Olcum.testHazirla(olcum.seviye);
+    const soruGoster = () => {
+      const n = test.cevaplar.length, s = test.sorular[n], toplam = test.sorular.length;
+      goster(`<p class="tur-adi">${tur === 'on' ? 'Ön test' : 'Son test'}, soru ${n + 1} / ${toplam}</p>
+        <div class="cubuk" role="progressbar" aria-label="Test ilerlemesi" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${toplam}"><i style="width:${100 * n / toplam}%"></i></div>
+        <form id="soru"><fieldset><legend class="gorev">${s.soru}</legend>
+          <div class="siklar">${s.siklar.map((x, i) => `<label><input type="radio" name="sik" value="${i}"><span>${x}</span></label>`).join('')}</div></fieldset>
+          <button type="submit" class="ana-dugme dev" disabled>${n + 1 === toplam ? 'Testi bitir' : 'Sonraki soru'}</button></form>`, 'test');
+      $('#soru').onchange = () => { $('#soru button').disabled = false; };
+      $('#soru').onsubmit = e => {
+        e.preventDefault();
+        const secim = $('[name=sik]:checked');
+        if (!secim) return;
+        Olcum.testCevapla(test, s.siklar[secim.value]);
+        if (test.cevaplar.length < toplam) soruGoster();
+        else if (tur === 'on') araEkran('Ön test tamam', 'Şimdi oyun zamanı. Önce bitki hücresini kuracaksın.', 'Bitki hücresine geç', olcumOyunu);
+        else anketEkrani();
+      };
+      ekran.focus({ preventScroll: true });
+      duyur(`Soru ${n + 1}. ${s.soru}`);
+    };
+    soruGoster();
+  }
+
+  function araEkran(baslik, metin, dugme, sonra) {
+    goster(`<h1>${baslik}</h1><p class="buyuk">${metin}</p><button type="button" class="ana-dugme dev" id="gec">${dugme}</button>`, 'sayfa');
+    $('#gec').onclick = sonra;
+    $('#gec').focus();
+  }
+
+  const olcumOyunu = () => oyunuBaslat({ mod: 'tek', seviye: olcum.seviye, hucre: olcum.hucreler[olcum.oyunlar.length] });
+
+  function olcumOyunBitti() {
+    olcum.oyunlar.push(oyun);
+    const y = Oyun.yuzde(oyun.oyuncular[0]);
+    if (olcum.oyunlar.length < olcum.hucreler.length) {
+      araEkran('Bitki hücresi tamam!', `Başarın: %${y}. Sırada hayvan hücresi var.`, 'Hayvan hücresine geç', olcumOyunu);
+    } else {
+      araEkran('İki hücreyi de kurdun!', `Hayvan hücresindeki başarın: %${y}. Şimdi son testi çöz, ardından sertifikanı al.`, 'Son teste geç', () => testEkrani('son'));
+    }
+  }
+
+  function anketEkrani() {
+    const { maddeler, secenekler } = Olcum.anket();
+    goster(`<h1>Son olarak, ne düşünüyorsun?</h1>
+      <p class="buyuk">Doğru ya da yanlış cevap yok. İstemediğin maddeyi boş bırakabilirsin.</p>
+      <form id="anket">${maddeler.map((m, i) => `<fieldset><legend>${m}</legend><div class="siklar yatay">${secenekler.map((s, j) =>
+        `<label><input type="radio" name="m${i}" value="${j + 1}"><span>${s}</span></label>`).join('')}</div></fieldset>`).join('')}
+      <button type="submit" class="ana-dugme dev">Bitir ve sertifikamı göster</button></form>`, 'sayfa');
+    $('#anket').onsubmit = e => {
+      e.preventDefault();
+      olcum.anket = maddeler.map((_, i) => { const x = $(`[name=m${i}]:checked`); return x ? Number(x.value) : null; });
+      olcumSonu();
+    };
+  }
+
+  /** Her şey bitti: kaydet, iki oyunu birleştir ve tek sertifika göster. */
+  function olcumSonu() {
+    const biten = olcum;
+    Depo.olcumKaydet(biten);
+    const yeniRozet = biten.oyunlar.flatMap(x => { oyun = x; return rozetIsle(); });
+    const [a, b] = biten.oyunlar.map(x => x.oyuncular[0]);
+    const toplam = {
+      ad: 'Oyuncu', hucre: 'bitki', ikiHucre: true, bitti: true, puan: a.puan + b.puan,
+      dogru: a.dogru + b.dogru, yanlis: a.yanlis + b.yanlis, hatalar: { ...a.hatalar, ...b.hatalar }
+    };
+    olcum = null;
+    sonucEkrani({ oyuncular: [toplam], yeniRozet, baslik: 'Tamamladın, teşekkürler!', olcumSonucu: biten });
+  }
+
+  function testOzeti(o) {
+    const on = Olcum.puan(o.on.cevaplar), son = Olcum.puan(o.son.cevaplar), fark = son.dogru - on.dogru;
+    const yorum = fark > 0 ? `Son testte ${fark} soru daha fazla bildin.`
+      : fark === 0 ? 'İki testte de aynı sayıda soru bildin.' : 'Bu kez son testin daha düşük çıktı. Bu olabilir, rehbere göz atıp yeniden oynayabilirsin.';
+    return `<div class="test-ozeti"><h2>Test sonuçların</h2>${cubukSatiri('Ön test', on)}${cubukSatiri('Son test', son)}<p>${yorum}</p></div>
+      <h3>Oyundaki başarın</h3>`;
+  }
+
+  const cubukSatiri = (ad, p) => `<div class="cubuk-satiri"><span>${ad}</span><div class="cubuk"><i style="width:${p.yuzde}%"></i></div><b>${p.dogru} / ${p.toplam}</b></div>`;
 
   /* ---------- Organel rehberi (cevap anahtarı) ---------- */
 
@@ -364,12 +486,32 @@
       const c = ilk.filter(x => x.organel === o.id), d = c.filter(x => x.dogru).length;
       return { o, n: c.length, d, y: c.length ? Math.round(100 * d / c.length) : 0 };
     });
+    // Ortalamaya yalnızca her oyuncunun ilk ölçümü girer; daha önce oynamış olanlar da sayılmaz.
+    const olcumler = Depo.olcumler(), temiz = olcumler.filter(o => !o.oncekiOlcum && !o.oncekiOyun);
+    const oranHucre = y => `<td><div class="oran"><i style="width:${y}%"></i></div><span>%${y}</span></td>`;
+    // Ortaokul ve lise farklı sorular çözdüğü için ortalamaları ayrı tablolarda gösterilir.
+    const seviyeTablosu = seviye => {
+      const grup = temiz.filter(o => o.seviye === seviye);
+      if (!grup.length) return '';
+      const ort = (t, konu) => Math.round(grup.reduce((n, o) => n + Olcum.puan(o[t], konu).yuzde, 0) / grup.length);
+      return `<h3>${SEVIYE_ADI[seviye]}, ${grup.length} kişi</h3>
+        <table class="olcum-tablo"><thead><tr><th>Bölüm</th><th>Ön test</th><th>Son test</th></tr></thead><tbody>${
+          [['Tüm sorular'], ['Organel görevleri', 'gorev'], ['Bitki-hayvan farkı', 'hucre_farki']].map(([ad, konu]) =>
+            `<tr><th scope="row">${ad}</th>${oranHucre(ort('on', konu))}${oranHucre(ort('son', konu))}</tr>`).join('')}</tbody></table>`;
+    };
+    const olcumBolumu = !olcumler.length ? '' : `<h2>Ön test ve son test</h2>
+      ${seviyeTablosu('ortaokul')}${seviyeTablosu('lise')}
+      <p>${olcumler.length} ölçüm kayıtlı. Ortalamalar ${temiz.length} kişiye dayanıyor: Oyunu daha önce oynamış veya testi ikinci kez çözmüş olanlar ortalamaya girmez, ama indirilen dosyada yer alır.</p>
+      <div class="dugmeler"><button type="button" class="ana-dugme" id="csv-olcum">Ölçüm sonuçlarını indir (CSV)</button>
+        <button type="button" class="ana-dugme" id="csv-test">Test cevaplarını indir (CSV)</button></div>`;
+
     goster(`<h1>Kayıtlar</h1>
       <p class="buyuk">Biten oyunlar kimlik bilgisi olmadan, yalnızca bu cihazda saklanır. Buradan dosya olarak indirip analiz edebilirsin.</p>
       <section class="kod"><p>Şu anki oyuncu kodu: <b>${Depo.profil().kod}</b></p>
         <button type="button" class="ikinci-dugme" id="yeni-oyuncu">Yeni oyuncuya geç</button></section>
+      ${olcumBolumu}
       ${oyunlar.length ? `
-        <h2>İlk denemede doğru bilme oranı</h2>
+        <h2>Oyunda ilk denemede doğru bilme oranı</h2>
         <table><thead><tr><th>Organel</th><th>Oran</th><th>Doğru / cevap</th></tr></thead><tbody>${satirlar.map(s =>
           `<tr><th scope="row">${s.o.ad}</th><td><div class="oran"><i style="width:${s.y}%"></i></div><span>${s.n ? `%${s.y}` : 'veri yok'}</span></td><td>${s.d} / ${s.n}</td></tr>`).join('')}</tbody></table>
         <p>${oyunlar.length} oyun kayıtlı.</p>
@@ -382,23 +524,29 @@
     $('#yeni-oyuncu').onclick = () => pencereAc(`<h2>Yeni oyuncuya geçilsin mi?</h2><p>Puan ve rozetler sıfırlanır, yeni bir kod verilir. Biten oyunların kayıtları silinmez.</p>`,
       [['Yeni oyuncuya geç', () => { Depo.yeniOyuncu(); kayitEkrani(); }], ['Vazgeç', null, 'ikinci-dugme']]);
     if (!oyunlar.length) return;
+    if (olcumler.length) {
+      $('#csv-olcum').onclick = () => indirMetin(Depo.olcumCsv(), 'organelya-olcumler.csv');
+      $('#csv-test').onclick = () => indirMetin(Depo.testCsv(), 'organelya-test-cevaplari.csv');
+    }
     $('#csv-oyun').onclick = () => indirMetin(Depo.oyunCsv(), 'organelya-oyunlar.csv');
     $('#csv-cevap').onclick = () => indirMetin(Depo.cevapCsv(), 'organelya-cevaplar.csv');
-    $('#sil').onclick = () => pencereAc(`<h2>Bütün kayıtlar silinsin mi?</h2><p>${oyunlar.length} oyunun sonuçları bu cihazdan kalıcı olarak silinir. Önce CSV dosyalarını indirdiğinden emin ol.</p>`,
+    $('#sil').onclick = () => pencereAc(`<h2>Bütün kayıtlar silinsin mi?</h2><p>${oyunlar.length} oyunun ve ${olcumler.length} ölçümün sonuçları bu cihazdan kalıcı olarak silinir. Önce CSV dosyalarını indirdiğinden emin ol.</p>`,
       [['Vazgeç', null, 'ana-dugme'], ['Kayıtları sil', () => { Depo.kayitlariSil(); kayitEkrani(); }, 'ikinci-dugme']]);
   }
 
   /* ---------- Başlangıç ---------- */
 
-  $('#marka').onclick = () => (oyun && !oyun.bitti ? $('#cik').click() : anaEkran());
-  $('#cik').onclick = () => pencereAc('<h2>Oyundan çıkılsın mı?</h2><p>Bu oyun yarım kalır ve sonuçları kaydedilmez.</p>',
-    [['Oyuna devam et', null], ['Çık', anaEkran, 'ikinci-dugme']]);
+  $('#marka').onclick = () => (olcum || (oyun && !oyun.bitti) ? $('#cik').click() : anaEkran());
+  $('#cik').onclick = () => pencereAc(`<h2>Çıkmak istiyor musun?</h2><p>${olcum ? 'Ölçüm yarım kalır ve hiçbir cevabın kaydedilmez.' : 'Bu oyun yarım kalır ve sonuçları kaydedilmez.'}</p>`,
+    [['Devam et', null], ['Çık', anaEkran, 'ikinci-dugme']]);
   $$('[data-git]').forEach(b => { b.onclick = { rehber: rehberEkrani, kayit: kayitEkrani }[b.dataset.git]; });
 
   async function yukle() {
     try {
       // Çevrimdışı tek dosyalık sürümde içerik sayfanın içine gömülüdür (bkz. araclar/tek_dosya_yap.py).
-      icerik = window.ICERIK || await (await fetch('data/icerik.json')).json();
+      const oku = async yol => (await fetch(yol)).json();
+      icerik = window.ICERIK || await oku('data/icerik.json');
+      Olcum.icerikAyarla(window.TEST || await oku('data/test.json'));
     } catch {
       goster('<h1>Sorular yüklenemedi</h1><p class="buyuk">Dosyayı doğrudan açtıysan bunun yerine <b>organelya-cevrimdisi.html</b> dosyasını aç. İnternetteysen sayfayı yenile.</p>', 'sayfa');
       return;

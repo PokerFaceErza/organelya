@@ -31,6 +31,8 @@ Kurulum veya hesap gerektirmez; bilgisayarda ve telefonda çalışır.
 | `js/arayuz.js` | Ekranlar ve düğmeler |
 | `js/cizimler.js` | Hücre ve organel çizimleri (SVG) |
 | `js/sertifika.js` | Sertifika resmi |
+| `js/olcum.js` | Ölçüm modu: testler ve puanlama |
+| `data/test.json` | Ön test, son test ve anket soruları |
 | `js/depo.js` | Anonim kayıt ve CSV dosyaları |
 | `css/stil.css` | Görünüm |
 | `organelya-cevrimdisi.html` | İnternetsiz açılan tek dosyalık sürüm |
@@ -43,11 +45,29 @@ Kurulum veya hesap gerektirmez; bilgisayarda ve telefonda çalışır.
 python3 araclar/tek_dosya_yap.py
 ```
 
+## Ölçüm modu (ön test ve son test)
+
+Oyunun öğrenmeye etkisini araştırmak için hazırlandı. Ana ekrandan seçilir; site adresinin sonuna `?olcum=1` eklenirse seçili gelir.
+
+Sıra herkes için aynıdır: 10 soruluk ön test → bitki hücresi → hayvan hücresi → 10 soruluk son test → 4 maddelik anket.
+
+- Ön test ve son test aynı soruları farklı sırayla sorar. Sorular `data/test.json` dosyasındadır.
+- Her testte 7 soru organel görevlerini (`gorev`), 3 soru bitki-hayvan farkını (`hucre_farki`) ölçer.
+- Test sırasında doğru cevaplar gösterilmez ve organel rehberi kapalıdır.
+- Yarıda bırakılan ölçüm kaydedilmez.
+- Anket maddeleri bu proje için yazılmıştır, hazır bir ölçek değildir. 1 = Hiç katılmıyorum, 5 = Tamamen katılıyorum, boş = cevaplanmadı.
+- `onceki_oyun` ve `onceki_olcum` sütunları 0 değilse oyuncu oyunu daha önce görmüştür; analizde ayrı tutulmalıdır.
+
+**Sınırlılıklar:** Karşılaştırma grubu yoktur ve son test oyundan hemen sonra yapılır. Bu yüzden sonuçlar kalıcı öğrenmeyi
+veya oyunun başka bir yöntemden daha iyi olduğunu tek başına göstermez.
+
+Uygulamadan önce gönüllü katılım ve veli onam formları alınmalıdır; oyundaki bilgilendirme ekranı bu formların yerine geçmez.
+
 ## Kayıtlar ve gizlilik
 
-- Yalnızca **biten** oyunlar, yalnızca oyunun oynandığı cihazda saklanır. İnternete veri gönderilmez.
+- Yalnızca **biten** oyunlar ve ölçümler, yalnızca oyunun oynandığı cihazda saklanır. İnternete veri gönderilmez.
 - İsim veya okul kaydedilmez. Her oyuncunun rastgele bir kodu vardır. Sertifikaya yazılan isim saklanmaz.
-- "Kayıtlar" sayfasından oyun özetleri ve tüm cevaplar CSV olarak indirilir.
+- "Kayıtlar" sayfasından oyun özetleri, oyun cevapları, ölçüm sonuçları ve test cevapları CSV olarak indirilir.
 - `hata_turu` sütunu iki hatayı ayırır: `organel` (görevi bilmiyor) ve `hucre_farki` (organeli biliyor, hangi hücrede olduğunu bilmiyor).
 - `tekrar_sorusu` 0 olan satırlar, oyuncunun o organeldeki ilk denemesidir.
 
@@ -55,5 +75,5 @@ Aynı cihazda oyuncu değişince "Yeni oyuncuya geç" düğmesi kullanılmalıd�
 
 ## Yapay zekâ kullanımı
 
-Bu projenin kodu, çizimleri ve soru metinlerinin ilk hâli bir yapay zekâ aracı (Claude) yardımıyla hazırlanmıştır.
+Bu projenin kodu, çizimleri ve soru, test ve anket metinlerinin ilk hâli bir yapay zekâ aracı (Claude) yardımıyla hazırlanmıştır.
 Soru metinleri kullanılmadan önce ekip ve öğretmen tarafından ders kitabıyla karşılaştırılmalıdır.
