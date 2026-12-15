@@ -1,0 +1,215 @@
+{
+  "surum": "1.0",
+  "organeller": [
+    {
+      "id": "cekirdek", "ad": "Çekirdek", "bitki": true, "hayvan": true,
+      "ozet": "Hücreyi yönetir ve kalıtım bilgisini (DNA) taşır.",
+      "bilgi": "Çekirdek hücrenin yönetim merkezidir. DNA'daki bilgi sayesinde hücrenin büyümesi, bölünmesi ve protein üretimi denetlenir.",
+      "ipucu": "Genellikle hücrenin en belirgin, yuvarlak yapısıyım.",
+      "gorevler": {
+        "ortaokul": [
+          "Hücrenin yönetim merkeziyim. Hücrede olup biten işleri ben yönetirim.",
+          "Göz renginden saç şekline kadar kalıtım bilgini saklarım.",
+          "Hücrenin ne zaman büyüyüp bölüneceğini yöneten merkez benim."
+        ],
+        "lise": [
+          "Porlu ve çift katlı bir zarla çevriliyim. Hücredeki DNA'nın büyük bölümünü taşırım.",
+          "Ribozom alt birimlerinin üretildiği özel bölgeyi içimde bulundururum.",
+          "DNA'daki bilgiye göre mRNA üretilir ve porlarımdan sitoplazmaya gönderilir."
+        ]
+      }
+    },
+    {
+      "id": "mitokondri", "ad": "Mitokondri", "bitki": true, "hayvan": true,
+      "ozet": "Oksijenli solunumla enerji (ATP) üretir.",
+      "bilgi": "Mitokondri, besinlerdeki enerjiyi oksijen yardımıyla hücrenin kullanabileceği ATP'ye dönüştürür. Bitki hücrelerinde de bulunur.",
+      "ipucu": "Çok çalışan kas hücrelerinde sayım fazladır.",
+      "gorevler": {
+        "ortaokul": [
+          "Hücrenin enerji santraliyim. Besinleri oksijen yardımıyla parçalayıp enerji üretirim.",
+          "Kas hücreleri çok enerji harcar. Bu yüzden onlarda benden bol bol bulunur.",
+          "Koşarken, düşünürken, hatta uyurken bile hücrene enerji sağlarım."
+        ],
+        "lise": [
+          "Oksijenli solunumla organik besinlerdeki enerjiyi ATP'ye dönüştürürüm.",
+          "İç zarım krista denilen kıvrımlar yapar. Bu kıvrımlar ATP üretilen yüzeyi genişletir.",
+          "Sıvı kısmıma matriks denir. Kas ve sinir gibi enerji ihtiyacı fazla olan hücrelerde sayım çoktur."
+        ]
+      }
+    },
+    {
+      "id": "ribozom", "ad": "Ribozom", "bitki": true, "hayvan": true,
+      "ozet": "Protein sentezler.",
+      "bilgi": "Ribozom, amino asitleri birleştirerek protein üretir. Zarsızdır ve bütün canlı hücre tiplerinde bulunur.",
+      "ipucu": "Hücrenin en küçük yapılarından biriyim ve zarım yok.",
+      "gorevler": {
+        "ortaokul": [
+          "Hücrenin protein fabrikasıyım.",
+          "Çok küçüğüm ama işim büyük: Saçında ve kaslarında bulunan proteinleri üretirim.",
+          "Büyümek ve yaralarını onarmak için protein gerekir. O proteinleri ben yaparım."
+        ],
+        "lise": [
+          "Amino asitleri peptit bağlarıyla birleştirerek protein sentezlerim.",
+          "Büyük ve küçük iki alt birimden oluşurum. Yapımda rRNA ve protein vardır.",
+          "Zarsızım. mRNA'daki şifreyi okurum ve prokaryot hücrelerde de bulunurum."
+        ]
+      }
+    },
+    {
+      "id": "er", "ad": "Endoplazmik Retikulum", "kisa": "Endoplazmik R.", "bitki": true, "hayvan": true,
+      "ozet": "Hücre içinde madde taşınmasını sağlar.",
+      "bilgi": "Endoplazmik retikulum, çekirdek zarıyla bağlantılı bir kanal ağıdır. Granüllü olan protein, granülsüz olan yağ (lipit) üretiminde görev alır.",
+      "ipucu": "Çekirdeğin yanından başlayan kıvrımlı kanallara benzerim.",
+      "gorevler": {
+        "ortaokul": [
+          "Hücrenin yol ağıyım. Maddeler benim kanallarımda bir yerden başka bir yere taşınır.",
+          "Çekirdeğin yakınından başlayan kanallarımla hücre içinde ulaşımı sağlarım.",
+          "Hücrenin tünelleri gibiyim. Üretilen maddeler içimden geçerek ilerler."
+        ],
+        "lise": [
+          "Çekirdek zarıyla bağlantılı kanallar sistemiyim. Hücre içi madde taşınmasını sağlarım.",
+          "Üzerinde ribozom bulunan bölümüm protein, ribozomsuz bölümüm lipit sentezinde görev alır.",
+          "Granüllü ve granülsüz olmak üzere iki çeşidim vardır."
+        ]
+      }
+    },
+    {
+      "id": "golgi", "ad": "Golgi Aygıtı", "bitki": true, "hayvan": true,
+      "ozet": "Maddeleri paketler ve salgılar.",
+      "bilgi": "Golgi aygıtı, hücrede üretilen maddeleri işler, paketler ve gidecekleri yere gönderir. Salgı yapan hücrelerde çok gelişmiştir.",
+      "ipucu": "Üst üste dizilmiş yassı keselere benzerim.",
+      "gorevler": {
+        "ortaokul": [
+          "Hücrenin paketleme ve kargo merkeziyim.",
+          "Ter, tükürük ve süt gibi salgıların hazırlanmasında görevliyim.",
+          "Hücrede üretilen maddeleri paketler, gidecekleri yere gönderirim."
+        ],
+        "lise": [
+          "Endoplazmik retikulumdan gelen proteinleri işler, paketler ve gidecekleri yere gönderirim.",
+          "Üst üste dizilmiş yassı keseciklerden oluşurum. Salgı yapan hücrelerde çok gelişmişimdir.",
+          "Glikoprotein ve glikolipit oluşumunda görev alır, salgı kesecikleri üretirim."
+        ]
+      }
+    },
+    {
+      "id": "lizozom", "ad": "Lizozom", "bitki": false, "hayvan": true,
+      "ozet": "Hücre içi sindirim yapar.",
+      "bilgi": "Lizozom, içindeki enzimlerle büyük molekülleri ve yaşlanmış organelleri parçalar.",
+      "neden": "Gelişmiş bitki hücrelerinde lizozom bulunmaz. Bitkide benzer parçalama işini büyük ölçüde koful yapar.",
+      "ipucu": "İçim sindirim enzimleriyle doludur.",
+      "gorevler": {
+        "ortaokul": [
+          "Hücrenin geri dönüşüm ekibiyim. Yaşlanmış organelleri parçalarım.",
+          "Hücre içi sindirim benim işim. Büyük parçaları küçük parçalara ayırırım.",
+          "Akyuvarlarda çok bulunurum. Yakalanan mikropları sindiririm."
+        ],
+        "lise": [
+          "İçimdeki hidrolitik enzimlerle hücre içi sindirimi gerçekleştiririm.",
+          "Zarım yırtılırsa enzimlerim hücrenin kendisini sindirebilir. Buna otoliz denir.",
+          "Fagositozla hücreye alınan büyük parçaları enzimlerimle sindiririm. Akyuvarlarda sayım fazladır."
+        ]
+      }
+    },
+    {
+      "id": "koful", "ad": "Koful", "bitki": true, "hayvan": true,
+      "ozet": "Su, besin ve atık maddeleri depolar.",
+      "bilgi": "Koful hücrenin deposudur. Bitki hücresinde büyük ve az sayıda, hayvan hücresinde küçük ve çok sayıdadır.",
+      "ipucu": "Bitki hücresinde en çok yeri ben kaplarım.",
+      "gorevler": {
+        "ortaokul": [
+          "Hücrenin deposuyum. Su, besin ve atık maddeleri saklarım.",
+          "Bitki hücresinde büyük ve az sayıda, hayvan hücresinde küçük ve çok sayıdayım.",
+          "Solmuş bir çiçek sulanınca dikleşir. Çünkü içimde su birikir."
+        ],
+        "lise": [
+          "Bitki hücresinde turgor basıncının ayarlanmasına yardım ederim.",
+          "Su, iyon, pigment ve atık maddeleri tek katlı zarımın içinde depolarım.",
+          "Genç bitki hücresinde küçük ve çok sayıdayım. Hücre yaşlandıkça birleşip büyürüm."
+        ]
+      }
+    },
+    {
+      "id": "kloroplast", "ad": "Kloroplast", "bitki": true, "hayvan": false,
+      "ozet": "Fotosentezle besin ve oksijen üretir.",
+      "bilgi": "Kloroplast, güneş ışığı, su ve karbondioksit kullanarak besin ve oksijen üretir. Yeşil rengini klorofilden alır.",
+      "neden": "Hayvan hücresinde kloroplast bulunmaz. Hayvanlar fotosentez yapmaz, besinlerini dışarıdan alır.",
+      "ipucu": "Rengim yeşildir.",
+      "gorevler": {
+        "ortaokul": [
+          "Güneş ışığını kullanarak besin ve oksijen üretirim.",
+          "Yapraklara yeşil rengini veririm.",
+          "Işık, su ve karbondioksit kullanarak besin yapan mutfağım."
+        ],
+        "lise": [
+          "Işık enerjisini kimyasal enerjiye dönüştürür, inorganik maddelerden organik besin üretirim.",
+          "Tilakoitlerim üst üste dizilip granumları oluşturur. Ara maddeme stroma denir.",
+          "Klorofil taşırım. Fotosentez bende gerçekleşir."
+        ]
+      }
+    },
+    {
+      "id": "sentrozom", "ad": "Sentrozom", "bitki": false, "hayvan": true,
+      "ozet": "Hücre bölünmesinde iğ ipliklerini oluşturur.",
+      "bilgi": "Sentrozom, hücre bölünürken iğ ipliklerini oluşturur. Bu iplikler kromozomların ayrılmasını sağlar.",
+      "neden": "Gelişmiş bitki hücrelerinde sentrozom bulunmaz. Bu hücreler iğ ipliklerini sentrozom olmadan oluşturur.",
+      "ipucu": "Birbirine dik duran iki silindire benzerim.",
+      "gorevler": {
+        "ortaokul": [
+          "Hücre bölünürken kromozomların ayrılmasına yardım ederim.",
+          "Birbirine dik duran iki küçük silindirden oluşurum.",
+          "Hücre bölünmesi başlayınca iğ ipliklerini ben oluştururum."
+        ],
+        "lise": [
+          "Birbirine dik iki sentriyolden oluşan zarsız bir yapıyım.",
+          "Hücre bölünmesi sırasında iğ ipliklerinin oluşumunda görev alırım.",
+          "Bölünmeden önce eşlenir, kutuplara çekilir ve kromozomların hareketine yardım ederim."
+        ]
+      }
+    }
+  ],
+  "olaylar": [
+    { "id": "oksijen", "ad": "Oksijen Yetmezliği", "simge": "mitokondri",
+      "metin": "Oksijen azaldı, mitokondrilerin yeterince ATP üretemiyor.",
+      "tek": "Sıradaki doğru cevabın yarım puan değerinde.",
+      "iki": "Bu tur sıranı pas geçiyorsun." },
+    { "id": "protein", "ad": "Protein Sentezi Hızlandı", "simge": "ribozom",
+      "metin": "Ribozomlar tam hızla çalışıyor!",
+      "tek": "Hücrende ribozom var: Sıradaki doğru cevabın iki kat puan değerinde.",
+      "iki": "Hücrende ribozom var: Bu tur ekstra 1 kart daha çekeceksin.",
+      "yok": "Hücrende henüz ribozom yok, bu fırsattan yararlanamadın." },
+    { "id": "gunes", "ad": "Güneş Açtı", "simge": "kloroplast",
+      "metin": "Işık arttı, fotosentez hızlandı.",
+      "tek": "Bitki hücresi kuruyorsun: +5 puan!",
+      "iki": "Bitki hücresi kuruyorsun: +5 puan!",
+      "yok": "Hayvan hücresinde kloroplast bulunmaz, güneş sana puan kazandırmadı." },
+    { "id": "virus", "ad": "Virüs Saldırısı", "simge": "cekirdek",
+      "metin": "Hücrene bir virüs girmeye çalışıyor!",
+      "tek": "Hücrende çekirdek var: Savunma için gereken bilgi hazır, hücren güvende.",
+      "iki": "Hücrende çekirdek var: Savunma için gereken bilgi hazır, hücren güvende.",
+      "yok": "Hücrende henüz çekirdek yok.",
+      "bos": "Neyse ki kaybedecek organelin de yok." }
+  ],
+  "unvanlar": [
+    { "enAz": 90, "ad": "Hücre Mimarı", "soz": "Hücreyi neredeyse kusursuz kurdun!" },
+    { "enAz": 70, "ad": "Organel Uzmanı", "soz": "Organelleri çok iyi tanıyorsun." },
+    { "enAz": 50, "ad": "Genç Araştırmacı", "soz": "İyi yoldasın, birkaç organeli tekrar et." },
+    { "enAz": 0, "ad": "Hücre Kâşifi", "soz": "Keşif başladı. Bir tur daha oyna, farkı göreceksin." }
+  ],
+  "seviyeler": [
+    { "puan": 0, "ad": "Çırak" },
+    { "puan": 150, "ad": "Asistan" },
+    { "puan": 400, "ad": "Biyolog" },
+    { "puan": 800, "ad": "Uzman" },
+    { "puan": 1500, "ad": "Profesör" }
+  ],
+  "rozetler": [
+    { "id": "ilk", "ad": "İlk Hücre", "sart": "Bir hücreyi tamamla.", "simge": "cekirdek" },
+    { "id": "bitki", "ad": "Yaprak Ustası", "sart": "Bitki hücresini en az %80 başarıyla tamamla.", "simge": "kloroplast" },
+    { "id": "hayvan", "ad": "Hayvan Hücresi Ustası", "sart": "Hayvan hücresini en az %80 başarıyla tamamla.", "simge": "sentrozom" },
+    { "id": "iki", "ad": "İki Dünya", "sart": "Hem bitki hem hayvan hücresini tamamla.", "simge": "koful" },
+    { "id": "tuzak", "ad": "Tuzak Avcısı", "sart": "Bir oyunda tuzak kartların hepsini ilk denemede yakala.", "simge": "lizozom" },
+    { "id": "seri", "ad": "Seri Üretim", "sart": "Art arda 6 doğru cevap ver.", "simge": "ribozom" },
+    { "id": "azim", "ad": "Azimli", "sart": "Yanlış bildiğin bir organeli sonradan doğru bil.", "simge": "mitokondri" },
+    { "id": "kusursuz", "ad": "Kusursuz Hücre", "sart": "Lise seviyesini hiç yanlış yapmadan bitir.", "simge": "golgi" }
+  ]
+}

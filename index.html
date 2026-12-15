@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organelya: Hücre İnşa Et</title>
+  <meta name="description" content="Görev kartlarını oku, doğru organeli bul, kendi bitki veya hayvan hücreni kur.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23FFDCD6' stroke='%23D9655A' stroke-width='7'/%3E%3Ccircle cx='57' cy='52' r='20' fill='%234B2E94'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+  <header class="ust">
+    <button class="marka" id="marka" type="button">Organelya</button>
+    <nav id="menu">
+      <button type="button" data-git="rehber">Organel rehberi</button>
+      <button type="button" data-git="kayit">Kayıtlar</button>
+    </nav>
+    <button type="button" id="cik" class="duz" hidden>Oyundan çık</button>
+  </header>
+  <main id="ekran" tabindex="-1"><p class="yukleniyor">Hücre hazırlanıyor…</p></main>
+  <dialog id="pencere"></dialog>
+  <div id="duyuru" class="gizli-metin" aria-live="polite"></div>
+
+  <script src="js/cizimler.js"></script>
+  <script src="js/oyun.js"></script>
+  <script src="js/depo.js"></script>
+  <script src="js/sertifika.js"></script>
+  <script src="js/arayuz.js"></script>
+</body>
+</html>

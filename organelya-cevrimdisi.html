@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organelya: Hücre İnşa Et</title>
+  <meta name="description" content="Görev kartlarını oku, doğru organeli bul, kendi bitki veya hayvan hücreni kur.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23FFDCD6' stroke='%23D9655A' stroke-width='7'/%3E%3Ccircle cx='57' cy='52' r='20' fill='%234B2E94'/%3E%3C/svg%3E">
+  <style>
+/* Organelya — renkler mikroskop boyalarından: mor (hematoksilen), pembe (eozin) ve yaprak yeşili */
+:root {
+  --murekkep: #231A45;
+  --murekkep-2: #544C74;
+  --zemin: #E9EDF8;
+  --kagit: #FFFFFF;
+  --cizgi: #C9CFE6;
+  --mor: #54359F;
+  --mor-koyu: #3E2580;
+  --bitki: #2C6420;
+  --bitki-acik: #DDF1C9;
+  --hayvan: #A63A30;
+  --hayvan-acik: #FFDCD6;
+  --sari: #FFD35C;
+  --kose: 18px;
+  font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif;
+  color: var(--murekkep);
+  background: var(--zemin);
+  line-height: 1.45;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1 { font-size: clamp(2rem, 4.6vw, 3.3rem); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 1.3rem; line-height: 1.2; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--mor); outline-offset: 3px; }
+#ekran:focus { outline: none; }
+.gizli-metin { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.buyuk { font-size: 1.12rem; max-width: 58ch; color: var(--murekkep-2); }
+.kucuk { font-size: .9rem; color: var(--murekkep-2); max-width: 70ch; }
+.yukleniyor { padding: 4rem 1rem; text-align: center; }
+
+/* Üst çubuk */
+.ust { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 1180px; margin: auto; padding: 14px 20px; }
+.marka { border: 0; background: none; padding: 4px 0; font-size: 1.35rem; font-weight: 800; color: var(--mor); letter-spacing: -.01em; }
+.ust nav { display: flex; gap: 4px; }
+.ust nav button, .duz { border: 0; background: none; padding: 10px 12px; border-radius: 12px; font-weight: 600; color: var(--murekkep); }
+.duz { text-decoration: underline; text-underline-offset: 3px; }
+.ust nav button:hover, .duz:hover { background: #D8DEF2; }
+.tehlike { color: var(--hayvan); }
+
+/* Düğmeler */
+.ana-dugme, .ikinci-dugme { min-height: 48px; padding: 10px 20px; border-radius: 14px; font-weight: 700; border: 2px solid var(--mor); }
+.ana-dugme { background: var(--mor); color: #fff; }
+.ana-dugme:hover { background: var(--mor-koyu); }
+.ikinci-dugme { background: var(--kagit); color: var(--mor-koyu); }
+.ikinci-dugme:hover { background: #EDE8FA; }
+.ana-dugme:disabled, .ikinci-dugme:disabled { background: #DADFF0; border-color: #DADFF0; color: #5F6685; cursor: default; }
+.dev { font-size: 1.2rem; min-height: 58px; padding-inline: 34px; }
+.dugmeler { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+/* Ana ekran */
+#ekran { max-width: 1180px; margin: auto; padding: 8px 20px 56px; }
+.giris { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; padding-block: 12px 48px; }
+.giris-yazi { display: grid; gap: 18px; }
+#ayarlar { display: grid; gap: 16px; justify-items: start; }
+#iki-notu { color: var(--murekkep-2); max-width: 46ch; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
+.secim { display: flex; flex-wrap: wrap; gap: 8px; }
+.secim label { position: relative; cursor: pointer; }
+.secim input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.secim span { display: flex; align-items: baseline; gap: 8px; min-height: 46px; padding: 11px 18px; border-radius: 14px; border: 2px solid var(--cizgi); background: var(--kagit); }
+.secim small { color: var(--murekkep-2); font-size: .85rem; }
+.secim input:checked + span { border-color: var(--mor); background: #EDE8FA; color: var(--mor-koyu); }
+.secim input:focus-visible + span { outline: 3px solid var(--mor); outline-offset: 3px; }
+.giris-hucre { position: relative; aspect-ratio: 1 / 1; }
+.giris-hucre div { position: absolute; width: 74%; }
+.h-bitki { left: 0; top: 0; rotate: -5deg; }
+.h-hayvan { right: 0; bottom: 2%; rotate: 4deg; }
+.giris-hucre svg { filter: drop-shadow(0 10px 18px rgb(35 26 69 / .2)); }
+.ilerleme { display: grid; grid-template-columns: 280px 1fr; gap: 40px; border-top: 2px solid var(--cizgi); padding-top: 30px; }
+.ilerleme h2 { margin-bottom: 12px; }
+.cubuk { height: 14px; background: #D3D9EE; border-radius: 9px; overflow: hidden; }
+.cubuk i { display: block; height: 100%; background: var(--mor); border-radius: 9px; transition: width .4s; }
+.seviye-kutu p { margin-top: 10px; color: var(--murekkep-2); }
+.rozetler { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 20px; }
+.rozetler li { display: flex; gap: 12px; align-items: center; }
+.rozetler svg { width: 54px; flex: none; padding: 7px; border-radius: 50%; background: #DADFF0; filter: grayscale(1); opacity: .6; }
+.rozetler .kazanildi svg { background: var(--sari); filter: none; opacity: 1; }
+.rozetler b, .rozetler small { display: block; }
+.rozetler small { color: var(--murekkep-2); line-height: 1.3; }
+
+/* Oyun ekranı */
+#ekran.oyun { display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "durum durum" "tahta kart" "tahta panel"; grid-template-rows: auto auto 1fr; padding-bottom: 24px; }
+.durum { grid-area: durum; display: flex; gap: 12px; }
+.oyuncu { flex: 1; display: flex; align-items: center; gap: 14px; padding: 8px 16px; border-radius: 14px; border: 2px solid transparent; }
+.oyuncu .cubuk { flex: 1; }
+.oyuncu.bitki .cubuk i { background: #4E9A37; }
+.oyuncu.hayvan .cubuk i { background: #D9655A; }
+.oyuncu .kim { font-weight: 700; }
+.oyuncu .kim small { display: block; font-weight: 500; color: var(--murekkep-2); }
+.oyuncu .sayi, .oyuncu .puan { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.oyuncu .puan { font-weight: 700; }
+.oyuncu.sirada { background: var(--kagit); border-color: var(--cizgi); }
+.oyuncu:not(.sirada) { opacity: .75; }
+.tahta { grid-area: tahta; border-radius: 30px; transition: scale .15s; }
+.tahta.hedef { scale: 1.02; }
+.hucre-svg { display: block; width: 100%; height: auto; }
+.tahta .hucre-svg { max-height: calc(100vh - 190px); }
+.bos-yer circle { fill: rgb(255 255 255 / .55); stroke: #6C6590; stroke-width: 2.5; stroke-dasharray: 7 6; }
+.bos-yer text { text-anchor: middle; font-size: 22px; font-weight: 800; fill: #6C6590; }
+.organel-adi { text-anchor: middle; font-size: 12.5px; font-weight: 700; fill: var(--murekkep); stroke: #fff; stroke-width: 4; paint-order: stroke; stroke-linejoin: round; }
+.yeni-organel { animation: yerles .5s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes yerles { from { transform: scale(.2); opacity: 0; } }
+.taninan { text-align: center; margin-top: 8px; color: var(--murekkep-2); }
+.kart { grid-area: kart; background: var(--kagit); border: 2px solid var(--cizgi); border-radius: var(--kose); padding: 18px 22px; min-height: 168px; display: flex; flex-direction: column; gap: 8px; }
+.tur-adi { font-weight: 700; color: var(--mor); }
+.gorev { font-size: clamp(1.15rem, 1.9vw, 1.45rem); font-weight: 700; line-height: 1.32; text-wrap: pretty; }
+.kart-alt { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kart-alt .duz { margin-left: -12px; padding-block: 6px; }
+.seri { background: var(--sari); border-radius: 10px; padding: 3px 10px; font-weight: 700; font-size: .9rem; margin-right: 12px; }
+.ipucu { background: #FFF1C7; border-radius: 10px; padding: 8px 12px; flex-basis: 100%; }
+.panel { grid-area: panel; }
+.havuz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.havuz.dortlu { grid-template-columns: repeat(2, 1fr); }
+.tas { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px; border: 2px solid var(--cizgi); border-radius: 14px; background: var(--kagit); font-weight: 600; font-size: .95rem; line-height: 1.15; user-select: none; -webkit-user-select: none; }
+.tas svg { width: 54px; height: 54px; pointer-events: none; }
+.dortlu .tas svg { width: 72px; height: 72px; }
+.tas:hover { border-color: var(--mor); }
+.tas[aria-pressed=true] { border-color: var(--mor); background: #E4DBFA; box-shadow: inset 0 0 0 2px var(--mor); }
+.karar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.karar button { padding-inline: 8px; }
+.karar .hedef { background: #E4DBFA; }
+.golge { position: fixed; left: 0; top: 0; z-index: 20; width: 76px; pointer-events: none; filter: drop-shadow(0 8px 10px rgb(35 26 69 / .35)); }
+.sonuc { border-radius: var(--kose); padding: 20px; display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: start; }
+.sonuc.dogru { background: var(--bitki-acik); }
+.sonuc.dogru h2 { color: var(--bitki); }
+.sonuc.yanlis { background: #FFE9B8; }
+.sonuc.yanlis h2 { color: #7A4300; }
+.sonuc h2 { margin-bottom: 6px; }
+.sonuc .geri { margin-top: 8px; font-weight: 600; }
+.sonuc button { grid-column: 1 / -1; scroll-margin-bottom: 24px; }
+
+/* Pencere */
+dialog { border: 0; border-radius: 24px; padding: 28px; width: min(480px, calc(100vw - 32px)); color: inherit; }
+dialog::backdrop { background: rgb(35 26 69 / .6); }
+dialog h2 { font-size: 1.6rem; margin-bottom: 12px; }
+dialog .nasil { padding-left: 1.3em; display: grid; gap: 8px; }
+.dagitim { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; text-align: center; margin-bottom: 14px; }
+.dagitim b, .dagitim span { display: block; }
+.olay > svg { width: 92px; }
+.olay p + p { margin-top: 8px; }
+
+/* Bitiş */
+.bitis h1 { margin: 10px 0 24px; }
+.sonuc-izgara { display: grid; grid-template-columns: 1.3fr 1fr; gap: 36px; align-items: start; }
+.sertifika { display: grid; gap: 12px; justify-items: start; }
+#belge { width: 100%; aspect-ratio: 1600 / 1130; border-radius: 10px; background: #fff; box-shadow: 0 8px 22px rgb(35 26 69 / .18); }
+.isim { font-weight: 700; width: 100%; }
+.isim input { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border-radius: 12px; border: 2px solid #8C93B5; background: var(--kagit); font-weight: 500; }
+.ozet h3 { margin: 20px 0 10px; }
+.yuzde { font-size: 4.6rem; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.yuzde.bitki { color: var(--bitki); }
+.yuzde.hayvan { color: var(--hayvan); }
+.ozet .rozetler { grid-template-columns: 1fr; }
+.tekrar { display: grid; gap: 12px; }
+.tekrar li { display: flex; gap: 12px; }
+.tekrar svg { width: 52px; flex: none; align-self: start; }
+
+/* Rehber ve kayıtlar */
+.sayfa > * + * { margin-top: 18px; }
+.rehber { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 28px 36px; padding-block: 12px; }
+.rehber li { display: flex; gap: 16px; }
+.rehber svg { width: 84px; flex: none; align-self: start; }
+.rehber p + p { margin-top: 6px; }
+.nerede { display: flex; gap: 6px; margin: 6px 0; font-size: .88rem; font-weight: 700; }
+.nerede span { padding: 2px 9px; border-radius: 8px; }
+.nerede .bitki { background: var(--bitki-acik); color: var(--bitki); }
+.nerede .hayvan { background: var(--hayvan-acik); color: #8A2B22; }
+.nerede .yok { background: #D6DBEC; color: var(--murekkep-2); }
+.kod { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+table { width: 100%; max-width: 760px; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--cizgi); font-variant-numeric: tabular-nums; }
+tbody th { font-weight: 600; }
+td:nth-child(2) { width: 50%; }
+.oran { display: inline-block; vertical-align: middle; width: calc(100% - 92px); height: 12px; background: #D3D9EE; border-radius: 6px; overflow: hidden; margin-right: 10px; }
+.oran i { display: block; height: 100%; background: var(--mor); }
+.bos-durum { padding: 24px; border: 2px dashed #A9B1D0; border-radius: var(--kose); max-width: 620px; }
+
+@media (max-width: 800px) {
+  .giris, .ilerleme, .sonuc-izgara { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .giris { padding-top: 0; }
+  .giris-hucre { max-width: 420px; width: 100%; margin: auto; }
+  #ekran { padding-inline: 14px; }
+  .ust { padding: 8px 14px; gap: 6px; }
+  .ust nav button { padding: 10px 8px; font-size: .95rem; }
+  .dev { width: 100%; }
+  #ayarlar { justify-items: stretch; }
+  .secim span { padding-inline: 14px; }
+  .oyunda .ust { padding-block: 2px; }
+  #ekran.oyun { grid-template-columns: minmax(0, 1fr); grid-template-areas: "durum" "kart" "tahta" "panel"; grid-template-rows: none; gap: 6px; padding-top: 0; padding-bottom: 4px; }
+  .durum { gap: 6px; }
+  .oyuncu { padding: 4px 10px; gap: 2px 8px; }
+  .oyuncu .cubuk { height: 10px; }
+  .oyuncu:not(:only-child) { flex-wrap: wrap; }
+  .oyuncu:not(:only-child) .kim { flex: 1 0 100%; }
+  .oyuncu:not(:only-child) .sayi { display: none; }
+  .oyuncu .kim, .oyuncu .sayi, .oyuncu .puan { font-size: .9rem; }
+  .kart { padding: 8px 14px; min-height: 112px; gap: 2px; }
+  .gorev { font-size: 1.05rem; }
+  .kart-alt { gap: 4px; }
+  .kart-alt .duz { margin-left: 0; padding: 8px 0; }
+  .seri { margin-right: 4px; font-size: .82rem; padding-inline: 8px; }
+  .tahta .hucre-svg { max-height: 27vh; }
+  .taninan { margin-top: 2px; font-size: .9rem; }
+  .havuz { gap: 6px; }
+  .tas { padding: 4px 2px; font-size: .82rem; gap: 1px; }
+  .tas { min-height: 54px; }
+  .tas svg { width: 34px; height: 34px; }
+  .dortlu .tas svg { width: 52px; height: 52px; }
+  .karar { position: sticky; bottom: 0; margin-top: 4px; padding-block: 6px; gap: 6px; background: var(--zemin); }
+  .karar button { font-size: .9rem; padding-inline: 4px; }
+  .sonuc { padding: 14px; grid-template-columns: 60px 1fr; gap: 12px; }
+  .rehber { grid-template-columns: 1fr; }
+  td:nth-child(2) { width: 46%; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+  <header class="ust">
+    <button class="marka" id="marka" type="button">Organelya</button>
+    <nav id="menu">
+      <button type="button" data-git="rehber">Organel rehberi</button>
+      <button type="button" data-git="kayit">Kayıtlar</button>
+    </nav>
+    <button type="button" id="cik" class="duz" hidden>Oyundan çık</button>
+  </header>
+  <main id="ekran" tabindex="-1"><p class="yukleniyor">Hücre hazırlanıyor…</p></main>
+  <dialog id="pencere"></dialog>
+  <div id="duyuru" class="gizli-metin" aria-live="polite"></div>
+
+  <script>window.ICERIK = {"surum": "1.0", "organeller": [{"id": "cekirdek", "ad": "Çekirdek", "bitki": true, "hayvan": true, "ozet": "Hücreyi yönetir ve kalıtım bilgisini (DNA) taşır.", "bilgi": "Çekirdek hücrenin yönetim merkezidir. DNA'daki bilgi sayesinde hücrenin büyümesi, bölünmesi ve protein üretimi denetlenir.", "ipucu": "Genellikle hücrenin en belirgin, yuvarlak yapısıyım.", "gorevler": {"ortaokul": ["Hücrenin yönetim merkeziyim. Hücrede olup biten işleri ben yönetirim.", "Göz renginden saç şekline kadar kalıtım bilgini saklarım.", "Hücrenin ne zaman büyüyüp bölüneceğini yöneten merkez benim."], "lise": ["Porlu ve çift katlı bir zarla çevriliyim. Hücredeki DNA'nın büyük bölümünü taşırım.", "Ribozom alt birimlerinin üretildiği özel bölgeyi içimde bulundururum.", "DNA'daki bilgiye göre mRNA üretilir ve porlarımdan sitoplazmaya gönderilir."]}}, {"id": "mitokondri", "ad": "Mitokondri", "bitki": true, "hayvan": true, "ozet": "Oksijenli solunumla enerji (ATP) üretir.", "bilgi": "Mitokondri, besinlerdeki enerjiyi oksijen yardımıyla hücrenin kullanabileceği ATP'ye dönüştürür. Bitki hücrelerinde de bulunur.", "ipucu": "Çok çalışan kas hücrelerinde sayım fazladır.", "gorevler": {"ortaokul": ["Hücrenin enerji santraliyim. Besinleri oksijen yardımıyla parçalayıp enerji üretirim.", "Kas hücreleri çok enerji harcar. Bu yüzden onlarda benden bol bol bulunur.", "Koşarken, düşünürken, hatta uyurken bile hücrene enerji sağlarım."], "lise": ["Oksijenli solunumla organik besinlerdeki enerjiyi ATP'ye dönüştürürüm.", "İç zarım krista denilen kıvrımlar yapar. Bu kıvrımlar ATP üretilen yüzeyi genişletir.", "Sıvı kısmıma matriks denir. Kas ve sinir gibi enerji ihtiyacı fazla olan hücrelerde sayım çoktur."]}}, {"id": "ribozom", "ad": "Ribozom", "bitki": true, "hayvan": true, "ozet": "Protein sentezler.", "bilgi": "Ribozom, amino asitleri birleştirerek protein üretir. Zarsızdır ve bütün canlı hücre tiplerinde bulunur.", "ipucu": "Hücrenin en küçük yapılarından biriyim ve zarım yok.", "gorevler": {"ortaokul": ["Hücrenin protein fabrikasıyım.", "Çok küçüğüm ama işim büyük: Saçında ve kaslarında bulunan proteinleri üretirim.", "Büyümek ve yaralarını onarmak için protein gerekir. O proteinleri ben yaparım."], "lise": ["Amino asitleri peptit bağlarıyla birleştirerek protein sentezlerim.", "Büyük ve küçük iki alt birimden oluşurum. Yapımda rRNA ve protein vardır.", "Zarsızım. mRNA'daki şifreyi okurum ve prokaryot hücrelerde de bulunurum."]}}, {"id": "er", "ad": "Endoplazmik Retikulum", "kisa": "Endoplazmik R.", "bitki": true, "hayvan": true, "ozet": "Hücre içinde madde taşınmasını sağlar.", "bilgi": "Endoplazmik retikulum, çekirdek zarıyla bağlantılı bir kanal ağıdır. Granüllü olan protein, granülsüz olan yağ (lipit) üretiminde görev alır.", "ipucu": "Çekirdeğin yanından başlayan kıvrımlı kanallara benzerim.", "gorevler": {"ortaokul": ["Hücrenin yol ağıyım. Maddeler benim kanallarımda bir yerden başka bir yere taşınır.", "Çekirdeğin yakınından başlayan kanallarımla hücre içinde ulaşımı sağlarım.", "Hücrenin tünelleri gibiyim. Üretilen maddeler içimden geçerek ilerler."], "lise": ["Çekirdek zarıyla bağlantılı kanallar sistemiyim. Hücre içi madde taşınmasını sağlarım.", "Üzerinde ribozom bulunan bölümüm protein, ribozomsuz bölümüm lipit sentezinde görev alır.", "Granüllü ve granülsüz olmak üzere iki çeşidim vardır."]}}, {"id": "golgi", "ad": "Golgi Aygıtı", "bitki": true, "hayvan": true, "ozet": "Maddeleri paketler ve salgılar.", "bilgi": "Golgi aygıtı, hücrede üretilen maddeleri işler, paketler ve gidecekleri yere gönderir. Salgı yapan hücrelerde çok gelişmiştir.", "ipucu": "Üst üste dizilmiş yassı keselere benzerim.", "gorevler": {"ortaokul": ["Hücrenin paketleme ve kargo merkeziyim.", "Ter, tükürük ve süt gibi salgıların hazırlanmasında görevliyim.", "Hücrede üretilen maddeleri paketler, gidecekleri yere gönderirim."], "lise": ["Endoplazmik retikulumdan gelen proteinleri işler, paketler ve gidecekleri yere gönderirim.", "Üst üste dizilmiş yassı keseciklerden oluşurum. Salgı yapan hücrelerde çok gelişmişimdir.", "Glikoprotein ve glikolipit oluşumunda görev alır, salgı kesecikleri üretirim."]}}, {"id": "lizozom", "ad": "Lizozom", "bitki": false, "hayvan": true, "ozet": "Hücre içi sindirim yapar.", "bilgi": "Lizozom, içindeki enzimlerle büyük molekülleri ve yaşlanmış organelleri parçalar.", "neden": "Gelişmiş bitki hücrelerinde lizozom bulunmaz. Bitkide benzer parçalama işini büyük ölçüde koful yapar.", "ipucu": "İçim sindirim enzimleriyle doludur.", "gorevler": {"ortaokul": ["Hücrenin geri dönüşüm ekibiyim. Yaşlanmış organelleri parçalarım.", "Hücre içi sindirim benim işim. Büyük parçaları küçük parçalara ayırırım.", "Akyuvarlarda çok bulunurum. Yakalanan mikropları sindiririm."], "lise": ["İçimdeki hidrolitik enzimlerle hücre içi sindirimi gerçekleştiririm.", "Zarım yırtılırsa enzimlerim hücrenin kendisini sindirebilir. Buna otoliz denir.", "Fagositozla hücreye alınan büyük parçaları enzimlerimle sindiririm. Akyuvarlarda sayım fazladır."]}}, {"id": "koful", "ad": "Koful", "bitki": true, "hayvan": true, "ozet": "Su, besin ve atık maddeleri depolar.", "bilgi": "Koful hücrenin deposudur. Bitki hücresinde büyük ve az sayıda, hayvan hücresinde küçük ve çok sayıdadır.", "ipucu": "Bitki hücresinde en çok yeri ben kaplarım.", "gorevler": {"ortaokul": ["Hücrenin deposuyum. Su, besin ve atık maddeleri saklarım.", "Bitki hücresinde büyük ve az sayıda, hayvan hücresinde küçük ve çok sayıdayım.", "Solmuş bir çiçek sulanınca dikleşir. Çünkü içimde su birikir."], "lise": ["Bitki hücresinde turgor basıncının ayarlanmasına yardım ederim.", "Su, iyon, pigment ve atık maddeleri tek katlı zarımın içinde depolarım.", "Genç bitki hücresinde küçük ve çok sayıdayım. Hücre yaşlandıkça birleşip büyürüm."]}}, {"id": "kloroplast", "ad": "Kloroplast", "bitki": true, "hayvan": false, "ozet": "Fotosentezle besin ve oksijen üretir.", "bilgi": "Kloroplast, güneş ışığı, su ve karbondioksit kullanarak besin ve oksijen üretir. Yeşil rengini klorofilden alır.", "neden": "Hayvan hücresinde kloroplast bulunmaz. Hayvanlar fotosentez yapmaz, besinlerini dışarıdan alır.", "ipucu": "Rengim yeşildir.", "gorevler": {"ortaokul": ["Güneş ışığını kullanarak besin ve oksijen üretirim.", "Yapraklara yeşil rengini veririm.", "Işık, su ve karbondioksit kullanarak besin yapan mutfağım."], "lise": ["Işık enerjisini kimyasal enerjiye dönüştürür, inorganik maddelerden organik besin üretirim.", "Tilakoitlerim üst üste dizilip granumları oluşturur. Ara maddeme stroma denir.", "Klorofil taşırım. Fotosentez bende gerçekleşir."]}}, {"id": "sentrozom", "ad": "Sentrozom", "bitki": false, "hayvan": true, "ozet": "Hücre bölünmesinde iğ ipliklerini oluşturur.", "bilgi": "Sentrozom, hücre bölünürken iğ ipliklerini oluşturur. Bu iplikler kromozomların ayrılmasını sağlar.", "neden": "Gelişmiş bitki hücrelerinde sentrozom bulunmaz. Bu hücreler iğ ipliklerini sentrozom olmadan oluşturur.", "ipucu": "Birbirine dik duran iki silindire benzerim.", "gorevler": {"ortaokul": ["Hücre bölünürken kromozomların ayrılmasına yardım ederim.", "Birbirine dik duran iki küçük silindirden oluşurum.", "Hücre bölünmesi başlayınca iğ ipliklerini ben oluştururum."], "lise": ["Birbirine dik iki sentriyolden oluşan zarsız bir yapıyım.", "Hücre bölünmesi sırasında iğ ipliklerinin oluşumunda görev alırım.", "Bölünmeden önce eşlenir, kutuplara çekilir ve kromozomların hareketine yardım ederim."]}}], "olaylar": [{"id": "oksijen", "ad": "Oksijen Yetmezliği", "simge": "mitokondri", "metin": "Oksijen azaldı, mitokondrilerin yeterince ATP üretemiyor.", "tek": "Sıradaki doğru cevabın yarım puan değerinde.", "iki": "Bu tur sıranı pas geçiyorsun."}, {"id": "protein", "ad": "Protein Sentezi Hızlandı", "simge": "ribozom", "metin": "Ribozomlar tam hızla çalışıyor!", "tek": "Hücrende ribozom var: Sıradaki doğru cevabın iki kat puan değerinde.", "iki": "Hücrende ribozom var: Bu tur ekstra 1 kart daha çekeceksin.", "yok": "Hücrende henüz ribozom yok, bu fırsattan yararlanamadın."}, {"id": "gunes", "ad": "Güneş Açtı", "simge": "kloroplast", "metin": "Işık arttı, fotosentez hızlandı.", "tek": "Bitki hücresi kuruyorsun: +5 puan!", "iki": "Bitki hücresi kuruyorsun: +5 puan!", "yok": "Hayvan hücresinde kloroplast bulunmaz, güneş sana puan kazandırmadı."}, {"id": "virus", "ad": "Virüs Saldırısı", "simge": "cekirdek", "metin": "Hücrene bir virüs girmeye çalışıyor!", "tek": "Hücrende çekirdek var: Savunma için gereken bilgi hazır, hücren güvende.", "iki": "Hücrende çekirdek var: Savunma için gereken bilgi hazır, hücren güvende.", "yok": "Hücrende henüz çekirdek yok.", "bos": "Neyse ki kaybedecek organelin de yok."}], "unvanlar": [{"enAz": 90, "ad": "Hücre Mimarı", "soz": "Hücreyi neredeyse kusursuz kurdun!"}, {"enAz": 70, "ad": "Organel Uzmanı", "soz": "Organelleri çok iyi tanıyorsun."}, {"enAz": 50, "ad": "Genç Araştırmacı", "soz": "İyi yoldasın, birkaç organeli tekrar et."}, {"enAz": 0, "ad": "Hücre Kâşifi", "soz": "Keşif başladı. Bir tur daha oyna, farkı göreceksin."}], "seviyeler": [{"puan": 0, "ad": "Çırak"}, {"puan": 150, "ad": "Asistan"}, {"puan": 400, "ad": "Biyolog"}, {"puan": 800, "ad": "Uzman"}, {"puan": 1500, "ad": "Profesör"}], "rozetler": [{"id": "ilk", "ad": "İlk Hücre", "sart": "Bir hücreyi tamamla.", "simge": "cekirdek"}, {"id": "bitki", "ad": "Yaprak Ustası", "sart": "Bitki hücresini en az %80 başarıyla tamamla.", "simge": "kloroplast"}, {"id": "hayvan", "ad": "Hayvan Hücresi Ustası", "sart": "Hayvan hücresini en az %80 başarıyla tamamla.", "simge": "sentrozom"}, {"id": "iki", "ad": "İki Dünya", "sart": "Hem bitki hem hayvan hücresini tamamla.", "simge": "koful"}, {"id": "tuzak", "ad": "Tuzak Avcısı", "sart": "Bir oyunda tuzak kartların hepsini ilk denemede yakala.", "simge": "lizozom"}, {"id": "seri", "ad": "Seri Üretim", "sart": "Art arda 6 doğru cevap ver.", "simge": "ribozom"}, {"id": "azim", "ad": "Azimli", "sart": "Yanlış bildiğin bir organeli sonradan doğru bil.", "simge": "mitokondri"}, {"id": "kusursuz", "ad": "Kusursuz Hücre", "sart": "Lise seviyesini hiç yanlış yapmadan bitir.", "simge": "golgi"}]};</script>
+  <script>
+/*
+ * cizimler.js — Bütün görseller burada, SVG olarak bizim tarafımızdan çizildi.
+ * Her organel 100x100'lük bir alana çizilir; böylece hem taşlarda hem hücrede kullanılabilir.
+ */
+const Cizimler = (() => {
+  const ORGANEL = {
+    cekirdek: `
+      <circle cx="50" cy="50" r="44" fill="#8C6FD1"/>
+      <circle cx="50" cy="50" r="44" fill="none" stroke="#4B2E94" stroke-width="5" stroke-dasharray="17 6"/>
+      <path d="M24 42c8-12 16 8 25-3s18-6 24 3M27 66c9-8 14 7 24 1s15-2 20 3" fill="none" stroke="#5F41AE" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="57" cy="52" r="13" fill="#4B2E94"/><circle cx="53" cy="48" r="4" fill="#8C6FD1"/>`,
+    mitokondri: `
+      <g transform="rotate(-18 50 50)">
+        <rect x="5" y="24" width="90" height="52" rx="26" fill="#F08A5D" stroke="#B83B1D" stroke-width="5"/>
+        <path d="M17 50c0-16 10-16 10-2v8c0 10 10 10 10 0V44c0-10 10-10 10 0v12c0 10 10 10 10 0V44c0-10 10-10 10 0v12c0 10 10 10 10 0v-8c0-12 8-10 8 2" fill="none" stroke="#B83B1D" stroke-width="4.5" stroke-linecap="round"/>
+      </g>`,
+    ribozom: `
+      <g stroke="#1E4275" stroke-width="3.5">
+        <path d="M12 47c0-17 12-25 27-25s27 8 27 25c0 7-54 7-54 0z" fill="#4F86C6"/>
+        <ellipse cx="39" cy="59" rx="21" ry="9" fill="#9CC3EC"/>
+        <path d="M57 78c0-10 7-15 17-15s17 5 17 15c0 5-34 5-34 0z" fill="#4F86C6"/>
+        <ellipse cx="74" cy="86" rx="13" ry="6" fill="#9CC3EC"/>
+      </g>`,
+    er: `
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 18h56c16 0 16 16 0 16H32c-16 0-16 16 0 16h40c16 0 16 16 0 16H30c-16 0-16 16 0 16h54" stroke="#9C2F69" stroke-width="13"/>
+        <path d="M14 18h56c16 0 16 16 0 16H32c-16 0-16 16 0 16h40c16 0 16 16 0 16H30c-16 0-16 16 0 16h54" stroke="#EE9CC4" stroke-width="6"/>
+      </g>
+      <g fill="#2F5D9B"><circle cx="24" cy="9" r="4"/><circle cx="42" cy="9" r="4"/><circle cx="60" cy="9" r="4"/><circle cx="89" cy="26" r="4"/><circle cx="11" cy="42" r="4"/><circle cx="91" cy="58" r="4"/></g>`,
+    golgi: `
+      <g fill="none" stroke-linecap="round">
+        <g stroke="#A86A00" stroke-width="13"><path d="M14 30q36-22 72 0"/><path d="M18 48q32-18 64 0"/><path d="M24 66q26-14 52 0"/><path d="M32 82q18-9 36 0"/></g>
+        <g stroke="#FFC94D" stroke-width="7"><path d="M14 30q36-22 72 0"/><path d="M18 48q32-18 64 0"/><path d="M24 66q26-14 52 0"/><path d="M32 82q18-9 36 0"/></g>
+      </g>
+      <g fill="#FFC94D" stroke="#A86A00" stroke-width="3"><circle cx="89" cy="70" r="7"/><circle cx="81" cy="88" r="5"/><circle cx="12" cy="72" r="6"/></g>`,
+    lizozom: `
+      <circle cx="50" cy="50" r="40" fill="#63C7BF" stroke="#12716C" stroke-width="5"/>
+      <g fill="#12716C"><path d="M34 32l12 5-9 9z"/><path d="M62 30l7 11-13 1z"/><path d="M30 58l12-2-3 12z"/><path d="M66 56l5 12-13-2z"/></g>
+      <g fill="#E4F7F5"><circle cx="50" cy="52" r="5"/><circle cx="52" cy="74" r="4"/><circle cx="25" cy="48" r="3.5"/><circle cx="76" cy="50" r="3.5"/><circle cx="50" cy="23" r="3.5"/></g>`,
+    koful: `
+      <path d="M26 10C48 2 78 6 90 24c10 17 5 46-8 60-14 13-44 12-60 2C6 75 4 24 26 10z" fill="#A9DAF5" stroke="#2B7CAB" stroke-width="5"/>
+      <path d="M24 30c5-8 12-11 20-12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+      <g fill="#5FB0DC"><circle cx="62" cy="60" r="6"/><circle cx="44" cy="70" r="4"/><circle cx="72" cy="40" r="4"/></g>`,
+    kloroplast: `
+      <g transform="rotate(16 50 50)">
+        <ellipse cx="50" cy="50" rx="46" ry="30" fill="#8FD06A" stroke="#256B22" stroke-width="5"/>
+        <path d="M22 50h56" stroke="#256B22" stroke-width="3"/>
+        <g fill="#3E9B3A" stroke="#256B22" stroke-width="2"><rect x="19" y="38" width="15" height="7" rx="3"/><rect x="19" y="46" width="15" height="7" rx="3"/><rect x="19" y="54" width="15" height="7" rx="3"/><rect x="42" y="32" width="16" height="7" rx="3"/><rect x="42" y="40" width="16" height="7" rx="3"/><rect x="42" y="48" width="16" height="7" rx="3"/><rect x="42" y="56" width="16" height="7" rx="3"/><rect x="66" y="38" width="15" height="7" rx="3"/><rect x="66" y="46" width="15" height="7" rx="3"/><rect x="66" y="54" width="15" height="7" rx="3"/></g>
+      </g>`,
+    sentrozom: `
+      <g stroke="#5E3A22" stroke-width="3.5">
+        <g transform="rotate(-20 36 40)"><rect x="18" y="12" width="32" height="54" rx="7" fill="#D3A27C"/><path d="M26 13v52M34 13v52M42 13v52"/></g>
+        <g transform="rotate(-20 66 68)"><rect x="40" y="54" width="50" height="30" rx="7" fill="#BC835A"/><path d="M41 62h48M41 69h48M41 76h48"/></g>
+      </g>`
+  };
+
+  // Hayvan hücresinde koful küçük ve çok sayıdadır; bu yüzden ayrı çizim kullanılır.
+  const KUCUK_KOFUL = `
+    <g fill="#A9DAF5" stroke="#2B7CAB" stroke-width="4.5"><circle cx="30" cy="34" r="20"/><circle cx="70" cy="28" r="14"/><circle cx="66" cy="66" r="18"/><circle cx="28" cy="76" r="12"/></g>`;
+
+  // Organellerin hücre içindeki yerleri: [x merkezi, y merkezi, boyut]
+  const YERLER = {
+    bitki: {
+      koful: [208, 156, 140], cekirdek: [82, 88, 88], er: [84, 206, 78], ribozom: [196, 54, 48],
+      kloroplast: [322, 88, 88], golgi: [326, 206, 74], mitokondri: [208, 258, 62]
+    },
+    hayvan: {
+      cekirdek: [200, 152, 100], mitokondri: [100, 112, 72], er: [298, 108, 72], golgi: [304, 200, 66],
+      lizozom: [98, 204, 56], ribozom: [200, 60, 46], sentrozom: [172, 250, 52], koful: [246, 250, 56]
+    }
+  };
+
+  /** Tek bir organelin SVG'si (taşlarda, rehberde ve rozetlerde). */
+  function organel(id, sinif = '') {
+    return `<svg class="${sinif}" viewBox="-4 -4 108 108" aria-hidden="true">${ORGANEL[id]}</svg>`;
+  }
+
+  /** Bütün hücreyi çizer. yerlesen: hücreye konmuş organel kimlikleri, adlar: kimlik -> kısa ad */
+  function hucre(tip, yerlesen, adlar, yeni = null) {
+    const govde = tip === 'bitki'
+      ? `<rect x="10" y="10" width="380" height="300" rx="26" fill="#79B857"/>
+         <rect x="21" y="21" width="358" height="278" rx="18" fill="#F3FBE9" stroke="#3F7D2B" stroke-width="3"/>
+         <rect x="28" y="28" width="344" height="264" rx="14" fill="#DDF1C9"/>`
+      : `<path d="M196 12c84-6 176 46 186 136 9 88-72 158-176 160C104 310 20 258 16 168 12 76 106 18 196 12z" fill="#FFDCD6" stroke="#D9655A" stroke-width="9"/>
+         <path d="M196 25c78-5 162 42 171 124 8 80-66 145-161 146" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4"/>`;
+    const parcalar = Object.entries(YERLER[tip]).map(([id, [x, y, b]]) => {
+      if (!yerlesen.includes(id)) {
+        return `<g class="bos-yer"><circle cx="${x}" cy="${y}" r="${b * 0.4}"/><text x="${x}" y="${y + 7}">?</text></g>`;
+      }
+      const cizim = id === 'koful' && tip === 'hayvan' ? KUCUK_KOFUL : ORGANEL[id];
+      const ad = adlar ? `<text class="organel-adi" x="${x}" y="${Math.min(y + b / 2 + 9, 289)}">${adlar[id]}</text>` : '';
+      return `<g class="${id === yeni ? 'yeni-organel' : ''}" style="transform-origin:${x}px ${y}px">
+        <svg x="${x - b / 2}" y="${y - b / 2}" width="${b}" height="${b}" viewBox="-4 -4 108 108">${cizim}</svg>${ad}</g>`;
+    }).join('');
+    const etiket = `${tip === 'bitki' ? 'Bitki' : 'Hayvan'} hücresi, ${yerlesen.length} organel yerleşti`;
+    return `<svg class="hucre-svg" viewBox="0 0 400 320" role="img" aria-label="${etiket}">${govde}${parcalar}</svg>`;
+  }
+
+  return { organel, hucre, YERLER, ORGANEL };
+})();
+</script>
+  <script>
+/*
+ * oyun.js — Oyunun kuralları. Ekranla ilgili hiçbir şey içermez, sadece hesap yapar.
+ *
+ * Özet:
+ *  - Her oyuncunun 9 görev kartı (her organel için bir tane) ve 2 olay kartı olan bir destesi vardır.
+ *  - Oyuncu karttaki görevin hangi organele ait olduğunu VE o organelin kendi hücresinde
+ *    bulunup bulunmadığını bilmelidir.
+ *  - Yanlış bilinen kart desteden çıkmaz; farklı bir ipucuyla destenin sonuna döner.
+ *  - Deste bitince hücre tamamlanmış olur.
+ */
+const Oyun = (() => {
+  const PUAN_DOGRU = 10;      // her doğru cevap
+  const PUAN_SERI = 5;        // art arda her 3 doğruda ek puan
+  const PUAN_GUNES = 5;       // "Güneş Açtı" olay kartı
+  const IPUCU_BEDELI = 3;     // ipucu kullanılan kartta düşülen puan
+  const OLAY_SAYISI = 2;      // oyuncu başına olay kartı
+
+  let icerik = null;
+  const rastgele = n => Math.floor(Math.random() * n);
+
+  /** Fisher-Yates karıştırma: her sıralama eşit olasılıklıdır. */
+  function karistir(dizi) {
+    const d = [...dizi];
+    for (let i = d.length - 1; i > 0; i--) {
+      const j = rastgele(i + 1);
+      [d[i], d[j]] = [d[j], d[i]];
+    }
+    return d;
+  }
+
+  const organel = id => icerik.organeller.find(o => o.id === id);
+  const hucredeVar = (id, hucre) => organel(id)[hucre];
+
+  /** Bir organel için görev kartı hazırlar. oncekiNo verilirse farklı bir metin seçilir. */
+  function gorevKarti(id, seviye, oncekiNo = -1) {
+    const metinler = organel(id).gorevler[seviye];
+    let no = rastgele(metinler.length);
+    if (no === oncekiNo) no = (no + 1) % metinler.length;
+    return { tur: 'gorev', organel: id, no, metin: metinler[no] };
+  }
+
+  function oyuncuOlustur(ad, hucre, seviye) {
+    const deste = karistir(icerik.organeller.map(o => gorevKarti(o.id, seviye)));
+    // Olay kartları: biri destenin başlarına, biri ortasına karıştırılır.
+    karistir(icerik.olaylar).slice(0, OLAY_SAYISI).forEach((olay, i) => {
+      deste.splice(2 + i * 4 + rastgele(2), 0, { tur: 'olay', id: olay.id });
+    });
+    return {
+      ad, hucre, deste, yerlesen: [], taninan: [], puan: 0, dogru: 0, yanlis: 0,
+      seri: 0, enIyiSeri: 0, carpan: 1, hatalar: {}, duzeltilen: [], sorulan: [], bitti: false
+    };
+  }
+
+  /** ayar: { mod: 'tek' | 'iki', seviye: 'ortaokul' | 'lise', hucre: 'bitki' | 'hayvan' | 'surpriz' } */
+  function baslat(ayar) {
+    const tipler = karistir(['bitki', 'hayvan']);
+    const ilk = ayar.mod === 'tek' && ayar.hucre !== 'surpriz' ? ayar.hucre : tipler[0];
+    const oyuncular = [oyuncuOlustur(ayar.mod === 'iki' ? '1. Oyuncu' : 'Oyuncu', ilk, ayar.seviye)];
+    if (ayar.mod === 'iki') oyuncular.push(oyuncuOlustur('2. Oyuncu', tipler[1], ayar.seviye));
+    return {
+      id: 'O' + Date.now().toString(36).toUpperCase(), tarih: new Date().toISOString(),
+      mod: ayar.mod, seviye: ayar.seviye, oyuncular, sira: 0, ekstra: 0, bitti: false,
+      kart: null, secenekler: [], ipucuAcik: false, kartZamani: 0, cevaplar: []
+    };
+  }
+
+  const aktif = oyun => oyun.oyuncular[oyun.sira];
+
+  /** Sıradaki oyuncunun destesinden kart çeker. */
+  function kartCek(oyun) {
+    const kart = aktif(oyun).deste.shift();
+    oyun.kart = kart;
+    oyun.ipucuAcik = false;
+    oyun.kartZamani = Date.now();
+    if (kart.tur === 'gorev') {
+      // Lise seviyesinde havuzda 9 organelin hepsi, ortaokulda doğru cevapla birlikte 4 organel bulunur.
+      const tumu = icerik.organeller.map(o => o.id);
+      oyun.secenekler = oyun.seviye === 'lise'
+        ? tumu
+        : karistir([kart.organel, ...karistir(tumu.filter(id => id !== kart.organel)).slice(0, 3)]);
+    }
+    return kart;
+  }
+
+  /** Olay kartının etkisini uygular; ekranda gösterilecek metni ve sıranın geçip geçmediğini döndürür. */
+  function olayUygula(oyun) {
+    const o = aktif(oyun);
+    const olay = icerik.olaylar.find(x => x.id === oyun.kart.id);
+    const iyiMetin = olay[oyun.mod];
+    let sonuc = iyiMetin, siraGecer = false;
+    if (olay.id === 'oksijen') {
+      if (oyun.mod === 'tek') o.carpan = 0.5; else siraGecer = true;
+    } else if (olay.id === 'protein') {
+      if (!o.yerlesen.includes('ribozom')) sonuc = olay.yok;
+      else if (oyun.mod === 'tek') o.carpan = 2;
+      else oyun.ekstra += 1;
+    } else if (olay.id === 'gunes') {
+      if (o.hucre === 'bitki') o.puan += PUAN_GUNES; else sonuc = olay.yok;
+    } else if (olay.id === 'virus' && !o.yerlesen.includes('cekirdek')) {
+      if (o.yerlesen.length === 0) sonuc = `${olay.yok} ${olay.bos}`;
+      else {
+        // Rastgele bir organel kaybedilir ve kartı desteye geri döner.
+        const kayip = o.yerlesen.splice(rastgele(o.yerlesen.length), 1)[0];
+        o.deste.push(gorevKarti(kayip, oyun.seviye));
+        sonuc = `${olay.yok} ${organel(kayip).ad} kaybedildi; kartı desteye geri döndü.`;
+      }
+    }
+    return { olay, sonuc, siraGecer };
+  }
+
+  /**
+   * Cevabı değerlendirir.
+   * secilen: seçilen organel, yerlestir: true = "Hücreme yerleştir", false = "Hücremde bulunmaz"
+   */
+  function cevapla(oyun, secilen, yerlestir) {
+    const o = aktif(oyun);
+    const { organel: dogruId, no } = oyun.kart;
+    const var_ = hucredeVar(dogruId, o.hucre);
+    const organelDogru = secilen === dogruId;
+    const dogruMu = organelDogru && yerlestir === var_;
+    const oncedenHatali = Boolean(o.hatalar[dogruId]);
+    // Aynı organel daha önce sorulduysa (yanlış cevap veya virüs yüzünden) bu bir tekrar sorusudur.
+    const tekrar = o.sorulan.includes(dogruId);
+    if (!tekrar) o.sorulan.push(dogruId);
+    let kazanilan = 0, seriOdulu = false;
+
+    if (dogruMu) {
+      o.dogru++;
+      o.seri++;
+      o.enIyiSeri = Math.max(o.enIyiSeri, o.seri);
+      kazanilan = Math.round((PUAN_DOGRU - (oyun.ipucuAcik ? IPUCU_BEDELI : 0)) * o.carpan);
+      if (o.seri % 3 === 0) { kazanilan += PUAN_SERI; seriOdulu = true; }
+      o.carpan = 1;
+      o.puan += kazanilan;
+      (var_ ? o.yerlesen : o.taninan).push(dogruId);
+      if (oncedenHatali) o.duzeltilen.push(dogruId);
+    } else {
+      o.yanlis++;
+      o.seri = 0;
+      o.hatalar[dogruId] = (o.hatalar[dogruId] || 0) + 1;
+      o.deste.push(gorevKarti(dogruId, oyun.seviye, no));
+    }
+    o.bitti = !o.deste.some(k => k.tur === 'gorev');
+
+    // Hata türü analiz için önemlidir: görevi mi, yoksa hücre farkını mı bilmiyor?
+    const hata = dogruMu ? '' : organelDogru ? 'hucre_farki' : 'organel';
+    oyun.cevaplar.push({
+      oyuncu: oyun.sira + 1, hucre: o.hucre, organel: dogruId, kart: no + 1, secilen,
+      karar: yerlestir ? 'yerlestir' : 'bulunmaz', dogru: dogruMu ? 1 : 0, hata,
+      tekrar: tekrar ? 1 : 0, ipucu: oyun.ipucuAcik ? 1 : 0,
+      sure: ((Date.now() - oyun.kartZamani) / 1000).toFixed(1)
+    });
+    return { dogruMu, organelDogru, var_, kazanilan, seriOdulu, dogruId, secilen };
+  }
+
+  /** Sırayı ilerletir ve oyunun bitip bitmediğine bakar. */
+  function sonrakiTur(oyun, siraGecer = false) {
+    if (oyun.mod === 'tek') {
+      oyun.bitti = oyun.oyuncular[0].bitti;
+      return;
+    }
+    if (!siraGecer && oyun.ekstra > 0 && !aktif(oyun).bitti) { oyun.ekstra--; return; }
+    oyun.ekstra = 0;
+    oyun.sira = 1 - oyun.sira;
+    // Adil olsun diye iki oyuncu da eşit sayıda tur oynar: oyun yalnızca tur başında biter.
+    if (oyun.sira === 0) oyun.bitti = oyun.oyuncular.some(o => o.bitti);
+  }
+
+  /** Başarı yüzdesi = doğru cevap / verilen tüm cevaplar */
+  const yuzde = o => (o.dogru + o.yanlis === 0 ? 0 : Math.round(100 * o.dogru / (o.dogru + o.yanlis)));
+
+  /** İki kişilik oyunda kazanan: hücresini bitiren; ikisi de bitirdiyse puanı yüksek olan. null = berabere */
+  function kazanan(oyun) {
+    const [a, b] = oyun.oyuncular;
+    if (a.bitti !== b.bitti) return a.bitti ? a : b;
+    if (a.puan !== b.puan) return a.puan > b.puan ? a : b;
+    return null;
+  }
+
+  const unvan = y => icerik.unvanlar.find(u => y >= u.enAz);
+
+  /** Tek kişilik oyun sonunda hak edilen rozetlerin kimlikleri. tamamlanan: daha önce bitirilen hücre tipleri */
+  function rozetKazan(oyun, tamamlanan) {
+    const o = oyun.oyuncular[0], y = yuzde(o), r = ['ilk'];
+    const tuzaklar = icerik.organeller.filter(x => !x[o.hucre]).map(x => x.id);
+    if (o.hucre === 'bitki' && y >= 80) r.push('bitki');
+    if (o.hucre === 'hayvan' && y >= 80) r.push('hayvan');
+    if (new Set([...tamamlanan, o.hucre]).size === 2) r.push('iki');
+    if (tuzaklar.every(id => !o.hatalar[id])) r.push('tuzak');
+    if (o.enIyiSeri >= 6) r.push('seri');
+    if (o.duzeltilen.length) r.push('azim');
+    if (oyun.seviye === 'lise' && o.yanlis === 0) r.push('kusursuz');
+    return r;
+  }
+
+  return {
+    icerikAyarla: v => { icerik = v; }, baslat, aktif, kartCek, olayUygula, cevapla, sonrakiTur,
+    yuzde, kazanan, unvan, rozetKazan, organel, hucredeVar, IPUCU_BEDELI
+  };
+})();
+</script>
+  <script>
+/*
+ * depo.js — Kayıtlar. Her şey yalnızca bu cihazın tarayıcısında tutulur, internete gönderilmez.
+ * İsim, okul gibi kişisel bilgiler kaydedilmez; oyuncu rastgele bir kodla temsil edilir.
+ */
+const Depo = (() => {
+  const ANAHTAR = 'organelya-v1';
+  let veri;
+
+  const yeniKod = () => 'ORG-' + Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, 'X');
+  const bosProfil = () => ({ kod: yeniKod(), puan: 0, rozetler: [], tamamlanan: [] });
+
+  try { veri = JSON.parse(localStorage.getItem(ANAHTAR)); } catch { veri = null; }
+  if (!veri) veri = { profil: bosProfil(), oyunlar: [] };
+
+  function yaz() {
+    // Gizli sekmede depolama kapalı olabilir; oyun yine de çalışmalı.
+    try { localStorage.setItem(ANAHTAR, JSON.stringify(veri)); } catch { /* kayıt tutulamadı */ }
+  }
+
+  /** Sadece biten oyunlar kaydedilir; yarıda bırakan oyuncunun verisi tutulmaz. */
+  function oyunKaydet(oyun) {
+    veri.oyunlar.push({
+      id: oyun.id, kod: veri.profil.kod, tarih: oyun.tarih, mod: oyun.mod, seviye: oyun.seviye,
+      sureSn: Math.round((Date.now() - new Date(oyun.tarih)) / 1000),
+      oyuncular: oyun.oyuncular.map(o => ({
+        hucre: o.hucre, puan: o.puan, dogru: o.dogru, yanlis: o.yanlis, yuzde: Oyun.yuzde(o), bitti: o.bitti ? 1 : 0
+      })),
+      cevaplar: oyun.cevaplar
+    });
+    yaz();
+  }
+
+  /** Puanı ekler, rozetleri kaydeder ve yalnızca YENİ kazanılan rozetleri döndürür. */
+  function profilGuncelle(puan, hucre, rozetler) {
+    const p = veri.profil;
+    const yeni = rozetler.filter(r => !p.rozetler.includes(r));
+    p.puan += puan;
+    p.rozetler.push(...yeni);
+    if (!p.tamamlanan.includes(hucre)) p.tamamlanan.push(hucre);
+    yaz();
+    return yeni;
+  }
+
+  // Türkçe Excel noktalı virgül bekler ve ondalık ayırıcısı virgüldür.
+  const csv = satirlar => '﻿' + satirlar.map(s => s.join(';')).join('\r\n');
+
+  function cevapCsv() {
+    const s = [['oyun_id', 'oyuncu_kodu', 'tarih', 'mod', 'seviye', 'oyuncu_no', 'hucre', 'sira', 'organel', 'kart_no',
+      'secilen', 'karar', 'dogru', 'hata_turu', 'tekrar_sorusu', 'ipucu', 'sure_sn']];
+    veri.oyunlar.forEach(o => o.cevaplar.forEach((c, i) => s.push([o.id, o.kod, o.tarih, o.mod, o.seviye, c.oyuncu, c.hucre,
+      i + 1, c.organel, c.kart, c.secilen, c.karar, c.dogru, c.hata, c.tekrar, c.ipucu, String(c.sure).replace('.', ',')])));
+    return csv(s);
+  }
+
+  function oyunCsv() {
+    const s = [['oyun_id', 'oyuncu_kodu', 'tarih', 'mod', 'seviye', 'oyuncu_no', 'hucre', 'puan', 'dogru', 'yanlis',
+      'basari_yuzdesi', 'tamamladi', 'sure_sn']];
+    veri.oyunlar.forEach(o => o.oyuncular.forEach((p, i) => s.push([o.id, o.kod, o.tarih, o.mod, o.seviye, i + 1, p.hucre,
+      p.puan, p.dogru, p.yanlis, p.yuzde, p.bitti, o.sureSn])));
+    return csv(s);
+  }
+
+  return {
+    profil: () => veri.profil, oyunlar: () => veri.oyunlar, oyunKaydet, profilGuncelle, cevapCsv, oyunCsv,
+    yeniOyuncu: () => { veri.profil = bosProfil(); yaz(); },
+    kayitlariSil: () => { veri.oyunlar = []; yaz(); }
+  };
+})();
+</script>
+  <script>
+/*
+ * sertifika.js — Başarı yüzdesine göre sertifikayı bir <canvas> üzerine çizer.
+ * Yazılan isim yalnızca resme çizilir; kaydedilmez ve hiçbir yere gönderilmez.
+ */
+const Sertifika = (() => {
+  const G = 1600, Y = 1130;
+  const YAZI = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif';
+  const RENK = {
+    bitki: { koyu: '#2C6420', orta: '#79B857', acik: '#F3FBE9' },
+    hayvan: { koyu: '#A63A30', orta: '#E98F85', acik: '#FFF3F0' }
+  };
+
+  /** SVG çizimini canvas'ta kullanılabilecek bir resme çevirir. */
+  function resim(id) {
+    return new Promise(tamam => {
+      const im = new Image();
+      im.onload = () => tamam(im);
+      im.onerror = () => tamam(null);
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="-4 -4 108 108">${Cizimler.ORGANEL[id]}</svg>`);
+    });
+  }
+
+  /** Kenarlık, hücre zarının çift katlı fosfolipit yapısına benzetildi. */
+  function zarKenarlik(c, renk) {
+    const molekul = (x, y, aci) => {
+      c.save(); c.translate(x, y); c.rotate(aci);
+      c.strokeStyle = renk.orta; c.lineWidth = 3;
+      [-5, 5].forEach(k => { c.beginPath(); c.moveTo(k, 8); c.lineTo(k, 26); c.stroke(); });
+      c.fillStyle = renk.koyu; c.beginPath(); c.arc(0, 0, 10, 0, 7); c.fill();
+      c.restore();
+    };
+    const bosluk = 48;
+    for (let x = 60; x <= G - 60; x += (G - 120) / Math.round((G - 120) / 26)) {
+      molekul(x, bosluk - 14, 0); molekul(x, bosluk + 42, Math.PI);
+      molekul(x, Y - bosluk - 42, 0); molekul(x, Y - bosluk + 14, Math.PI);
+    }
+    for (let y = 122; y <= Y - 122; y += (Y - 244) / Math.round((Y - 244) / 26)) {
+      molekul(bosluk - 14, y, -Math.PI / 2); molekul(bosluk + 42, y, Math.PI / 2);
+      molekul(G - bosluk - 42, y, -Math.PI / 2); molekul(G - bosluk + 14, y, Math.PI / 2);
+    }
+  }
+
+  /** Metin sığmazsa yazı boyutunu küçültür. */
+  function sigdir(c, metin, y, boyut, kalinlik, enFazla) {
+    do { c.font = `${kalinlik} ${boyut}px ${YAZI}`; boyut -= 2; } while (c.measureText(metin).width > enFazla && boyut > 20);
+    c.fillText(metin, G / 2, y);
+  }
+
+  /** bilgi: { isim, yuzde, unvan, hucre, seviye, puan, tarih, bitti } */
+  async function ciz(canvas, bilgi) {
+    const renk = RENK[bilgi.hucre];
+    const resimler = await Promise.all(['cekirdek', bilgi.hucre === 'bitki' ? 'kloroplast' : 'sentrozom', 'mitokondri', 'golgi'].map(resim));
+    canvas.width = G; canvas.height = Y;
+    const c = canvas.getContext('2d');
+    c.fillStyle = renk.acik; c.fillRect(0, 0, G, Y);
+    zarKenarlik(c, renk);
+    [[150, 150], [G - 330, 150], [150, Y - 330], [G - 330, Y - 330]].forEach(([x, y], i) => {
+      if (resimler[i]) c.drawImage(resimler[i], x, y, 180, 180);
+    });
+
+    c.textAlign = 'center';
+    c.fillStyle = '#231A45';
+    sigdir(c, 'Başarı Sertifikası', 240, 84, 800, 900);
+    c.fillStyle = '#4A4368';
+    sigdir(c, 'Organelya: Hücre İnşa Et', 300, 34, 500, 900);
+    c.fillStyle = renk.koyu;
+    sigdir(c, bilgi.isim || 'Hücre Araştırmacısı', 450, 92, 800, 1240);
+    c.fillStyle = '#231A45';
+    const tip = bilgi.hucre === 'bitki' ? 'Bitki' : 'Hayvan';
+    sigdir(c, bilgi.bitti ? `${tip} hücresini aşağıdaki başarıyla kurdu:` : `${tip} hücresi oyununda bu başarıyı gösterdi:`, 530, 38, 500, 1240);
+    c.fillStyle = renk.koyu;
+    sigdir(c, `%${bilgi.yuzde}`, 735, 200, 800, 900);
+    c.fillStyle = '#231A45';
+    sigdir(c, bilgi.unvan, 835, 64, 800, 860);
+    c.fillStyle = '#4A4368';
+    const seviye = bilgi.seviye === 'lise' ? 'Lise seviyesi' : 'Ortaokul seviyesi';
+    sigdir(c, `${seviye}, ${bilgi.puan} puan`, 900, 34, 500, 860);
+    sigdir(c, bilgi.tarih, 950, 34, 500, 860);
+  }
+
+  function indir(canvas) {
+    canvas.toBlob(b => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = 'organelya-sertifika.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
+  }
+
+  return { ciz, indir };
+})();
+</script>
+  <script>
+/*
+ * arayuz.js — Ekranları çizer ve tıklamaları oyun kurallarına (oyun.js) bağlar.
+ * Ekranlar: ana, oyun, sonuc, rehber, kayit
+ */
+(() => {
+  const $ = (s, kok = document) => kok.querySelector(s);
+  const $$ = (s, kok = document) => [...kok.querySelectorAll(s)];
+  const ekran = $('#ekran'), pencere = $('#pencere');
+
+  let icerik, adlar;
+  let oyun = null, secili = null;
+  const ayar = { mod: 'tek', seviye: 'ortaokul', hucre: 'bitki' };
+
+  const HUCRE_ADI = { bitki: 'Bitki hücresi', hayvan: 'Hayvan hücresi' };
+  const SEVIYE_ADI = { ortaokul: 'Ortaokul', lise: 'Lise' };
+
+  function goster(html, sinif) {
+    ekran.className = sinif;
+    ekran.innerHTML = html;
+    document.body.classList.toggle('oyunda', sinif === 'oyun');
+    $('#menu').hidden = sinif === 'oyun';
+    $('#cik').hidden = sinif !== 'oyun';
+    window.scrollTo(0, 0);
+  }
+
+  const duyur = metin => { $('#duyuru').textContent = metin; };
+
+  /** Onay ve bilgi pencereleri. dugmeler: [[yazı, işlev, sınıf]] */
+  function pencereAc(html, dugmeler) {
+    pencere.innerHTML = `${html}<div class="dugmeler">${dugmeler.map(([yazi, , sinif], i) =>
+      `<button type="button" class="${sinif || 'ana-dugme'}" data-i="${i}">${yazi}</button>`).join('')}</div>`;
+    pencere.oncancel = e => e.preventDefault();
+    $$('[data-i]', pencere).forEach(b => { b.onclick = () => { pencere.close(); dugmeler[b.dataset.i][1]?.(); }; });
+    pencere.showModal();
+  }
+
+  /* ---------- Ana ekran ---------- */
+
+  function secim(ad, baslik, secenekler) {
+    return `<fieldset><legend>${baslik}</legend><div class="secim">${secenekler.map(([deger, yazi, alt]) => `
+      <label><input type="radio" name="${ad}" value="${deger}" ${ayar[ad] === deger ? 'checked' : ''}>
+      <span><b>${yazi}</b>${alt ? `<small>${alt}</small>` : ''}</span></label>`).join('')}</div></fieldset>`;
+  }
+
+  function anaEkran() {
+    oyun = null;
+    const p = Depo.profil();
+    const s = [...icerik.seviyeler].reverse().find(x => p.puan >= x.puan);
+    const sonraki = icerik.seviyeler.find(x => x.puan > p.puan);
+    const oran = sonraki ? 100 * (p.puan - s.puan) / (sonraki.puan - s.puan) : 100;
+    const tumu = tip => icerik.organeller.filter(o => o[tip]).map(o => o.id);
+
+    goster(`
+      <section class="giris">
+        <div class="giris-yazi">
+          <h1>Boş bir hücren var. Onu canlandır!</h1>
+          <p class="buyuk">Görev kartını oku, hangi organelin konuştuğunu bul ve onu hücrene yerleştir. Dikkat: Bazı organeller senin hücrene ait olmayabilir.</p>
+          <form id="ayarlar">
+            ${secim('mod', 'Kaç kişisiniz?', [['tek', 'Tek kişi'], ['iki', 'İki kişi', 'aynı cihazda']])}
+            ${secim('seviye', 'Seviyeni seç', [['ortaokul', 'Ortaokul', '4 seçenek'], ['lise', 'Lise', '9 seçenek']])}
+            <div id="hucre-secimi">${secim('hucre', 'Hangi hücreyi kuracaksın?', [['bitki', 'Bitki'], ['hayvan', 'Hayvan'], ['surpriz', 'Sürpriz']])}</div>
+            <p id="iki-notu" hidden>Hücreler kapalı dağıtılır: Birinize bitki, diğerinize hayvan hücresi gelir.</p>
+            <button class="ana-dugme dev" type="submit">Oyuna başla</button>
+          </form>
+        </div>
+        <div class="giris-hucre">
+          <div class="h-bitki">${Cizimler.hucre('bitki', tumu('bitki'))}</div>
+          <div class="h-hayvan">${Cizimler.hucre('hayvan', tumu('hayvan'))}</div>
+        </div>
+      </section>
+      <section class="ilerleme">
+        <div class="seviye-kutu">
+          <h2>${s.ad}</h2>
+          <div class="cubuk" role="progressbar" aria-label="Seviye ilerlemesi" aria-valuenow="${Math.round(oran)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${oran}%"></i></div>
+          <p>${p.puan} puan. ${sonraki ? `${sonraki.ad} olmana ${sonraki.puan - p.puan} puan kaldı.` : 'En yüksek seviyedesin!'}</p>
+        </div>
+        <div><h2>Rozetler</h2>${rozetListesi(icerik.rozetler, p.rozetler)}</div>
+      </section>`, 'ana');
+
+    const guncelle = () => {
+      ['mod', 'seviye', 'hucre'].forEach(a => { ayar[a] = $(`[name=${a}]:checked`).value; });
+      $('#hucre-secimi').hidden = ayar.mod === 'iki';
+      $('#iki-notu').hidden = ayar.mod !== 'iki';
+    };
+    guncelle();
+    $('#ayarlar').onchange = guncelle;
+    $('#ayarlar').onsubmit = e => { e.preventDefault(); oyunuBaslat(); };
+  }
+
+  const rozetListesi = (liste, kazanilan) => `<ul class="rozetler">${liste.map(r => {
+    const var_ = kazanilan.includes(r.id);
+    return `<li class="${var_ ? 'kazanildi' : ''}">${Cizimler.organel(r.simge)}<div><b>${r.ad}</b><small>${r.sart}</small>${var_ ? '' : '<span class="gizli-metin">Henüz kazanılmadı</span>'}</div></li>`;
+  }).join('')}</ul>`;
+
+  /* ---------- Oyun ekranı ---------- */
+
+  function oyunuBaslat() {
+    oyun = Oyun.baslat(ayar);
+    goster(`
+      <div class="durum" id="durum"></div>
+      <section class="kart" id="kart" aria-label="Görev kartı"></section>
+      <section class="tahta" id="tahta" aria-label="Hücre tahtası"></section>
+      <section class="panel" id="panel"></section>`, 'oyun');
+
+    if (oyun.mod === 'iki') {
+      const [a, b] = oyun.oyuncular;
+      pencereAc(`<h2>Hücreler dağıtıldı</h2>
+        <div class="dagitim">${[a, b].map(o => `<div>${Cizimler.hucre(o.hucre, [])}<b>${o.ad}</b><span>${HUCRE_ADI[o.hucre]}</span></div>`).join('')}</div>
+        <p>Sırayla birer kart çekin. Hücresini ilk tamamlayan kazanır.</p>`, [['1. Oyuncu başlasın', tur]]);
+    } else {
+      pencereAc(`<h2>${HUCRE_ADI[oyun.oyuncular[0].hucre]} kuruyorsun</h2>
+        <ol class="nasil"><li>Görev kartını oku ve organeli seç.</li>
+        <li>Hücrende varsa <b>Hücreme yerleştir</b>, yoksa <b>Hücremde bulunmaz</b> düğmesine bas.</li>
+        <li>Yanlış bildiğin kart, başka bir ipucuyla geri gelir.</li></ol>`, [['Hadi başlayalım', tur]]);
+    }
+    durumCiz(); tahtaCiz();
+  }
+
+  function durumCiz() {
+    const toplam = icerik.organeller.length;
+    $('#durum').innerHTML = oyun.oyuncular.map((o, i) => {
+      const n = o.yerlesen.length + o.taninan.length;
+      return `<div class="oyuncu ${o.hucre} ${i === oyun.sira ? 'sirada' : ''}">
+        <span class="kim">${oyun.mod === 'iki' ? o.ad : HUCRE_ADI[o.hucre]}${oyun.mod === 'iki' ? `<small>${HUCRE_ADI[o.hucre]}</small>` : ''}</span>
+        <div class="cubuk" role="progressbar" aria-label="İlerleme" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${toplam}"><i style="width:${100 * n / toplam}%"></i></div>
+        <span class="sayi">${n}/${toplam}</span><span class="puan">${o.puan} puan</span></div>`;
+    }).join('');
+  }
+
+  function tahtaCiz(yeni) {
+    const o = Oyun.aktif(oyun);
+    $('#tahta').innerHTML = Cizimler.hucre(o.hucre, o.yerlesen, adlar, yeni) +
+      (o.taninan.length ? `<p class="taninan">Hücrende bulunmayanlar: <b>${o.taninan.map(id => adlar[id]).join(', ')}</b></p>` : '');
+  }
+
+  /** Yeni kart çeker; olay kartıysa pencere açar, görev kartıysa soruyu gösterir. */
+  function tur() {
+    const kart = Oyun.kartCek(oyun);
+    secili = null;
+    durumCiz(); tahtaCiz();
+    if (kart.tur === 'olay') {
+      $('#kart').innerHTML = ''; $('#panel').innerHTML = '';
+      const { olay, sonuc, siraGecer } = Oyun.olayUygula(oyun);
+      pencereAc(`<div class="olay">${Cizimler.organel(olay.simge)}<p class="tur-adi">Olay kartı${oyun.mod === 'iki' ? `, ${Oyun.aktif(oyun).ad}` : ''}</p>
+        <h2>${olay.ad}</h2><p>${olay.metin}</p><p><b>${sonuc}</b></p></div>`, [['Devam et', () => {
+        if (siraGecer) ilerle(true); else tur();
+      }]]);
+      durumCiz(); tahtaCiz();
+      return;
+    }
+    soruCiz();
+  }
+
+  function soruCiz() {
+    const o = Oyun.aktif(oyun), k = oyun.kart;
+    $('#kart').innerHTML = `
+      <p class="tur-adi">${oyun.mod === 'iki' ? `${o.ad}, görev kartın` : 'Görev kartı'}</p>
+      <p class="gorev">${k.metin}</p>
+      <div class="kart-alt">${o.seri >= 2 ? `<span class="seri">${o.seri} doğru üst üste</span>` : ''}
+      ${o.carpan !== 1 ? `<span class="seri">${o.carpan === 2 ? 'İki kat puan' : 'Yarım puan'}</span>` : ''}
+      <button type="button" class="duz" id="ipucu">İpucu al (−${Oyun.IPUCU_BEDELI} puan)</button></div>`;
+    $('#panel').innerHTML = `
+      <h2 class="gizli-metin">Organel havuzu</h2>
+      <div class="havuz ${oyun.secenekler.length === 4 ? 'dortlu' : ''}" role="group" aria-label="Organel havuzu">${oyun.secenekler.map(id =>
+        `<button type="button" class="tas" data-id="${id}" aria-pressed="false">${Cizimler.organel(id)}<span>${adlar[id]}</span></button>`).join('')}</div>
+      <div class="karar">
+        <button type="button" class="ana-dugme" id="yerlestir" disabled>Hücreme yerleştir</button>
+        <button type="button" class="ikinci-dugme" id="bulunmaz" disabled>Hücremde bulunmaz</button>
+      </div>`;
+
+    $('#ipucu').onclick = e => {
+      oyun.ipucuAcik = true;
+      const p = document.createElement('p');
+      p.className = 'ipucu';
+      p.textContent = Oyun.organel(k.organel).ipucu;
+      e.target.replaceWith(p);
+      duyur(p.textContent);
+    };
+    $$('.tas').forEach(t => { t.onclick = () => tasSec(t.dataset.id); surukle(t); });
+    $('#yerlestir').onclick = () => cevap(true);
+    $('#bulunmaz').onclick = () => cevap(false);
+    window.scrollTo({ top: 0 });   // telefonda yeni kart her zaman görünsün
+    duyur(k.metin);
+  }
+
+  function tasSec(id) {
+    secili = id;
+    $$('.tas').forEach(t => t.setAttribute('aria-pressed', t.dataset.id === id));
+    $('#yerlestir').disabled = $('#bulunmaz').disabled = false;
+  }
+
+  /** Fareyle sürükleme: taş hücreye ya da "Hücremde bulunmaz" düğmesine bırakılabilir. */
+  function surukle(tas) {
+    tas.onpointerdown = b => {
+      if (b.pointerType === 'touch' || b.button !== 0) return;   // dokunmatikte seç + düğme kullanılır
+      let golge = null;
+      const hedef = e => {
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        return el?.closest('#tahta, #bulunmaz');
+      };
+      const tasi = e => {
+        if (!golge) {
+          if (Math.hypot(e.clientX - b.clientX, e.clientY - b.clientY) < 8) return;
+          golge = document.createElement('div');
+          golge.className = 'golge';
+          golge.innerHTML = Cizimler.organel(tas.dataset.id);
+          document.body.append(golge);
+          tasSec(tas.dataset.id);
+        }
+        golge.style.transform = `translate(${e.clientX - 38}px, ${e.clientY - 38}px)`;
+        const h = hedef(e);
+        $$('#tahta, #bulunmaz').forEach(x => x.classList.toggle('hedef', x === h));
+      };
+      const birak = e => {
+        removeEventListener('pointermove', tasi);
+        removeEventListener('pointerup', birak);
+        removeEventListener('pointercancel', birak);
+        if (!golge) return;
+        golge.remove();
+        const h = e.type === 'pointerup' ? hedef(e) : null;
+        $$('#tahta, #bulunmaz').forEach(x => x.classList.remove('hedef'));
+        if (h) cevap(h.id === 'tahta');
+      };
+      addEventListener('pointermove', tasi);
+      addEventListener('pointerup', birak);
+      addEventListener('pointercancel', birak);
+    };
+  }
+
+  function cevap(yerlestir) {
+    if (!secili) return;
+    const o = Oyun.aktif(oyun);
+    const s = Oyun.cevapla(oyun, secili, yerlestir);
+    const dogru = Oyun.organel(s.dogruId), sec = Oyun.organel(s.secilen);
+    const tipAdi = HUCRE_ADI[o.hucre].toLocaleLowerCase('tr');
+    secili = null;
+
+    let baslik, metin;
+    if (s.dogruMu) {
+      baslik = `Doğru! +${s.kazanilan} puan`;
+      metin = `${s.var_ ? dogru.bilgi : dogru.neden}${s.seriOdulu ? ' Üst üste 3 doğru için ek puan kazandın.' : ''}`;
+    } else if (s.organelDogru) {
+      baslik = `Organel doğru, yeri yanlış`;
+      metin = s.var_ ? `${dogru.ad}, ${tipAdi} içinde de bulunur. ${dogru.bilgi}` : dogru.neden;
+    } else {
+      baslik = `Bu görev ${dogru.ad} için`;
+      metin = `${dogru.bilgi} Seçtiğin ${sec.ad} ise şu işi yapar: ${sec.ozet}`;
+    }
+    const geri = s.dogruMu ? '' : '<p class="geri">Kart desteye döndü, başka bir ipucuyla yine gelecek.</p>';
+    $('#panel').innerHTML = `<div class="sonuc ${s.dogruMu ? 'dogru' : 'yanlis'}">
+      ${Cizimler.organel(s.dogruId)}<div><h2>${baslik}</h2><p>${metin}</p>${geri}</div>
+      <button type="button" class="ana-dugme" id="devam">Devam et</button></div>`;
+    const ip = $('#ipucu'); if (ip) ip.remove();
+    durumCiz(); tahtaCiz(s.dogruMu && s.var_ ? s.dogruId : null);
+    duyur(`${baslik}. ${metin}`);
+    $('#devam').onclick = () => ilerle(false);
+    $('#devam').focus({ preventScroll: true });
+    $('#devam').scrollIntoView({ block: 'nearest' });
+  }
+
+  function ilerle(siraGecer) {
+    Oyun.sonrakiTur(oyun, siraGecer);
+    if (oyun.bitti) sonucEkrani(); else tur();
+  }
+
+  /* ---------- Sonuç ve sertifika ---------- */
+
+  function sonucEkrani() {
+    Depo.oyunKaydet(oyun);
+    const tek = oyun.mod === 'tek', o = oyun.oyuncular[0];
+    let yeniRozet = [], baslik;
+    if (tek) {
+      yeniRozet = Depo.profilGuncelle(o.puan, o.hucre, Oyun.rozetKazan(oyun, Depo.profil().tamamlanan));
+      baslik = 'Sağlıklı bir hücre kurdun!';
+    } else {
+      const k = Oyun.kazanan(oyun);
+      baslik = k ? `${k.ad} kazandı!` : 'Berabere!';
+    }
+    const diger = o.hucre === 'bitki' ? 'hayvan' : 'bitki';
+
+    goster(`
+      <h1>${baslik}</h1>
+      <div class="sonuc-izgara">
+        <section class="sertifika">
+          ${tek ? '' : `<div class="secim" role="group" aria-label="Kimin sertifikası?">${oyun.oyuncular.map((p, i) =>
+            `<label><input type="radio" name="kimin" value="${i}" ${i ? '' : 'checked'}><span><b>${p.ad}</b><small>%${Oyun.yuzde(p)}, ${p.puan} puan</small></span></label>`).join('')}</div>`}
+          <canvas id="belge" role="img"></canvas>
+          <label class="isim">Sertifikadaki isim
+            <input id="isim" maxlength="40" autocomplete="off" placeholder="İstersen adını yaz"></label>
+          <p class="kucuk">İsim yalnızca resme yazılır, kaydedilmez.</p>
+          <button type="button" class="ana-dugme" id="indir">Sertifikayı indir</button>
+        </section>
+        <section class="ozet" id="ozet"></section>
+      </div>`, 'bitis');
+
+    const isimler = ['', ''];
+    let i = 0, cizimNo = 0;
+    async function belgeCiz() {
+      const p = oyun.oyuncular[i], y = Oyun.yuzde(p), no = ++cizimNo;
+      const gecici = document.createElement('canvas');
+      await Sertifika.ciz(gecici, {
+        isim: isimler[i].trim(), yuzde: y, unvan: Oyun.unvan(y).ad, hucre: p.hucre, seviye: oyun.seviye, puan: p.puan, bitti: p.bitti,
+        tarih: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+      });
+      const hedef = $('#belge');
+      if (no !== cizimNo || !hedef) return;   // bu sırada yeni harf yazıldıysa eski çizimi atla
+      hedef.width = gecici.width; hedef.height = gecici.height;
+      hedef.getContext('2d').drawImage(gecici, 0, 0);
+      hedef.setAttribute('aria-label', `Başarı sertifikası: yüzde ${y}, ${Oyun.unvan(y).ad}`);
+    }
+    function ozetCiz() {
+      const p = oyun.oyuncular[i], y = Oyun.yuzde(p), hatali = Object.keys(p.hatalar);
+      $('#ozet').innerHTML = `
+        <p class="yuzde ${p.hucre}">%${y}</p>
+        <h2>${Oyun.unvan(y).ad}</h2>
+        <p>${Oyun.unvan(y).soz} ${p.dogru + p.yanlis} cevabın ${p.dogru} tanesi doğruydu ve ${p.puan} puan topladın.</p>
+        ${yeniRozet.length ? `<h3>Yeni rozetlerin</h3>${rozetListesi(icerik.rozetler.filter(r => yeniRozet.includes(r.id)), yeniRozet)}` : ''}
+        ${hatali.length ? `<h3>Tekrar bak</h3><ul class="tekrar">${hatali.map(id => {
+          const x = Oyun.organel(id);
+          return `<li>${Cizimler.organel(id)}<div><b>${x.ad}</b><p>${x[p.hucre] ? x.bilgi : x.neden}</p></div></li>`;
+        }).join('')}</ul>` : '<p><b>Hiç yanlış yapmadın!</b></p>'}
+        <div class="dugmeler">
+          <button type="button" class="ana-dugme" id="yeniden">${tek ? `Şimdi ${HUCRE_ADI[diger].toLocaleLowerCase('tr')} kur` : 'Rövanş oyna'}</button>
+          <button type="button" class="ikinci-dugme" id="anaya">Ana ekrana dön</button>
+        </div>`;
+      $('#yeniden').onclick = () => { if (tek) ayar.hucre = diger; oyunuBaslat(); };
+      $('#anaya').onclick = anaEkran;
+    }
+    $('#isim').oninput = e => { isimler[i] = e.target.value; belgeCiz(); };
+    $('#indir').onclick = () => Sertifika.indir($('#belge'));
+    $$('[name=kimin]').forEach(r => { r.onchange = () => { i = Number(r.value); $('#isim').value = isimler[i]; belgeCiz(); ozetCiz(); }; });
+    belgeCiz(); ozetCiz();
+    duyur(baslik);
+  }
+
+  /* ---------- Organel rehberi (cevap anahtarı) ---------- */
+
+  function rehberEkrani() {
+    goster(`<h1>Organel rehberi</h1>
+      <p class="buyuk">Oyunun cevap anahtarı: Organellerin görevleri ve hangi hücrede bulundukları.</p>
+      <ul class="rehber">${icerik.organeller.map(o => `<li>${Cizimler.organel(o.id)}<div><h2>${o.ad}</h2>
+        <p class="nerede"><span class="${o.bitki ? 'bitki' : 'yok'}">Bitkide ${o.bitki ? 'var' : 'yok'}</span> <span class="${o.hayvan ? 'hayvan' : 'yok'}">Hayvanda ${o.hayvan ? 'var' : 'yok'}</span></p>
+        <p>${o.bilgi}</p>${o.neden ? `<p>${o.neden}</p>` : ''}</div></li>`).join('')}</ul>
+      <p class="kucuk">Çekirdek, hücrenin temel bir bölümüdür; pek çok kaynakta organellerden ayrı ele alınır. Oyunda kolaylık olsun diye diğerleriyle birlikte yer alır. Çizimler gerçek boyutları göstermez.</p>
+      <button type="button" class="ana-dugme" id="anaya">Ana ekrana dön</button>`, 'sayfa');
+    $('#anaya').onclick = anaEkran;
+  }
+
+  /* ---------- Kayıtlar (öğretmen / araştırma için) ---------- */
+
+  function indirMetin(metin, ad) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([metin], { type: 'text/csv;charset=utf-8' }));
+    a.download = ad;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function kayitEkrani() {
+    const oyunlar = Depo.oyunlar();
+    // Öğrenmeyi ölçmek için organel başına İLK cevaplara bakılır, tekrar soruları sayılmaz.
+    const ilk = oyunlar.flatMap(o => o.cevaplar).filter(c => !c.tekrar);
+    const satirlar = icerik.organeller.map(o => {
+      const c = ilk.filter(x => x.organel === o.id), d = c.filter(x => x.dogru).length;
+      return { o, n: c.length, d, y: c.length ? Math.round(100 * d / c.length) : 0 };
+    });
+    goster(`<h1>Kayıtlar</h1>
+      <p class="buyuk">Biten oyunlar kimlik bilgisi olmadan, yalnızca bu cihazda saklanır. Buradan dosya olarak indirip analiz edebilirsin.</p>
+      <section class="kod"><p>Şu anki oyuncu kodu: <b>${Depo.profil().kod}</b></p>
+        <button type="button" class="ikinci-dugme" id="yeni-oyuncu">Yeni oyuncuya geç</button></section>
+      ${oyunlar.length ? `
+        <h2>İlk denemede doğru bilme oranı</h2>
+        <table><thead><tr><th>Organel</th><th>Oran</th><th>Doğru / cevap</th></tr></thead><tbody>${satirlar.map(s =>
+          `<tr><th scope="row">${s.o.ad}</th><td><div class="oran"><i style="width:${s.y}%"></i></div><span>${s.n ? `%${s.y}` : 'veri yok'}</span></td><td>${s.d} / ${s.n}</td></tr>`).join('')}</tbody></table>
+        <p>${oyunlar.length} oyun kayıtlı.</p>
+        <div class="dugmeler"><button type="button" class="ana-dugme" id="csv-oyun">Oyun özetlerini indir (CSV)</button>
+          <button type="button" class="ana-dugme" id="csv-cevap">Tüm cevapları indir (CSV)</button>
+          <button type="button" class="duz tehlike" id="sil">Kayıtları sil</button></div>`
+      : '<p class="bos-durum">Henüz biten oyun yok. Bir hücre tamamlandığında sonuçlar burada görünür.</p>'}
+      <button type="button" class="ikinci-dugme" id="anaya">Ana ekrana dön</button>`, 'sayfa');
+    $('#anaya').onclick = anaEkran;
+    $('#yeni-oyuncu').onclick = () => pencereAc(`<h2>Yeni oyuncuya geçilsin mi?</h2><p>Puan ve rozetler sıfırlanır, yeni bir kod verilir. Biten oyunların kayıtları silinmez.</p>`,
+      [['Yeni oyuncuya geç', () => { Depo.yeniOyuncu(); kayitEkrani(); }], ['Vazgeç', null, 'ikinci-dugme']]);
+    if (!oyunlar.length) return;
+    $('#csv-oyun').onclick = () => indirMetin(Depo.oyunCsv(), 'organelya-oyunlar.csv');
+    $('#csv-cevap').onclick = () => indirMetin(Depo.cevapCsv(), 'organelya-cevaplar.csv');
+    $('#sil').onclick = () => pencereAc(`<h2>Bütün kayıtlar silinsin mi?</h2><p>${oyunlar.length} oyunun sonuçları bu cihazdan kalıcı olarak silinir. Önce CSV dosyalarını indirdiğinden emin ol.</p>`,
+      [['Vazgeç', null, 'ana-dugme'], ['Kayıtları sil', () => { Depo.kayitlariSil(); kayitEkrani(); }, 'ikinci-dugme']]);
+  }
+
+  /* ---------- Başlangıç ---------- */
+
+  $('#marka').onclick = () => (oyun && !oyun.bitti ? $('#cik').click() : anaEkran());
+  $('#cik').onclick = () => pencereAc('<h2>Oyundan çıkılsın mı?</h2><p>Bu oyun yarım kalır ve sonuçları kaydedilmez.</p>',
+    [['Oyuna devam et', null], ['Çık', anaEkran, 'ikinci-dugme']]);
+  $$('[data-git]').forEach(b => { b.onclick = { rehber: rehberEkrani, kayit: kayitEkrani }[b.dataset.git]; });
+
+  async function yukle() {
+    try {
+      // Çevrimdışı tek dosyalık sürümde içerik sayfanın içine gömülüdür (bkz. araclar/tek_dosya_yap.py).
+      icerik = window.ICERIK || await (await fetch('data/icerik.json')).json();
+    } catch {
+      goster('<h1>Sorular yüklenemedi</h1><p class="buyuk">Dosyayı doğrudan açtıysan bunun yerine <b>organelya-cevrimdisi.html</b> dosyasını aç. İnternetteysen sayfayı yenile.</p>', 'sayfa');
+      return;
+    }
+    adlar = Object.fromEntries(icerik.organeller.map(o => [o.id, o.kisa || o.ad]));
+    Oyun.icerikAyarla(icerik);
+    anaEkran();
+  }
+  yukle();
+})();
+</script>
+</body>
+</html>
