@@ -6,36 +6,37 @@ const Efekt = (() => {
   const azHareket = matchMedia('(prefers-reduced-motion: reduce)');
   const RENKLER = ['#FFD35C', '#9BE15D', '#FF9A8B', '#B79CFF', '#74C6F2', '#7FE9D2'];
 
-  /** Mikroskopta odak dışında kalan tanecikler: yavaşça süzülen bulanık daireler. */
+  /** Mikroskopta odak dışında kalan hücreler: büyük ve bulanık olanlar yavaşça süzülür, önlerinde küçük tanecikler vardır. */
   function arkaPlan() {
-    const tuval = document.getElementById('arka'), c = tuval.getContext('2d');
+    const tuval = document.getElementById('arka'), c = tuval.getContext('2d'), hucreResmi = new Image();
     let g, y, sonCizim = 0;
-    const tanecik = Array.from({ length: 34 }, (_, i) => ({
-      x: Math.random(), y: Math.random(), r: i < 7 ? 40 + Math.random() * 70 : 1.5 + Math.random() * 5,
-      hx: (Math.random() - .5) * .00001, hy: (Math.random() - .5) * .00001,
-      renk: ['#1C5A5C', '#2C6B4B', '#5C3350', '#22506E'][i % 4], saydam: i < 7 ? .16 : .55
-    }));
+    const cisim = (i, buyuk) => ({
+      x: Math.random(), y: Math.random(), r: buyuk ? 90 + Math.random() * 150 : 1 + Math.random() * 2.200, aci: i * 2,
+      hx: (Math.random() - .5) * .000012, hy: (Math.random() - .5) * .000012, buyuk, saydam: buyuk ? .12 + Math.random() * .16 : .16 + Math.random() * .34
+    });
+    const cisimler = Array.from({ length: 40 }, (_, i) => cisim(i, i < 6));
     const boyutla = () => { g = tuval.width = innerWidth; y = tuval.height = innerHeight; ciz(0); };
     function ciz(gecen) {
-      c.clearRect(0, 0, g, y);
-      tanecik.forEach(t => {
-        t.x = (t.x + t.hx * gecen + 1.2) % 1.2; t.y = (t.y + t.hy * gecen + 1.2) % 1.2;
-        const x = t.x * g, yy = t.y * y;
+      const d = c.createRadialGradient(g * .68, y * .28, 0, g * .68, y * .28, Math.max(g, y) * .85);
+      d.addColorStop(0, '#124147'); d.addColorStop(.45, '#0A262B'); d.addColorStop(1, '#051215');
+      c.globalAlpha = 1; c.fillStyle = d; c.fillRect(0, 0, g, y);
+      cisimler.forEach(t => {
+        t.x = (t.x + t.hx * gecen + 1.2) % 1.2; t.y = (t.y + t.hy * gecen + 1.2) % 1.2; t.aci += gecen * .00002;
+        const x = (t.x - .1) * g, yy = (t.y - .1) * y;
         c.globalAlpha = t.saydam;
-        if (t.r > 20) {
-          const d = c.createRadialGradient(x, yy, 0, x, yy, t.r);
-          d.addColorStop(0, t.renk); d.addColorStop(.8, t.renk); d.addColorStop(1, 'transparent');
-          c.fillStyle = d;
-        } else c.fillStyle = t.renk;
-        c.beginPath(); c.arc(x, yy, t.r, 0, 7); c.fill();
+        if (!t.buyuk) { c.fillStyle = '#A9E6E0'; c.beginPath(); c.arc(x, yy, t.r, 0, 7); c.fill(); return; }
+        if (!hucreResmi.complete || !hucreResmi.naturalWidth) return;
+        c.save(); c.translate(x, yy); c.rotate(t.aci); c.drawImage(hucreResmi, -t.r, -t.r, 2 * t.r, 2 * t.r); c.restore();
       });
     }
     function dongu(an) {
-      // Saniyede yaklaşık 20 kare yeter; böylece telefonun pili yorulmaz. Savunma oyununda hiç çizilmez.
-      if (an - sonCizim > 50 && !document.body.classList.contains('savunmada')) { ciz(Math.min(an - sonCizim, 100)); sonCizim = an; }
+      // Saniyede yaklaşık 20 kare yeter; böylece telefonun pili yorulmaz. Savunma ve mikroskopta hiç çizilmez.
+      if (an - sonCizim > 50 && !document.body.matches('.savunmada, .mikroskopta')) { ciz(Math.min(an - sonCizim, 100)); sonCizim = an; }
       requestAnimationFrame(dongu);
     }
     addEventListener('resize', boyutla);
+    hucreResmi.onload = () => ciz(0);
+    hucreResmi.src = Cizimler.yol('arka-hucre');
     boyutla();
     if (!azHareket.matches) requestAnimationFrame(dongu);
   }

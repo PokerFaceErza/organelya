@@ -1,5 +1,5 @@
 {
-  "surum": "2.1",
+  "surum": "3.0",
   "organeller": [
     {
       "id": "cekirdek", "ad": "Çekirdek", "bitki": true, "hayvan": true,
@@ -8,6 +8,12 @@
       "sasirtici": "İnsanın olgun alyuvarlarında çekirdek yoktur. Böylece oksijen taşımak için içeride daha çok yer kalır.",
       "bilgi": "Çekirdek hücrenin yönetim merkezidir. DNA'daki bilgi sayesinde hücrenin büyümesi, bölünmesi ve protein üretimi denetlenir.",
       "ipucu": "Genellikle hücrenin en belirgin, yuvarlak yapısıyım.",
+      "yapi": [
+        {"ad": "Çekirdek zarı", "is": "Çift katlıdır. Çekirdeği sitoplazmadan ayırır.", "yer": [-0.66, 0.16, 0.64]},
+        {"ad": "Por", "is": "Zardaki açıklıktır. mRNA buradan sitoplazmaya çıkar.", "yer": [-0.28, -0.62, 0.66]},
+        {"ad": "Kromatin", "ic": 1, "is": "DNA ve proteinlerden oluşan ipliklerdir.", "yer": [0.46, -0.16, 0.3]},
+        {"ad": "Çekirdekçik", "ic": 1, "is": "Ribozomun alt birimleri burada üretilir.", "yer": [0.14, 0.16, 0.42]}
+      ],
       "gorevler": {
         "ortaokul": [
           "Hücrenin yönetim merkeziyim. Hücrede olup biten işleri ben yönetirim.",
@@ -32,6 +38,12 @@
       "sasirtici": "Mitokondrinin kendine ait DNA'sı vardır. Bu DNA çocuğa neredeyse her zaman anneden geçer.",
       "bilgi": "Mitokondri, besinlerdeki enerjiyi oksijen yardımıyla hücrenin kullanabileceği ATP'ye dönüştürür. Bitki hücrelerinde de bulunur.",
       "ipucu": "Çok çalışan kas hücrelerinde sayım fazladır.",
+      "yapi": [
+        {"ad": "Dış zar", "is": "Düzdür, organeli çevreler.", "yer": [0.62, 0.43, 0.05]},
+        {"ad": "İç zar", "ic": 1, "is": "Dış zarın içindedir ve kıvrımlar yapar.", "yer": [-0.88, 0.02, 0.05]},
+        {"ad": "Krista", "ic": 1, "is": "İç zarın kıvrımıdır. ATP üretilen yüzeyi genişletir.", "yer": [0, 0.06, 0.05]},
+        {"ad": "Matriks", "ic": 1, "is": "İçteki sıvıdır. Mitokondrinin DNA'sı ve ribozomları buradadır.", "yer": [0.09, -0.27, -0.11]}
+      ],
       "gorevler": {
         "ortaokul": [
           "Hücrenin enerji santraliyim. Besinleri oksijen yardımıyla parçalayıp enerji üretirim.",
@@ -56,6 +68,12 @@
       "sasirtici": "Hızlı büyüyen tek bir bakterinin içinde on binlerce ribozom bulunabilir.",
       "bilgi": "Ribozom, amino asitleri birleştirerek protein üretir. Zarsızdır ve bütün canlı hücre tiplerinde bulunur.",
       "ipucu": "Hücrenin en küçük yapılarından biriyim ve zarım yok.",
+      "yapi": [
+        {"ad": "Büyük alt birim", "is": "Amino asitler burada birbirine bağlanır.", "yer": [-0.34, 0.42, 0.55]},
+        {"ad": "Küçük alt birim", "is": "mRNA'yı tutar.", "yer": [-0.25, -0.52, 0.48]},
+        {"ad": "mRNA", "is": "Proteinin tarifini çekirdekten getirir.", "yer": [-0.88, -0.14, 0.45]},
+        {"ad": "Oluşan protein", "is": "Amino asitler zincir gibi uzar.", "yer": [0.68, 0.73, 0.3]}
+      ],
       "gorevler": {
         "ortaokul": [
           "Hücrenin protein fabrikasıyım.",
@@ -80,6 +98,11 @@
       "sasirtici": "Kas hücrelerindeki özel bir endoplazmik retikulum kalsiyum depolar. Bu kalsiyum salınınca kas kasılır.",
       "bilgi": "Endoplazmik retikulum, çekirdek zarıyla bağlantılı bir kanal ağıdır. Granüllü olan protein, granülsüz olan yağ (lipit) üretiminde görev alır.",
       "ipucu": "Çekirdeğin yanından başlayan kıvrımlı kanallara benzerim.",
+      "yapi": [
+        {"ad": "Kanal boşluğu", "ic": 1, "is": "Maddeler bu kanalların içinde taşınır.", "yer": [-0.1, -0.04, 0.33]},
+        {"ad": "Ribozom", "is": "Granüllü bölümün üzerindedir ve protein üretir.", "yer": [0.12, 0.76, 0.12]},
+        {"ad": "Zar", "is": "Tek katlıdır ve çekirdek zarıyla bağlantılıdır.", "yer": [0.95, 0.12, 0.15]}
+      ],
       "gorevler": {
         "ortaokul": [
           "Hücrenin yol ağıyım. Maddeler benim kanallarımda bir yerden başka bir yere taşınır.",
@@ -104,6 +127,10 @@
       "sasirtici": "Adını, onu 1898 yılında mikroskopla inceleyip tanıtan bilim insanı Camillo Golgi'den alır.",
       "bilgi": "Golgi aygıtı, hücrede üretilen maddeleri işler, paketler ve gidecekleri yere gönderir. Salgı yapan hücrelerde çok gelişmiştir.",
       "ipucu": "Üst üste dizilmiş yassı keselere benzerim.",
+      "yapi": [
+        {"ad": "Yassı kese", "is": "Maddeler burada işlenir. Keseler üst üste dizilidir.", "yer": [-0.3, -0.02, 0.28]},
+        {"ad": "Kesecik", "is": "Paketlenen maddeyi gideceği yere taşır.", "yer": [1.0, -0.02, 0.16]}
+      ],
       "gorevler": {
         "ortaokul": [
           "Hücrenin paketleme ve kargo merkeziyim.",
@@ -129,6 +156,11 @@
       "bilgi": "Lizozom, içindeki enzimlerle büyük molekülleri ve yaşlanmış organelleri parçalar.",
       "neden": "Gelişmiş bitki hücrelerinde lizozom bulunmaz. Bitkide benzer parçalama işini büyük ölçüde koful yapar.",
       "ipucu": "İçim sindirim enzimleriyle doludur.",
+      "yapi": [
+        {"ad": "Zar", "is": "Tek katlıdır. Enzimlerin hücreye dağılmasını önler.", "yer": [-0.66, -0.52, 0.4]},
+        {"ad": "Sindirim enzimi", "is": "Büyük molekülleri küçük parçalara ayırır.", "yer": [0.34, 0.02, 0.34]},
+        {"ad": "Parçalanan organel", "is": "Yaşlanmış organeller burada sindirilir.", "yer": [-0.16, 0.1, 0.18]}
+      ],
       "gorevler": {
         "ortaokul": [
           "Hücrenin geri dönüşüm ekibiyim. Yaşlanmış organelleri parçalarım.",
@@ -153,6 +185,11 @@
       "sasirtici": "Olgun bir bitki hücresinde koful, hücre hacminin yüzde 80'ini bile kaplayabilir.",
       "bilgi": "Koful hücrenin deposudur. Bitki hücresinde büyük ve az sayıda, hayvan hücresinde küçük ve çok sayıdadır.",
       "ipucu": "Bitki hücresinde en çok yeri ben kaplarım.",
+      "yapi": [
+        {"ad": "Koful zarı", "is": "Tek katlıdır. Bitkide tonoplast da denir.", "yer": [0.72, -0.36, 0.42]},
+        {"ad": "Koful öz suyu", "is": "Su, şeker, iyon ve pigment içerir.", "yer": [-0.36, -0.22, 0.6]},
+        {"ad": "Kristal", "is": "Bazı bitki hücrelerinde atık maddeler kristal olarak birikir.", "yer": [-0.1, 0.22, 0.12]}
+      ],
       "gorevler": {
         "ortaokul": [
           "Hücrenin deposuyum. Su, besin ve atık maddeleri saklarım.",
@@ -178,6 +215,12 @@
       "bilgi": "Kloroplast, güneş ışığı, su ve karbondioksit kullanarak besin ve oksijen üretir. Yeşil rengini klorofilden alır.",
       "neden": "Hayvan hücresinde kloroplast bulunmaz. Hayvanlar fotosentez yapmaz, besinlerini dışarıdan alır.",
       "ipucu": "Rengim yeşildir.",
+      "yapi": [
+        {"ad": "Çift katlı zar", "is": "Organeli dış ve iç zar çevreler.", "yer": [0.74, 0.41, 0.1]},
+        {"ad": "Granum", "ic": 1, "is": "Üst üste dizilmiş tilakoitlerden oluşur.", "yer": [0.17, 0.1, 0.15]},
+        {"ad": "Tilakoit", "ic": 1, "is": "Klorofil buradadır. Işık enerjisi burada tutulur.", "yer": [-0.28, 0.36, 0.12]},
+        {"ad": "Stroma", "ic": 1, "is": "Aradaki sıvıdır. Besin üretimi burada tamamlanır.", "yer": [0.3, -0.4, -0.12]}
+      ],
       "gorevler": {
         "ortaokul": [
           "Güneş ışığını kullanarak besin ve oksijen üretirim.",
@@ -203,6 +246,10 @@
       "bilgi": "Sentrozom, hücre bölünürken iğ ipliklerini oluşturur. Bu iplikler kromozomların ayrılmasını sağlar.",
       "neden": "Gelişmiş bitki hücrelerinde sentrozom bulunmaz. Bu hücreler iğ ipliklerini sentrozom olmadan oluşturur.",
       "ipucu": "Birbirine dik duran iki silindire benzerim.",
+      "yapi": [
+        {"ad": "Sentriyol", "is": "Sentrozomda birbirine dik iki sentriyol bulunur.", "yer": [-0.34, 0.26, 0.34]},
+        {"ad": "Mikrotübül", "is": "Her sentriyolde dokuz tane üçlü mikrotübül grubu vardır.", "yer": [0.44, -0.36, 0.34]}
+      ],
       "gorevler": {
         "ortaokul": [
           "Hücre bölünürken kromozomların ayrılmasına yardım ederim.",

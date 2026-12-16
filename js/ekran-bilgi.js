@@ -14,11 +14,11 @@
     const secenek = secili => organeller.map(o => `<option value="${o.id}" ${o.id === secili ? 'selected' : ''}>${o.ad}</option>`).join('');
 
     goster(`<h1>Organel koleksiyonun</h1>
-      <p class="buyuk">Bir organeli herhangi bir oyunda doğru bilince kartı renklenir ve gizli bilgisi açılır. Şu ana kadar ${acik} / ${organeller.length} kart açtın.</p>
+      <p class="buyuk">Bir organeli herhangi bir oyunda doğru bilince kartı renklenir ve gizli bilgisi açılır. Şu ana kadar ${acik} / ${organeller.length} kart açtın. Resme dokunursan organeli 3B inceleyebilirsin.</p>
       <ul class="koleksiyon">${organeller.map(o => {
         const d = duzey(o.id), u = ustalik[o.id];
         return `<li class="${d ? 'acik' : 'kapali'}">
-          <div class="k-resim">${Cizimler.organel(o.id)}</div>
+          <button type="button" class="k-resim" data-3b="${o.id}" aria-label="${o.ad}, 3B incele">${Cizimler.organel(o.id)}</button>
           <div><h2>${o.ad}</h2>
           <p class="ustalik" aria-label="Ustalık: ${USTALIK[d]}">${[1, 2, 3].map(i => `<i class="${i <= d ? 'dolu' : ''}"></i>`).join('')}<span>${USTALIK[d]}${u ? `, ${u.d} doğru ${u.y} yanlış` : ''}</span></p>
           <p class="nerede"><span class="${o.bitki ? 'bitki' : 'yok'}">Bitkide ${o.bitki ? 'var' : 'yok'}</span> <span class="${o.hayvan ? 'hayvan' : 'yok'}">Hayvanda ${o.hayvan ? 'var' : 'yok'}</span></p>
@@ -33,6 +33,7 @@
       <p class="kucuk">Çekirdek, hücrenin temel bir bölümüdür; pek çok kaynakta organellerden ayrı ele alınır. Oyunda kolaylık olsun diye diğerleriyle birlikte yer alır. Çizimler gerçek boyutları ve renkleri göstermez.</p>
       <button type="button" class="ana-dugme" id="anaya">Ana ekrana dön</button>`, 'sayfa');
 
+    $$('[data-3b]').forEach(b => { b.onclick = () => ekranlar.mikroskop(b.dataset['3b']); });
     const ciz = () => {
       const [a, b] = [$('#k1').value, $('#k2').value];
       $('#karsi-sonuc').innerHTML = a === b ? '<p>İki farklı organel seç.</p>' : Arayuz.karsilastirma(a, b);
@@ -79,6 +80,7 @@
       <p>Oyunun kodu, çizimleri ve soru, vaka, test ve anket metinlerinin ilk hâli bir yapay zekâ aracının (Claude) yardımıyla hazırlandı.</p>
       <h2>Oyun ile gerçek arasındaki fark</h2>
       <p>Virüs Savunması'nda organeller virüslere karşı savaşır. Gerçekte insanda bu savunmayı bağışıklık sistemi hücreleri yapar. Organellerin oyundaki güçleri, hücredeki gerçek görevlerinden esinlenerek seçildi.</p>
+      <p>3B modeller bu proje için formüllerle oluşturuldu. Renkler, boyutlar ve oranlar öğretmek için seçildi, gerçek bir mikroskop görüntüsü değildir.</p>
       <button type="button" class="ana-dugme" id="anaya">Ana ekrana dön</button></article>`, 'sayfa');
     Arayuz.gitBagla(Arayuz.ekran);
     $('#qr-ac').onclick = () => pencereAc(`<h2>Kamerayla okut, oyna</h2>${Cizimler.qr()}<p class="qr-adres">pokerfaceerza.github.io/organelya</p>`, [['Kapat', null]], 'qr-pencere');
@@ -100,7 +102,7 @@
       <h2>Organel bilgileri ve görev kartları</h2>
       ${organeller.map(o => `<section class="kontrol-organel"><h3>${o.ad}</h3>
         ${liste([`<b>Hücre:</b> ${o.bitki && o.hayvan ? 'bitki ve hayvan' : o.bitki ? 'yalnızca bitki' : 'yalnızca hayvan'}. <b>Zar:</b> ${o.zar.toLocaleLowerCase('tr')}. <b>Benzetme:</b> ${o.benzetme.toLocaleLowerCase('tr')}.`,
-          `<b>Kısa görev:</b> ${o.ozet}`, `<b>Bilgi:</b> ${o.bilgi}${o.neden ? ` ${o.neden}` : ''}`, `<b>Gizli bilgi:</b> ${o.sasirtici}`, `<b>İpucu:</b> ${o.ipucu}`])}
+          `<b>Kısa görev:</b> ${o.ozet}`, `<b>Bilgi:</b> ${o.bilgi}${o.neden ? ` ${o.neden}` : ''}`, `<b>Gizli bilgi:</b> ${o.sasirtici}`, `<b>İpucu:</b> ${o.ipucu}`, ...o.yapi.map(y => `<b>3B modelde ${y.ad}:</b> ${y.is}`)])}
         ${seviyeler.map(([s, yazi]) => `<h4>${yazi} kartları</h4>${liste(o.gorevler[s])}`).join('')}</section>`).join('')}
       <h2>Karşılaştırmalar</h2>${liste(karsilastirmalar.map(k => `<b>${k.ikili.map(ad).join(' ve ')}:</b> ${k.fark}`))}
       <h2>Hasta hücre vakaları</h2>${seviyeler.map(([s, yazi]) => `<h3>${yazi}</h3>${liste(Modlar.vakalar().filter(v => v.seviye === s).map(v =>

@@ -4,14 +4,27 @@
  */
 (() => {
   const { $, $$, goster, duyur, pencere, pencereAc, ekranlar } = Arayuz;
-  const GORUS = 252;         // merkezden bu kadar uzağı (dünya birimi) ekranda görünür
+  const GORUS = 236;         // merkezden bu kadar uzağı (dünya birimi) ekranda görünür
   const AGIR_CEKIM = .3;     // dalga sırasında soru ya da organel listesi açıkken oyunun hızı
   const RENK = { ribozom: '#8FC8FF', golgi: '#FFCB4F', lizozom: '#7FF0E2', koful: '#BFE9FF', sentrozom: '#FFE0BF', er: '#FF8AC6' };
+  const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let resimler = null;
 
+  const VIRUS_RENGI = { normal: '#FF6FA8', hizli: '#FFD25E', zarfli: '#C08BFF', kume: '#FF86C2', dev: '#FF5C86' };
+
   async function resimleriYukle() {
-    const liste = [...Object.entries(Cizimler.ORGANEL), ['kucuk-koful', Cizimler.KUCUK_KOFUL], ...Object.entries(Cizimler.VIRUS).map(([k, v]) => ['v-' + k, v])];
-    resimler = Object.fromEntries(await Promise.all(liste.map(async ([k, v]) => [k, await Cizimler.resim(v, 200)])));
+    const liste = [...Object.keys(Cizimler.ORGANEL), 'kucuk-koful', 'savunma-hayvan', 'savunma-bitki', 'arka-hucre', ...Object.keys(Cizimler.VIRUS).map(t => 'v-' + t)];
+    resimler = Object.fromEntries(await Promise.all(liste.map(async ad => [ad, await Cizimler.resim(ad)])));
+    // Işık ve gölge lekeleri bir kez hazırlanır, sonra hızlıca damga gibi basılır.
+    const leke = (renk, orta) => {
+      const t = document.createElement('canvas'), k = t.getContext('2d'); t.width = t.height = 64;
+      const d = k.createRadialGradient(32, 32, 0, 32, 32, 32);
+      d.addColorStop(0, renk); d.addColorStop(.45, orta); d.addColorStop(1, 'transparent');
+      k.fillStyle = d; k.fillRect(0, 0, 64, 64);
+      return t;
+    };
+    resimler.golge = leke('rgb(0 0 0 / .75)', 'rgb(0 0 0 / .35)');
+    Object.entries({ ...RENK, ...VIRUS_RENGI, atp: '#FFE27A', yuva: '#BFEFEF' }).forEach(([ad, renk]) => { resimler['isik-' + ad] = leke(renk, renk + '55'); });
   }
 
   /** kayit: yarım kalan bir oyundan devam ediliyorsa onun sakladığı durum */
@@ -22,7 +35,7 @@
     const gucu = Savunma.OZEL_GUC[s.hucre];
     /** Yalnızca dalga aralarında saklanır; dalga sırasında çıkan oyuncu o dalganın başından devam eder. */
     const sakla = () => { if (s.durum === 'hazirlik' && (s.dalga || s.cevaplar.length)) Depo.savunmaSakla({ s, tuzaklar: [...tuzaklar] }); };
-    let gorunum = 'ana', yuva = null, soru = null, hizli = false, bitti = false, no, son = 0, efektler = [], isaret = 0, zarKizil = 0, sonAtp = -1;
+    let gorunum = 'ana', yuva = null, soru = null, hizli = false, bitti = false, no, son = 0, efektler = [], isaret = 0, zarKizil = 0, sarsinti = 0, sonAtp = -1;
 
     goster(`<div class="alan" id="alan"><canvas id="tuval" aria-hidden="true"></canvas>
         <div class="gosterge"><span><small>Dalga</small><b id="g-dalga"></b></span><span class="g-atp"><small>ATP</small><b id="g-atp"></b></span>
@@ -207,6 +220,9 @@
     /* ---------- Çizim ---------- */
 
     const daire = (x, yy, r) => { c.beginPath(); c.arc(x, yy, Math.max(0, r), 0, 2 * Math.PI); };
+    /** Yumuşak ışık ya da gölge lekesi basar. */
+    const leke = (ad, x, yy, b, guc = 1) => { c.globalAlpha = guc; c.drawImage(resimler[ad], x - b / 2, yy - b / 2, b, b); c.globalAlpha = 1; };
+    const isik = (ad, x, yy, b, guc) => { c.globalCompositeOperation = 'lighter'; leke('isik-' + ad, x, yy, b, guc); c.globalCompositeOperation = 'source-over'; };
     const cizResim = (ad, x, yy, b, aci = 0) => { c.save(); c.translate(x, yy); c.rotate(aci); c.drawImage(resimler[ad], -b / 2, -b / 2, b, b); c.restore(); };
 
     /** Hücre zarının dış çizgisi: hayvanda hafifçe dalgalanan daire, bitkide köşeli çeper. */
@@ -220,27 +236,35 @@
       c.closePath();
     }
 
+    /** Hücrenin dışındaki sıvı: uzakta bulanık hücreler, yakında akıntıyla sürüklenen tanecikler. */
+    const uzak = [[-300, -150, 190, .5], [310, 130, 240, .42], [-250, 210, 130, .4], [250, -230, 150, .36]];
+    const toz = Array.from({ length: 46 }, (_, i) => ({ x: (i * 97) % 900 - 450, y: (i * 61) % 560 - 280, r: .8 + i % 4 * .7, h: 5 + i % 5 * 3 }));
+    function siviCiz(t) {
+      uzak.forEach(([x, yy, b, guc], i) => { c.globalAlpha = guc; cizResim('arka-hucre', x + 16 * Math.sin(t * .11 + i), yy + 12 * Math.cos(t * .13 + i * 2), b, i + t * .02); });
+      c.fillStyle = '#A9E6E0';
+      toz.forEach((p, i) => { c.globalAlpha = .10 + .06 * (i % 4); daire((p.x + t * p.h + 450) % 900 - 450, p.y + 7 * Math.sin(t * .6 + i), p.r); c.fill(); });
+      c.globalAlpha = 1;
+    }
+
     function hucreCiz(t) {
-      const bitki = s.hucre === 'bitki', d = c.createRadialGradient(-40, -50, 10, 0, 0, 190);
-      (bitki ? ['#2F7A4C', '#1B5238', '#0D3227'] : ['#8A3F4C', '#5C2638', '#331525']).forEach((r, i) => d.addColorStop(i / 2, r));
-      if (bitki) { zarYolu(Savunma.HUCRE, t); c.fillStyle = '#6DB648'; c.fill(); }
-      zarYolu(Savunma.HUCRE - (bitki ? 10 : 3), t);
-      c.fillStyle = d; c.fill();
-      c.lineWidth = bitki ? 3 : 7;
-      c.strokeStyle = zarKizil > 0 ? '#FF3B5C' : bitki ? '#E6FFD0' : '#FF9A8B';
-      c.stroke();
-      if (zarKizil > 0) { c.globalAlpha = zarKizil; c.lineWidth = 16; c.strokeStyle = '#FF3B5C'; c.stroke(); c.globalAlpha = 1; }
-      cizResim('cekirdek', 0, 0, 84 + Math.sin(t * 2) * 1.500);
+      const b = 320 * (1 + .006 * Math.sin(t * 1.300));
+      leke('golge', 0, 16, 420, .7);
+      c.drawImage(resimler['savunma-' + s.hucre], -b / 2, -b / 2, b, b);
+      if (s.gucKalan) { c.globalAlpha = .25 + .15 * Math.sin(t * 6); zarYolu(Savunma.HUCRE + 8, t); c.lineWidth = 9; c.strokeStyle = s.hucre === 'bitki' ? '#C9FF9A' : '#BFE9FF'; c.stroke(); c.globalAlpha = 1; }
+      if (zarKizil > 0) { c.globalAlpha = Math.min(1, zarKizil * 1.300); zarYolu(Savunma.HUCRE - 2, t); c.lineWidth = 15; c.strokeStyle = '#FF2E52'; c.stroke(); c.globalAlpha = 1; }
+      leke('golge', 4, 12, 118);
+      cizResim('cekirdek', 0, 0, 92 + Math.sin(t * 2) * 1.500);
     }
 
     function kulelerCiz(t) {
       s.yuvalar.forEach((k, i) => {
         const p = Savunma.yuvaYeri(i), secili = gorunum === 'yuva' && yuva === i;
         if (!k) {
-          c.setLineDash([7, 6]); c.lineWidth = secili ? 4 : 2.500;
-          c.strokeStyle = secili ? '#FFD35C' : `rgb(255 255 255 / ${.45 + .2 * Math.sin(t * 3)})`;
-          daire(p.x, p.y, 27); c.fillStyle = 'rgb(255 255 255 / .07)'; c.fill(); c.stroke(); c.setLineDash([]);
-          c.beginPath(); c.moveTo(p.x - 8, p.y); c.lineTo(p.x + 8, p.y); c.moveTo(p.x, p.y - 8); c.lineTo(p.x, p.y + 8); c.stroke();
+          // Boş yuva: zemine gömülü, hafifçe parlayan bir çukur
+          leke('golge', p.x, p.y + 2, 78, .9);
+          isik('yuva', p.x, p.y, 74, secili ? .5 : .16 + .10 * Math.sin(t * 3 + i));
+          daire(p.x, p.y, 25); c.lineWidth = secili ? 4 : 2.500; c.strokeStyle = secili ? '#FFD35C' : 'rgb(214 246 242 / .75)'; c.stroke();
+          c.lineWidth = 3.500; c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x - 8, p.y); c.lineTo(p.x + 8, p.y); c.moveTo(p.x, p.y - 8); c.lineTo(p.x, p.y + 8); c.stroke();
           return;
         }
         const ozellik = Savunma.KULE[k.tur], calisir = k.calisiyor && s.durum === 'dalga';
@@ -249,34 +273,46 @@
           [-1, 1].forEach(d => {
             const n = (i + d + Savunma.YUVA_SAYISI) % Savunma.YUVA_SAYISI; if (!s.yuvalar[n]) return;
             const q = Savunma.yuvaYeri(n);
-            c.setLineDash([3, 8]); c.lineDashOffset = -t * 22; c.lineWidth = 5; c.lineCap = 'round'; c.strokeStyle = RENK.er;
-            c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); c.stroke(); c.setLineDash([]);
+            c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y);
+            c.lineWidth = 11; c.strokeStyle = 'rgb(255 110 180 / .30)'; c.stroke();
+            c.setLineDash([.1, 13]); c.lineDashOffset = -t * 26; c.lineWidth = 6; c.strokeStyle = '#FFC4E2'; c.stroke(); c.setLineDash([]);
           });
         }
         if (calisir && (k.tur === 'lizozom' || (k.tur === 'koful' && s.hucre === 'bitki'))) {
           const r = ozellik.menzil * (.55 + .45 * (t * .9 % 1));
-          c.globalAlpha = .5 * (1 - t * .9 % 1); daire(p.x, p.y, r); c.strokeStyle = RENK[k.tur]; c.lineWidth = 7; c.stroke(); c.globalAlpha = 1;
+          isik(k.tur, p.x, p.y, ozellik.menzil * 2.100, .20 + .06 * Math.sin(t * 7));
+          c.globalAlpha = .6 * (1 - t * .9 % 1); daire(p.x, p.y, r); c.strokeStyle = RENK[k.tur]; c.lineWidth = 6; c.stroke(); c.globalAlpha = 1;
         }
         if (calisir && k.tur === 'sentrozom') {
-          c.strokeStyle = 'rgb(255 224 191 / .55)'; c.lineWidth = 2;
-          s.virusler.filter(v => Math.hypot(v.x - p.x, v.y - p.y) < ozellik.menzil + v.r).forEach(v => { c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(v.x, v.y); c.stroke(); });
+          s.virusler.filter(v => Math.hypot(v.x - p.x, v.y - p.y) < ozellik.menzil + v.r).forEach(v => {   // iğ iplikleri
+            [-9, 0, 9].forEach((b, j) => {
+              c.beginPath(); c.moveTo(p.x, p.y); c.quadraticCurveTo((p.x + v.x) / 2 + b * Math.sin(t * 5 + j), (p.y + v.y) / 2 + b, v.x, v.y);
+              c.strokeStyle = j === 1 ? 'rgb(255 232 205 / .9)' : 'rgb(255 190 120 / .5)'; c.lineWidth = j === 1 ? 2.500 : 1.500; c.stroke();
+            });
+          });
         }
         const nabiz = calisir ? 1 + .06 * Math.sin(t * 9) : 1 + .02 * Math.sin(t * 2 + i);
-        cizResim(k.tur === 'koful' && s.hucre === 'hayvan' ? 'kucuk-koful' : k.tur, p.x, p.y, (52 + k.seviye * 3) * nabiz);
-        for (let j = 0; j < k.seviye; j++) { daire(p.x + (j - (k.seviye - 1) / 2) * 11, p.y + 32, 3.6); c.fillStyle = '#FFD35C'; c.fill(); c.strokeStyle = '#3A2A00'; c.lineWidth = 1; c.stroke(); }
+        const geri = (k.geri = Math.max(0, (k.geri || 0) - .08)) * 5, uz = Math.hypot(p.x, p.y);   // ateş edince hafifçe geri teper
+        leke('golge', p.x + 4, p.y + 12, 84);
+        if (k.seviye > 1) isik('atp', p.x, p.y, 70 + k.seviye * 16, .12 * k.seviye);
+        cizResim(k.tur === 'koful' && s.hucre === 'hayvan' ? 'kucuk-koful' : k.tur, p.x - p.x / uz * geri, p.y - p.y / uz * geri, (62 + k.seviye * 5) * nabiz);
+        c.fillStyle = 'rgb(6 20 23 / .85)'; c.beginPath(); c.roundRect(p.x - 18, p.y + 27, 36, 11, 5.500); c.fill();
+        for (let j = 0; j < Savunma.EN_YUKSEK; j++) { daire(p.x + (j - 1) * 11, p.y + 32.500, 3.200); c.fillStyle = j < k.seviye ? '#FFD35C' : '#3B5A5E'; c.fill(); }
         if (calisir && (k.tur === 'mitokondri' || k.tur === 'kloroplast') && Math.random() < .03) efektler.push({ tur: 'yazi', metin: 'ATP', x: p.x, y: p.y - 18, renk: '#FFF2A8', t: 0, sure: 1 });
       });
     }
 
     function virusCiz(v, t) {
-      const b = v.r * 2.700;
-      if (v.yavas < 1) { daire(v.x, v.y, v.r + 5); c.strokeStyle = 'rgb(255 224 191 / .6)'; c.lineWidth = 2; c.stroke(); }
-      cizResim('v-' + v.tur, v.x, v.y, b, Math.sin(t * 1.500 + v.faz) * .5);
-      if (v.vurus > 0) { c.globalAlpha = v.vurus * 4; daire(v.x, v.y, v.r); c.fillStyle = '#fff'; c.fill(); c.globalAlpha = 1; }
+      const b = v.r * 3.100 * (1 + .05 * Math.sin(t * 4 + v.faz) + (v.vurus > 0 ? .10 : 0));
+      leke('golge', v.x + 3, v.y + v.r * .7, b * 1.150, .7);
+      isik(v.tur, v.x, v.y, b * 1.700, .22);
+      cizResim('v-' + v.tur, v.x, v.y, b, Math.sin(t * .9 + v.faz) * .7);
+      if (v.yavas < 1) { daire(v.x, v.y, v.r + 6); c.strokeStyle = s.gucKalan ? 'rgb(191 233 255 / .8)' : 'rgb(255 224 191 / .7)'; c.lineWidth = 2.500; c.setLineDash([6, 5]); c.lineDashOffset = t * 14; c.stroke(); c.setLineDash([]); }
+      if (v.vurus > 0) isik('yuva', v.x, v.y, v.r * 3.200, Math.min(1, v.vurus * 7));
       if (v.can < v.tamCan) {
         const g_ = v.r * 2;
-        c.fillStyle = 'rgb(0 0 0 / .55)'; c.fillRect(v.x - v.r, v.y - v.r - 12, g_, 4.500);
-        c.fillStyle = '#FF8FB4'; c.fillRect(v.x - v.r, v.y - v.r - 12, g_ * Math.max(0, v.can / v.tamCan), 4.500);
+        c.fillStyle = 'rgb(4 14 16 / .8)'; c.beginPath(); c.roundRect(v.x - v.r - 1, v.y - v.r * 1.500 - 9, g_ + 2, 6.500, 3); c.fill();
+        c.fillStyle = VIRUS_RENGI[v.tur]; c.beginPath(); c.roundRect(v.x - v.r, v.y - v.r * 1.500 - 8, Math.max(3, g_ * Math.max(0, v.can / v.tamCan)), 4.500, 2); c.fill();
       }
     }
 
@@ -287,7 +323,8 @@
         const k = e.t / e.sure;
         c.globalAlpha = 1 - k;
         if (e.tur === 'halka') { daire(e.x, e.y, e.r * (.3 + .7 * k)); c.strokeStyle = e.renk; c.lineWidth = 6 * (1 - k) + 1; c.stroke(); }
-        else if (e.tur === 'parca') { daire(e.x + e.hx * e.t, e.y + e.hy * e.t, e.r * (1 - k)); c.fillStyle = e.renk; c.fill(); }
+        else if (e.tur === 'parca') { const f = 1 - (1 - k) ** 2; daire(e.x + e.hx * f, e.y + e.hy * f, e.r * (1 - k)); c.fillStyle = e.renk; c.fill(); }
+        else if (e.tur === 'parilti') isik(e.renk, e.x, e.y, e.r * (.5 + k), (1 - k) ** 1.500);
         else { c.fillStyle = e.renk; c.font = '700 15px ui-rounded, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(e.metin, e.x, e.y - 26 * k); }
         c.globalAlpha = 1;
       });
@@ -295,10 +332,18 @@
 
     function ciz(t, dt) {
       c.clearRect(0, 0, g, y);
-      c.save(); c.translate(g / 2, y / 2); c.scale(olcek, olcek);
+      const sars = sarsinti * 9;
+      c.save(); c.translate(g / 2 + sars * Math.sin(t * 71), y / 2 + sars * Math.cos(t * 83)); c.scale(olcek, olcek);
+      siviCiz(t);
       hucreCiz(t);
       kulelerCiz(t);
-      s.mermiler.forEach(m => { daire(m.x, m.y, m.tur === 'golgi' ? 8 : 4.500); c.fillStyle = RENK[m.tur]; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.500; c.stroke(); });
+      s.mermiler.forEach(m => {   // arkasında ışıklı iz bırakan protein ve salgı keseciği
+        const golgi = m.tur === 'golgi', r = golgi ? 9 : 4.500;
+        m.iz = [...(m.iz || []), [m.x, m.y]].slice(-7);
+        m.iz.forEach(([x, yy], i) => isik(m.tur, x, yy, r * (1 + i * .6), .10 + i * .07));
+        daire(m.x, m.y, r); c.fillStyle = golgi ? '#F6A81C' : '#6FB6FF'; c.fill();
+        daire(m.x - r * .3, m.y - r * .35, r * .42); c.fillStyle = 'rgb(255 255 255 / .85)'; c.fill();
+      });
       s.virusler.forEach(v => virusCiz(v, t));
       if (s.durum === 'hazirlik') s.yonler.forEach(a => {   // gelecek dalganın yönleri
         c.save(); c.rotate(a); c.strokeStyle = '#FF5C86'; c.lineWidth = 7; c.lineCap = c.lineJoin = 'round';
@@ -311,12 +356,15 @@
 
     function olaylariIsle() {
       s.olaylar.forEach(o => {
-        if (o.tur === 'ates') Ses.cal('ates');
+        if (o.tur === 'ates') { Ses.cal('ates'); const k = s.yuvalar.find((q, i) => q && Math.hypot(Savunma.yuvaYeri(i).x - o.x, Savunma.yuvaYeri(i).y - o.y) < 1); if (k) k.geri = 1; }
         else if (o.tur === 'yok') {
           Ses.cal('patla');
-          for (let i = 0; i < 9; i++) { const a = Math.random() * 7, h = 30 + Math.random() * 80; efektler.push({ tur: 'parca', x: o.x, y: o.y, hx: Math.cos(a) * h, hy: Math.sin(a) * h, r: 5, renk: i % 2 ? '#FF8FB4' : '#FFD3E1', t: 0, sure: .55 }); }
-        } else if (o.tur === 'salgi') efektler.push({ tur: 'halka', x: o.x, y: o.y, r: Savunma.KULE.golgi.alan, renk: RENK.golgi, t: 0, sure: .4 });
-        else if (o.tur === 'hasar') { Ses.cal('hasar'); zarKizil = .7; efektler.push({ tur: 'halka', x: o.x, y: o.y, r: 40, renk: '#FF3B5C', t: 0, sure: .5 }); }
+          const buyuk = Savunma.VIRUS[o.virus].r;
+          efektler.push({ tur: 'parilti', x: o.x, y: o.y, r: buyuk * 6, renk: o.virus, t: 0, sure: .4 }, { tur: 'halka', x: o.x, y: o.y, r: buyuk * 2.600, renk: VIRUS_RENGI[o.virus], t: 0, sure: .45 });
+          for (let i = 0; i < 12; i++) { const a = Math.random() * 7, h = buyuk * (1.500 + Math.random() * 3); efektler.push({ tur: 'parca', x: o.x, y: o.y, hx: Math.cos(a) * h, hy: Math.sin(a) * h, r: 2 + Math.random() * buyuk * .28, renk: i % 3 ? VIRUS_RENGI[o.virus] : '#FFF0F5', t: 0, sure: .5 + Math.random() * .3 }); }
+          if (o.virus === 'dev' && !azHareket) sarsinti = 1;
+        } else if (o.tur === 'salgi') efektler.push({ tur: 'parilti', x: o.x, y: o.y, r: Savunma.KULE.golgi.alan * 2.200, renk: 'golgi', t: 0, sure: .35 }, { tur: 'halka', x: o.x, y: o.y, r: Savunma.KULE.golgi.alan, renk: RENK.golgi, t: 0, sure: .4 });
+        else if (o.tur === 'hasar') { Ses.cal('hasar'); zarKizil = .7; if (!azHareket) sarsinti = Math.min(1, sarsinti + .6); efektler.push({ tur: 'halka', x: o.x, y: o.y, r: 40, renk: '#FF3B5C', t: 0, sure: .5 }); }
         else if (o.tur === 'dalga-bitti') {
           Ses.cal('rozet');
           duyur(`${s.dalga}. dalga atlatıldı`);
@@ -343,7 +391,7 @@
           dt -= 1 / 30;
           olaylariIsle();
         }
-        isaret += gercek; zarKizil = Math.max(0, zarKizil - gercek * 1.500);
+        isaret += gercek; zarKizil = Math.max(0, zarKizil - gercek * 1.500); sarsinti = Math.max(0, sarsinti - gercek * 3);
         if (gucSuruyor !== s.gucKalan > 0) { gucSuruyor = s.gucKalan > 0; if (gorunum === 'ana' && s.durum === 'dalga') panelCiz(); }
         if (s.durum === 'bitti') { bit(); return; }
       }

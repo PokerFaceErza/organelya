@@ -39,7 +39,7 @@ const Sertifika = (() => {
   /** bilgi: { isim, yuzde, unvan, hucre, seviye, puan, tarih, bitti, ikiHucre } */
   async function ciz(canvas, bilgi) {
     const renk = RENK[bilgi.hucre];
-    const resimler = await Promise.all(['cekirdek', bilgi.hucre === 'bitki' ? 'kloroplast' : 'sentrozom', 'mitokondri', 'golgi'].map(id => Cizimler.resim(Cizimler.ORGANEL[id])));
+    const resimler = await Promise.all(['cekirdek', bilgi.hucre === 'bitki' ? 'kloroplast' : 'sentrozom', 'mitokondri', 'golgi'].map(id => Cizimler.resim(id)));
     canvas.width = G; canvas.height = Y;
     const c = canvas.getContext('2d');
     c.fillStyle = renk.acik; c.fillRect(0, 0, G, Y);

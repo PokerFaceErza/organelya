@@ -11,6 +11,7 @@ Kurulum veya hesap gerektirmez; bilgisayarda ve telefonda çalışır.
 |---|---|
 | **Hücre İnşa Et** | Görev kartlarıyla hücre kurulur, sonunda sertifika verilir (1 veya 2 kişi) |
 | **Virüs Savunması** | Sorularla ATP kazanılır, organeller hücreye yerleştirilir, 10 virüs dalgası atlatılır |
+| **3B Mikroskop** | Organeller döndürülür, kesilir ve iç yapıları etiketlerle incelenir |
 | **Hasta Hücre** | Belirtilere bakıp bozulan organel bulunur (18 vaka) |
 | **Zamana Karşı** | 60 saniyede en çok organeli bilme yarışı |
 | **Günün Görevi** | Her gün herkese aynı 5 soru |
@@ -67,15 +68,18 @@ Her organel, gerçek görevine benzeyen bir iş yapar:
 | `js/savunma.js` | Virüs Savunması'nın kuralları (dalgalar, organellerin güçleri) |
 | `js/modlar.js` | Kısa modların kuralları, ustalık ve tekrar önerisi |
 | `js/arayuz.js` | Ortak ekran parçaları, ana ekran ve açılış |
-| `js/ekran-insa.js`, `ekran-savunma.js`, `ekran-modlar.js`, `ekran-olcum.js`, `ekran-bilgi.js` | Her bölümün ekranları |
-| `js/cizimler.js` | Hücre, organel, virüs ve Sito çizimleri (SVG) |
+| `js/ekran-insa.js`, `ekran-savunma.js`, `ekran-modlar.js`, `ekran-olcum.js`, `ekran-bilgi.js`, `ekran-mikroskop.js` | Her bölümün ekranları |
+| `js/uc-boyut.js` | Organel, virüs ve hücrelerin 3B modelleri |
+| `js/cizimler.js` | 3B resimlerin, etiketlerin ve animasyonların ekrana yerleştirilmesi |
+| `gorsel/3b/` | Modellerden üretilen resimler |
+| `araclar/gorsel_uret.py`, `gorsel_uret.html` | 3B modellerden resimleri yeniden üretir |
 | `js/ses.js`, `js/efekt.js` | Sesler; arka plan ve konfeti |
 | `js/sertifika.js` | Sertifika resmi |
 | `js/olcum.js` | Ölçüm modu: testler ve puanlama |
 | `data/test.json` | Ön test, son test ve anket soruları |
 | `js/depo.js` | Anonim kayıt ve CSV dosyaları |
 | `css/stil.css` | Görünüm |
-| `gorsel/`, `organelya.webmanifest` | Paylaşım resmi ve telefonun ana ekranı için uygulama simgeleri |
+| `gorsel/*.png`, `gorsel/*.jpg`, `organelya.webmanifest` | Paylaşım resmi ve telefonun ana ekranı için uygulama simgeleri |
 | `araclar/yazi_kontrol.py` | Ekranda kod parçası (`${...}`) görünmesine yol açan hataları bulur |
 | `organelya-cevrimdisi.html` | İnternetsiz açılan tek dosyalık sürüm |
 
@@ -88,7 +92,19 @@ python3 araclar/yazi_kontrol.py
 python3 araclar/tek_dosya_yap.py
 ```
 
-İnternetteki sürümde tarayıcıların eski dosyayı kullanmaması için `index.html` ve `js/arayuz.js` içindeki `?v=3` sayısını da artırın.
+İnternetteki sürümde tarayıcıların eski dosyayı kullanmaması için `index.html`, `js/arayuz.js` ve `js/cizimler.js` içindeki `?v=4` sayısını da artırın.
+
+## 3B modeller
+
+Bütün görseller bu proje için matematiksel formüllerle modellendi; hazır model veya çizim kullanılmadı. `js/uc-boyut.js`
+her piksel için bir ışın gönderir ve ışının modele nerede değdiğini hesaplar ("ray marching"). Mikroskop ekranı modeli canlı çizer;
+diğer oyunlar aynı modelden önceden üretilmiş resimleri kullanır. Model değişirse resimler şöyle yenilenir:
+
+```bash
+python3 araclar/gorsel_uret.py
+```
+
+Sonra yazdığı adres Chrome'da açılır. Modeller öğretim amaçlıdır: renkler, boyutlar ve oranlar gerçeği göstermez.
 
 ## Öğretmen kontrolü
 

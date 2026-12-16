@@ -26,6 +26,7 @@ const Arayuz = (() => {
     ekran.dataset.cikis = cikis;
     document.body.classList.toggle('oyunda', oyunda);
     document.body.classList.toggle('savunmada', sinif === 'savunma');
+    document.body.classList.toggle('mikroskopta', sinif === 'mikroskop');
     $('#menu').hidden = oyunda;   // test ve oyun sırasında organel bilgileri açılamaz
     $('#cik').hidden = !oyunda;
     window.scrollTo(0, 0);
@@ -95,7 +96,8 @@ const Arayuz = (() => {
           <form id="ayarlar">${seviyeSecimi()}</form>
           <button class="ana-dugme dev" type="button" data-mod="insa">Hücreni kur</button>
         </div>
-        <div class="giris-hucre">
+        <div class="giris-hucre" id="sahne">
+          <img class="sahne-virus bir" src="${Cizimler.yol('v-normal')}" alt=""><img class="sahne-virus iki" src="${Cizimler.yol('v-zarfli')}" alt=""><img class="sahne-virus uc" src="${Cizimler.yol('v-hizli')}" alt="">
           <div class="okuler" id="vitrin"></div>
           <div class="vitrin-alt"><div id="vitrin-sito" aria-live="polite"></div>
             <button type="button" class="ikinci-dugme" id="cevir"></button></div>
@@ -103,20 +105,23 @@ const Arayuz = (() => {
       </section>
 
       <section aria-labelledby="modlar-baslik">
-        <h2 id="modlar-baslik">Başka nasıl oynayabilirsin?</h2>
+        <h2 id="modlar-baslik">Diğer oyunlar</h2>
         <div class="modlar">
           <button type="button" class="mod mod-savunma" data-mod="savunma">
-            <span class="mod-cizim">${savunmaCizimi()}</span>
+            <span class="mod-sahne">${sahne([['savunma-hayvan', 'hucre'], ['cekirdek', 'h1'], ['mitokondri', 'h2'], ['ribozom', 'h3'], ['v-dev', 'a'], ['v-normal', 'b'], ['v-zarfli', 'c'], ['v-hizli', 'd'], ['v-kume', 'e']])}</span>
             <span class="mod-yazi"><b>Virüs Savunması</b><span>Virüsler dalga dalga geliyor. Soruları bil, ATP kazan, organellerini hücrene yerleştir ve 10 dalgaya dayan.</span>
             ${p.savunma ? `<em>Yarım kalan oyunun var, ${p.savunma.s.dalga + 1}. dalgadasın</em>` : rekor('savunma') ? `<em>En iyin: ${rekor('savunma')}. dalga</em>` : ''}</span></button>
+          <button type="button" class="mod mod-mikroskop" data-mod="mikroskop">
+            <span class="mod-sahne">${sahne([['mitokondri', 'a'], ['kloroplast', 'b'], ['cekirdek', 'c']])}</span>
+            <span class="mod-yazi"><b>3B Mikroskop</b><span>Organelleri döndür, kes ve içlerinde ne olduğunu gör.</span></span></button>
           <button type="button" class="mod mod-hasta" data-mod="hasta">
-            <span class="mod-cizim">${Cizimler.organel('mitokondri', 'hasta-organel')}</span>
+            <span class="mod-sahne">${sahne([['golgi', 'hasta-organel']])}</span>
             <span class="mod-yazi"><b>Hasta Hücre</b><span>Belirtilere bak, bozulan organeli bul.</span>${rekor('hasta') ? `<em>En iyin: ${rekor('hasta')} puan</em>` : ''}</span></button>
           <button type="button" class="mod mod-zaman" data-mod="zaman">
-            <span class="mod-cizim"><b class="sn">60</b></span>
+            <span class="mod-sahne"><b class="sn">60</b></span>
             <span class="mod-yazi"><b>Zamana Karşı</b><span>60 saniyede kaç organel bilirsin?</span>${rekor('zaman') ? `<em>En iyin: ${rekor('zaman')} puan</em>` : ''}</span></button>
           <button type="button" class="mod mod-gun" data-mod="gun">
-            <span class="mod-cizim gun-cizim">${[0, 1, 2, 3, 4].map(i => `<i class="${gunTamam ? (p.gun.sonuc[i] ? 'd' : 'y') : ''}"></i>`).join('')}</span>
+            <span class="mod-sahne">${sahne([['lizozom', 'a'], ['ribozom', 'b']])}</span><span class="gun-cizim">${[0, 1, 2, 3, 4].map(i => `<i class="${gunTamam ? (p.gun.sonuc[i] ? 'd' : 'y') : ''}"></i>`).join('')}</span>
             <span class="mod-yazi"><b>Günün Görevi</b><span>${gunTamam ? 'Bugünü tamamladın. Yarın yeni sorular gelecek.' : 'Her gün herkese aynı 5 soru.'}</span>${p.gun.seri > 1 && (gunTamam || p.gun.son === Modlar.dun(bugun)) ? `<em>${p.gun.seri} gün üst üste</em>` : ''}</span></button>
         </div>
         ${zayif.length ? `<div class="tekrar-serit"><div class="simgeler">${zayif.map(id => Cizimler.organel(id)).join('')}</div>
@@ -138,23 +143,24 @@ const Arayuz = (() => {
     function vitrin() {
       $('#vitrin').innerHTML = Cizimler.hucre(tip, tumu(tip), adlar, { secilir: true });
       $('#cevir').textContent = tip === 'bitki' ? 'Hayvan hücresine bak' : 'Bitki hücresine bak';
-      hucreTiklama($('#vitrin'), id => { Ses.cal('tik'); anlat('mutlu', `<b>${Oyun.organel(id).ad}:</b> ${Oyun.organel(id).ozet}`); });
+      hucreTiklama($('#vitrin'), id => { Ses.cal('tik'); anlat('mutlu', `<b>${Oyun.organel(id).ad}:</b> ${Oyun.organel(id).ozet} <button type="button" class="duz" id="yakindan">3B incele</button>`); $('#yakindan').onclick = () => ekranlar.mikroskop(id); });
     }
     vitrin();
     anlat('normal', p.puan ? rastgele(icerik.karakter.karsilama.slice(1)) : icerik.karakter.karsilama[0]);
     $('#cevir').onclick = () => { tip = tip === 'bitki' ? 'hayvan' : 'bitki'; vitrin(); anlat('merak', tip === 'bitki' ? 'Bu bir bitki hücresi. Çeperi var, kofulu kocaman!' : 'Bu bir hayvan hücresi. Kloroplast arama, bulamazsın!'); };
     $('#ayarlar').onchange = () => { Depo.ayarla({ seviye: $('[name=seviye]:checked').value }); };
     $$('[data-mod]').forEach(b => { b.onclick = () => { Ses.cal('tik'); ekranlar[b.dataset.mod](); }; });
+    // Fare gezdikçe yakındaki ve uzaktaki cisimler farklı miktarda kayar; bu, sahneye derinlik verir.
+    $('.giris').onpointermove = e => {
+      if (e.pointerType === 'touch') return;
+      $('#sahne').style.setProperty('--mx', (e.clientX / innerWidth - .5).toFixed(3));
+      $('#sahne').style.setProperty('--my', (e.clientY / innerHeight - .5).toFixed(3));
+    };
     gitBagla(ekran);
   }
 
-  /** Menüdeki savunma resmi: ortada hücre, çevresinde virüsler. */
-  const savunmaCizimi = () => `<svg viewBox="0 0 320 170" aria-hidden="true">
-    <circle cx="160" cy="186" r="104" fill="url(#r-hayvan)" stroke="#FF9A8B" stroke-width="6"/>
-    ${[['ribozom', 96, 118, 40], ['golgi', 140, 100, 42], ['lizozom', 188, 104, 36]].map(([id, x, y, b]) => `<svg x="${x}" y="${y}" width="${b}" height="${b}" viewBox="-4 -4 108 108">${Cizimler.ORGANEL[id]}</svg>`).join('')}
-    <g stroke="#FFF2A8" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"><path d="M112 112L60 58M164 96L176 44M212 112L262 70"/></g>
-    ${[['normal', 18, 18, 46], ['zarfli', 150, 0, 48], ['hizli', 256, 30, 34], ['normal', 276, 84, 40], ['hizli', 4, 96, 30], ['kume', 84, 4, 44]].map(([id, x, y, b], i) =>
-      `<g class="yuzen" style="--s:${3 + i % 3}s;--d:${-i}s"><svg x="${x}" y="${y}" width="${b}" height="${b}" viewBox="-4 -4 108 108">${Cizimler.VIRUS[id]}</svg></g>`).join('')}</svg>`;
+  /** Oyun kartlarındaki 3B sahne: [resim adı, sınıf] listesi; yerleri stil.css'te belirlenir. */
+  const sahne = liste => liste.map(([ad, sinif]) => `<img class="${sinif}" src="${Cizimler.yol(ad)}" alt="">`).join('');
 
   /** Hücre çizimindeki organellere tıklamayı ve klavyeyle (Enter, boşluk) seçmeyi bağlar. */
   function hucreTiklama(kok, islev) {
@@ -202,13 +208,14 @@ const Arayuz = (() => {
     $('#marka').onclick = () => ($('#cik').hidden ? anaEkran() : cikisSor());
     $('#cik').onclick = cikisSor;
     $('#ses').onclick = () => { Depo.ayarla({ ses: !Depo.ayar().ses }); sesDugmesi(); Ses.cal('tik'); };
+    Cizimler.hepsiniYukle();
     gitBagla(document.querySelector('.ust'));
     sesDugmesi();
     Efekt.arkaPlan();
     try {
       // Çevrimdışı tek dosyalık sürümde içerik sayfanın içine gömülüdür (bkz. araclar/tek_dosya_yap.py).
       // ?v= sayısı, index.html'deki gibi, yeni sürümde artırılır; böylece tarayıcı eski dosyayı kullanmaz.
-      const oku = async yol => (await fetch(`${yol}?v=3`)).json();
+      const oku = async yol => (await fetch(`${yol}?v=4`)).json();
       icerik = window.ICERIK || await oku('data/icerik.json');
       Modlar.icerikAyarla(icerik, window.VAKALAR || await oku('data/vakalar.json'));
       Olcum.icerikAyarla(window.TEST || await oku('data/test.json'));

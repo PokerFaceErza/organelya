@@ -1,0 +1,609 @@
+/*
+ * uc-boyut.js — Organellerin, virüslerin ve hücrelerin 3 boyutlu modelleri.
+ *
+ * Nasıl çalışır? Ekran kartı her piksel için bir ışın gönderir ve ışın modele değene kadar ilerler ("ray marching").
+ * Modeller üçgenlerden değil, "bu noktanın yüzeye uzaklığı kaç?" sorusuna cevap veren formüllerden (SDF) oluşur.
+ *   harita(p)     : p noktasının en yakın katı yüzeye uzaklığı ve o yüzeyin malzeme numarası
+ *   renk(m, p)    : malzemenin rengi ve pürüzlülüğü
+ *   kabuk(p)      : varsa saydam dış zarın uzaklığı (koful, lizozom, zarflı virüs)
+ *   uKes (0-1)    : modelin ne kadar kesilip içinin gösterildiği
+ *
+ * İki yerde kullanılır: mikroskop ekranındaki döndürülebilen modeller (ekran-mikroskop.js) ve
+ * oyunlardaki resimlerin üretilmesi (araclar/gorsel_uret.html).
+ */
+const UcBoyut = (() => {
+  const ORTAK = `#version 300 es
+precision highp float;
+uniform vec2 uBoyut;      // resmin piksel boyutu
+uniform mat3 uDon;        // modelin dönüşü
+uniform float uOlcek;     // görünen alanın yarı yüksekliği
+uniform float uKes;       // 0: kapalı, 1: içi açık
+uniform float uZaman;
+uniform int uAdim;        // ışın adımı sayısı (telefonda daha az)
+out vec4 cikti;
+const float PI = 3.14159265;
+
+/* ---------- Temel şekiller ve yardımcılar ---------- */
+float birlestir(float a, float b, float k) { float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+float kapsul(vec3 p, vec3 a, vec3 b, float r) { vec3 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)) - r; }
+float kutu(vec3 p, vec3 b, float r) { vec3 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - r; }
+float silindir(vec3 p, float r, float h, float y) { vec2 d = vec2(length(p.xz) - r, abs(p.y) - h) + y; return min(max(d.x, d.y), 0.) + length(max(d, 0.)) - y; }
+float elipsoid(vec3 p, vec3 r) { float a = length(p / r), b = length(p / (r * r)); return a * (a - 1.) / b; }
+mat2 cevir(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float rast(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float gurultu(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(rast(i), rast(i + vec3(1, 0, 0)), f.x), mix(rast(i + vec3(0, 1, 0)), rast(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(rast(i + vec3(0, 0, 1)), rast(i + vec3(1, 0, 1)), f.x), mix(rast(i + vec3(0, 1, 1)), rast(i + 1.), f.x), f.y), f.z);
+}
+float doku(vec3 p) { return gurultu(p) * .55 + gurultu(p * 2.1 + 3.) * .3 + gurultu(p * 4.3 + 7.) * .15; }
+/** Kürenin üzerine eşit dağılmış n noktadan (Fibonacci küresi) en yakını: xyz yönü, w uzaklığı. Dikenler ve porlar için. */
+vec4 enYakinNokta(vec3 p, float n) {
+  const float F1 = 1.61803399;
+  float aci = min(atan(p.y, p.x), PI), z = p.z;
+  float k = max(2., floor(log(n * PI * sqrt(5.) * (1. - z * z)) / log(F1 + 1.)));
+  float fk = pow(F1, k) / sqrt(5.);
+  vec2 F = vec2(round(fk), round(fk * F1)), ka = 2. * F / n, kb = 2. * PI * (fract((F + 1.) * F1) - (F1 - 1.));
+  mat2 iB = mat2(ka.y, -ka.x, kb.y, -kb.x) / (ka.y * kb.x - ka.x * kb.y);
+  vec2 c = floor(iB * vec2(aci, z - (1. - 1. / n)));
+  vec4 en = vec4(0, 0, 1, 8);
+  for (int s = 0; s < 4; s++) {
+    float i = clamp(dot(F, vec2(float(s & 1), float(s >> 1)) + c), 0., n - 1.);
+    float a = 2. * PI * fract(i * F1), ct = 1. - (2. * i + 1.) / n, st = sqrt(max(0., 1. - ct * ct));
+    vec3 q = vec3(cos(a) * st, sin(a) * st, ct); float u = dot(q - p, q - p);
+    if (u < en.w) en = vec4(q, u);
+  }
+  en.w = sqrt(en.w);
+  return en;
+}
+vec2 yakin(vec2 a, vec2 b) { return a.x < b.x ? a : b; }
+`;
+
+  const BOS_KABUK = 'float kabuk(vec3 p) { return 9.; }\nvec4 kabukRenk(vec3 p) { return vec4(0); }\n';
+
+  // Her virüsün gövdesi: yirmi yüzlü (ikosahedron) kapsit
+  const IKOZ = `
+float ikoz(vec3 p, float r) {
+  const float G = 1.61803399; vec3 n = normalize(vec3(G, 1. / G, 0)); p = abs(p);
+  float d = max(max(dot(p, n), dot(p, n.yzx)), max(dot(p, n.zxy), dot(p, vec3(.57735))));
+  return d - r;
+}
+float diken(vec3 p, float n, float ic, float dis, float kalin, float uc) {
+  vec3 q = enYakinNokta(normalize(p), n).xyz;
+  return birlestir(kapsul(p, q * ic, q * dis, kalin), length(p - q * dis) - uc, .04);
+}
+float kapsit(vec3 p, float r) {
+  float d = ikoz(p, r), u = enYakinNokta(normalize(p), 150.).w;
+  return birlestir(d, length(p) - r * 1.09, .05) - .022 * smoothstep(.13, .02, u);
+}
+`;
+
+  const MODEL = {
+    cekirdek: BOS_KABUK + `
+float dilim(vec3 p) {   // ön üstten kesilen dilim
+  return min(dot(p, normalize(vec3(.85, -.18, .5))), dot(p, normalize(vec3(-.22, .85, .5)))) - mix(1.1, .02, uKes);
+}
+vec2 harita(vec3 p) {
+  float r = length(p), u = r > .7 ? enYakinNokta(p / max(r, .001), 130.).w : 1.;
+  float dis = r - .94 - .024 * smoothstep(.035, 0., abs(u - .062)) + .05 * smoothstep(.05, .02, u);   // porlar: ortası çukur halkalar
+  float zar = max(max(dis, -(r - .85)), dilim(p));
+  vec3 q = p * 6.2 + .8 * sin(p.yzx * 3.);
+  float kromatin = max(abs(dot(sin(q), cos(q.zxy))) / 8.5 - .03, r - .83);
+  kromatin = max(kromatin, dilim(p) + .02);
+  float dolgu = max(r - .80, dilim(p) + .13);
+  float cekirdekcik = length(p - vec3(.1, .12, .12)) - .30 - .035 * doku(p * 9.);
+  vec2 s = yakin(vec2(zar, 1), vec2(kromatin * .7, 2));
+  return yakin(yakin(s, vec2(dolgu, 3)), vec2(cekirdekcik, 4));
+}
+vec4 renk(float m, vec3 p) {
+  float r = length(p);
+  if (m < 1.5) {
+    float u = enYakinNokta(normalize(p), 130.).w;
+    vec3 c = mix(vec3(.22, .10, .62), vec3(.46, .30, .95), smoothstep(.1, .05, abs(u - .02)) * .7 + .3 * doku(p * 5.));
+    if (dilim(p) > -.006) c = mix(vec3(.78, .68, 1.), vec3(.24, .10, .55), smoothstep(.016, .006, abs(r - .895)));   // çift zar
+    return vec4(c, .38);
+  }
+  if (m < 2.5) return vec4(mix(vec3(.52, .30, .92), vec3(.78, .55, 1.), doku(p * 8.)), .5);
+  if (m < 3.5) return vec4(vec3(.13, .05, .34), .9);
+  return vec4(mix(vec3(.80, .10, .62), vec3(1., .42, .78), doku(p * 12.)), .4);
+}`,
+
+    mitokondri: BOS_KABUK + `
+float kz() { return mix(.62, .05, uKes); }
+vec2 harita(vec3 p) {
+  float kap = kapsul(p, vec3(-.5, -.0, 0), vec3(.5, .0, 0), .47) + .014 * sin(p.x * 8.) * sin(p.y * 6. + 1.) + .012 * doku(p * 4.);
+  float dis = max(kap, -(kap + .045)), ic = kap + .088;
+  float no = floor(p.x / .205 + .5), lx = p.x - no * .205, yon = mod(no, 2.) < 1. ? 1. : -1.;
+  lx += .028 * sin(p.y * 10. + no * 2.);
+  float uc = -yon * p.y - .19 + .05 * sin(no * 3.1);
+  vec2 w = vec2(abs(lx), max(uc, 0.));
+  float krista = max(length(w) - .046, ic + .004);                     // iç zarın kıvrımları
+  float icZar = birlestir(max(ic, -(ic + .04)), krista, .07);
+  float matriks = max(ic + .02, p.z + .13 + .02 * doku(p * 9.));
+  float k = p.z - kz();
+  vec3 h = p - vec3(.0, 0, -.1); float nokta = length(vec3(mod(h.x + .05, .205) - .1, mod(h.y, .2) - .1, h.z)) - .026;
+  nokta = max(nokta, ic + .06);
+  vec2 s = yakin(vec2(max(dis, k), 1), vec2(max(icZar, k), 2));
+  return yakin(yakin(s, vec2(matriks, 3)), vec2(nokta, 4));
+}
+vec4 renk(float m, vec3 p) {
+  bool kesik = p.z > kz() - .006;
+  if (m < 1.5) return vec4(kesik ? vec3(1., .38, .13) : mix(vec3(.66, .07, .015), vec3(1., .24, .05), doku(p * 5.)), .34);
+  if (m < 2.5) {
+    vec3 c = mix(vec3(.85, .13, .03), vec3(1., .30, .09), doku(p * 6.));
+    if (kesik) c = vec3(1., .44, .18);
+    return vec4(c, .42);
+  }
+  if (m < 3.5) return vec4(mix(vec3(.34, .05, .03), vec3(.50, .09, .04), doku(p * 7.)), .7);
+  return vec4(1., .82, .35, .4);
+}`,
+
+    ribozom: BOS_KABUK + `
+vec2 harita(vec3 p) {
+  float puruz = .10 * (doku(p * 5.5) - .5) + .05 * (gurultu(p * 13.) - .5);
+  float buyuk = elipsoid(p - vec3(0, .30, 0), vec3(.76, .56, .62));
+  buyuk = birlestir(buyuk, length(p - vec3(-.42, .72, .05)) - .20, .18);
+  buyuk = birlestir(buyuk, length(p - vec3(.10, .84, .0)) - .17, .18);
+  buyuk = birlestir(buyuk, length(p - vec3(.60, .60, .0)) - .16, .18);
+  buyuk = max(buyuk, -(p.y + .10)) + puruz;
+  float kucuk = elipsoid(p - vec3(.0, -.50, 0), vec3(.66, .34, .52));
+  kucuk = birlestir(kucuk, length(p - vec3(-.48, -.38, .1)) - .19, .15);
+  kucuk = max(kucuk, p.y + .27) + puruz;
+  float y = -.185 + .05 * sin(p.x * 5.), seri = length(vec2(p.y - y, p.z - .40 - .04 * cos(p.x * 4.))) - .052;
+  seri = max(seri - .012 * sin(p.x * 42.), abs(p.x) - 1.08);          // mRNA
+  float zincir = 9.;                                                   // oluşan protein: boncuk dizisi
+  for (int i = 0; i < 7; i++) { float t = float(i); zincir = min(zincir, length(p - vec3(.34 + .085 * t, .62 + .05 * t + .10 * sin(t * 1.3), .34 - .02 * t)) - .072); }
+  vec2 s = yakin(vec2(buyuk * .75, 1), vec2(kucuk * .75, 2));
+  return yakin(yakin(s, vec2(seri * .8, 3)), vec2(zincir, 4));
+}
+vec4 renk(float m, vec3 p) {
+  float g = doku(p * 5.5);
+  if (m < 1.5) return vec4(mix(vec3(.03, .16, .55), vec3(.22, .55, 1.), smoothstep(.25, .7, g)), .42);
+  if (m < 2.5) return vec4(mix(vec3(.12, .38, .72), vec3(.55, .84, 1.), smoothstep(.25, .7, g)), .42);
+  if (m < 3.5) return vec4(mod(p.x * 7., 1.) < .5 ? vec3(1., .72, .12) : vec3(1., .50, .08), .35);
+  return vec4(mix(vec3(1., .25, .45), vec3(1., .62, .35), step(.5, fract((p.x - .30) / .17))), .3);
+}`,
+
+    er: BOS_KABUK + `
+const float ARA = .345;
+float katman(vec3 q, float no) { return q.x - .07 * sin(no * 2.3); }
+float kz() { return mix(.62, .33, uKes); }
+vec2 harita(vec3 p) {
+  vec3 q = p; q.y += .085 * sin(q.x * 2.7 + .7) + .03 * sin(q.z * 5.);
+  float d = 9., z = .44, no = clamp(round(q.y / ARA), -2., 2.);
+  for (int i = -1; i <= 1; i++) {
+    float n = clamp(no + float(i), -2., 2.), w = .70 - .03 * n;
+    d = min(d, kutu(vec3(katman(q, n), q.y - n * ARA, q.z), vec3(w + .07, .085, z), .084));
+    if (n > 1.5) continue;
+    float yon = mod(n, 2.) < .5 ? 1. : -1.;                            // katmanları sırayla sağdan ve soldan bağlayan kıvrım
+    vec2 m = vec2((q.x - yon * .70) * yon, q.y - (n + .5) * ARA);
+    float halka = length(vec2(length(m) - ARA * .5, max(abs(q.z) - z + .08, 0.))) - .084;
+    if (m.x > -.02) d = min(d, halka);
+  }
+  float yuzey = d;
+  d = max(d, -(d + .034));                                             // içi boş kanal
+  d = max(d, p.z - kz());
+  vec2 h = floor(q.xz / .185); vec2 g = q.xz - (h + .5 + .22 * (vec2(rast(vec3(h, no)), rast(vec3(h, no + 9.))) - .5)) * .185;
+  float ly = q.y - no * ARA, rib = length(vec3(g.x, abs(ly) - .105, g.y)) - .046;
+  rib = max(rib, max(abs(q.x) - .72, abs(q.z) - .40)); rib = max(rib, p.z - kz() + .02);
+  return yakin(vec2(d * .8, 1), vec2(rib, 2));
+}
+vec4 renk(float m, vec3 p) {
+  if (m > 1.5) return vec4(.16, .50, 1., .3);
+  if (p.z > kz() - .006) return vec4(1., .74, .90, .4);
+  return vec4(mix(vec3(.62, .05, .34), vec3(1., .26, .62), doku(p * 4.)), .36);
+}`,
+
+    golgi: BOS_KABUK + `
+const float ARA = .215;
+vec2 harita(vec3 p) {
+  vec3 q = p; q.yz *= cevir(.5); q.y -= .05;
+  float r2 = dot(q.xz, q.xz); q.y -= .34 * r2 - .16;                   // keseler kâse gibi kıvrılır
+  float aci = atan(q.z, q.x), r = length(q.xz * vec2(1., 1.12)), d = 9.;
+  for (int i = -2; i <= 2; i++) {
+    float n = float(i), R = .80 - .075 * abs(n + .4) * 1.4 + .035 * sin(aci * 5. + n * 2.) + .02 * sin(aci * 11. + n);
+    vec2 w = vec2(r, q.y - n * ARA);
+    float disk = length(vec2(max(w.x - R, 0.), w.y)) - .042 - .012 * sin(r * 14. + n);
+    d = min(d, birlestir(disk, length(w - vec2(R, 0)) - .078, .06));
+  }
+  float kes = p.z - mix(1.2, .28, uKes);
+  float ic = max(d, -(d + .026));
+  float kese = 9.;
+  vec4 K[9] = vec4[9](vec4(.95, .34, .15, .105), vec4(1.0, -.02, .1, .075), vec4(-.96, .30, .1, .09), vec4(-.98, -.12, .2, .12), vec4(.76, -.50, .25, .10),
+    vec4(-.62, -.62, .2, .085), vec4(.15, -.80, .2, .115), vec4(.50, .83, -.1, .09), vec4(-.40, .86, -.1, .075));
+  for (int i = 0; i < 9; i++) kese = min(kese, length(p - K[i].xyz) - K[i].w);
+  return yakin(vec2(max(ic, kes) * .62, 1), vec2(kese, 2));
+}
+vec4 renk(float m, vec3 p) {
+  if (m > 1.5) return vec4(mix(vec3(1., .50, .05), vec3(1., .78, .25), doku(p * 8.)), .25);
+  if (p.z > mix(1.2, .28, uKes) - .006) return vec4(1., .88, .55, .4);
+  return vec4(mix(vec3(.80, .30, .01), vec3(1., .62, .08), .35 + .65 * doku(p * 3.5)), .32);
+}`,
+
+    lizozom: `
+float kabuk(vec3 p) { float u = enYakinNokta(normalize(p), 60.).w; return length(p) - .93 - .018 * smoothstep(.14, .03, u); }
+vec4 kabukRenk(vec3 p) { return vec4(.02, .80, .66, mix(.56, .14, uKes)); }
+vec2 harita(vec3 p) {
+  vec3 q = p - vec3(-.12, .08, 0); q.xy *= cevir(.6);
+  float parca = kapsul(q, vec3(-.26, 0, 0), vec3(.16, 0, 0), .22);      // parçalanan eski bir organel
+  parca = max(parca, -(length(q - vec3(.36, .12, .16)) - .26)) + .05 * (doku(q * 9.) - .5);
+  float zar = max(parca, -(parca + .035)); zar = max(zar, q.z - .12);
+  float ic = max(parca + .06, q.z + .02);
+  float kirinti = min(length(p - vec3(.40, .34, .1)) - .12, min(length(p - vec3(.44, -.12, .25)) - .085, length(p - vec3(.12, -.42, .15)) - .15)) + .07 * (doku(p * 11.) - .5);
+  vec3 h = p * 1. + .02, e = h - .30 * round(h / .30); vec3 no = round(h / .30);
+  e -= .13 * (vec3(rast(no), rast(no + 4.), rast(no + 8.)) - .5);
+  float enzim = max(length(e) - .052, length(p) - .80);
+  enzim = max(enzim, -(parca - .06));
+  vec2 s = yakin(vec2(zar * .8, 1), vec2(ic, 2));
+  return yakin(yakin(s, vec2(kirinti * .8, 3)), vec2(enzim * .8, 4));
+}
+vec4 renk(float m, vec3 p) {
+  if (m < 1.5) return vec4(mix(vec3(.85, .10, .02), vec3(1., .34, .08), doku(p * 7.)), .5);
+  if (m < 2.5) return vec4(.48, .10, .05, .7);
+  if (m < 3.5) return vec4(mix(vec3(.62, .28, .12), vec3(.95, .60, .32), doku(p * 9.)), .6);
+  return vec4(.72, 1., .50, .2);
+}`,
+
+    koful: `
+float kabuk(vec3 p) { return (length(p * vec3(1., 1.04, 1.1)) - .93 - .05 * sin(p.x * 3. + .6) * sin(p.y * 2.6) - .03 * sin(p.z * 4. + p.x * 2.)) * .9; }
+vec4 kabukRenk(vec3 p) { return vec4(mix(vec3(.0, .20, .85), vec3(.06, .62, 1.), smoothstep(-.8, .8, p.y)), mix(.80, .22, uKes)); }
+vec2 harita(vec3 p) {
+  float b = min(length(p - vec3(.32, -.30, .30)) - .15, min(length(p - vec3(-.30, -.48, .15)) - .10, length(p - vec3(.46, .16, .2)) - .08));
+  b = min(b, min(length(p - vec3(-.46, .05, .1)) - .07, length(p - vec3(.02, -.62, .2)) - .065));
+  vec3 q = p - vec3(-.12, .20, -.10); q.xy *= cevir(.4); q.xz *= cevir(.5);
+  float kristal = min(min(kutu(q, vec3(.26, .07, .07), .01), kutu(q, vec3(.07, .26, .07), .01)), kutu(q, vec3(.07, .07, .26), .01));
+  q.xy *= cevir(.785); q.yz *= cevir(.785);
+  kristal = min(kristal, min(kutu(q, vec3(.22, .05, .05), .01), kutu(q, vec3(.05, .05, .22), .01)));
+  return yakin(vec2(b, 1), vec2(kristal, 2));
+}
+vec4 renk(float m, vec3 p) { return m < 1.5 ? vec4(.62, .90, 1., .12) : vec4(.86, .96, 1., .22); }`,
+
+    'kucuk-koful': `
+float kabuk(vec3 p) {
+  float d = length(p - vec3(-.40, .36, 0)) - .46; d = min(d, length(p - vec3(.48, .50, -.1)) - .31);
+  d = min(d, length(p - vec3(.34, -.32, .1)) - .42); return min(d, length(p - vec3(-.50, -.56, 0)) - .27);
+}
+vec4 kabukRenk(vec3 p) { return vec4(mix(vec3(.0, .22, .85), vec3(.08, .64, 1.), smoothstep(-.8, .8, p.y)), .72); }
+vec2 harita(vec3 p) {
+  float b = min(length(p - vec3(-.46, .28, .1)) - .11, length(p - vec3(.40, -.40, .2)) - .10);
+  return vec2(min(b, length(p - vec3(-.28, .50, .1)) - .06), 1);
+}
+vec4 renk(float m, vec3 p) { return vec4(.70, .93, 1., .12); }`,
+
+    kloroplast: BOS_KABUK + `
+float kz() { return mix(.62, .10, uKes); }
+vec2 harita(vec3 p) {
+  float el = elipsoid(p, vec3(1.0, .63, .58)) + .012 * doku(p * 5.);
+  float dis = max(el, -(el + .042)), ic = el + .082; ic = max(ic, -(ic + .036));
+  float stroma = max(el + .10, p.z + .16 + .03 * doku(p * 8.)), k = p.z - kz();
+  vec4 G[6] = vec4[6](vec4(-.62, -.02, 1, .13), vec4(-.27, .20, 2, .155), vec4(-.22, -.27, 1, .15), vec4(.16, .0, 2, .165), vec4(.52, .18, 1, .14), vec4(.53, -.17, 1, .14));
+  float granum = 9., lamel = 9.;
+  for (int i = 0; i < 6; i++) {                                         // granumlar: üst üste tilakoitler
+    vec3 q = p - vec3(G[i].xy, .0); float n = clamp(round(q.y / .078), -G[i].z, G[i].z);
+    granum = min(granum, silindir(q - vec3(0, n * .078, 0), G[i].w, .031, .026));
+  }
+  lamel = kutu(p - vec3(-.05, -.0 + .02 * sin(p.x * 6.), -.02), vec3(.62, .010, .07), .008);
+  lamel = min(lamel, kutu(p - vec3(.12, .20, -.02), vec3(.42, .010, .07), .008));
+  lamel = min(lamel, kutu(p - vec3(.14, -.22, -.02), vec3(.42, .010, .07), .008));
+  vec2 s = yakin(vec2(max(min(dis, ic), k), 1), vec2(stroma, 2));
+  float icerde = el + .10;
+  return yakin(yakin(s, vec2(max(granum, icerde), 3)), vec2(max(lamel, icerde), 4));
+}
+vec4 renk(float m, vec3 p) {
+  if (m < 1.5) return vec4(p.z > kz() - .006 ? vec3(.80, 1., .55) : mix(vec3(.10, .42, .05), vec3(.40, .82, .16), doku(p * 5.)), .34);
+  if (m < 2.5) return vec4(mix(vec3(.16, .38, .06), vec3(.30, .55, .10), doku(p * 8.)), .7);
+  if (m < 3.5) return vec4(mix(vec3(.01, .24, .05), vec3(.10, .58, .12), smoothstep(-.1, .2, p.z)), .32);
+  return vec4(.12, .50, .10, .4);
+}`,
+
+    sentrozom: BOS_KABUK + `
+float fici(vec3 p, float h) {                                          // dokuz tane üçlü mikrotübül
+  float aci = atan(p.z, p.x), dilim = 2. * PI / 9., n = round(aci / dilim);
+  p.xz *= cevir(-n * dilim); float d = 9.;
+  for (int i = 0; i < 3; i++) {
+    vec2 c = vec2(.285 + .030 * float(i), -.062 + .072 * float(i)); float r = length(p.xz - c);
+    d = min(d, max(r - .050, -(r - .026)));
+  }
+  float gobek = length(vec2(length(p.xz) - .15, p.y - .11 * round(p.y / .11))) - .012;
+  float kol = max(length(vec2(p.z, p.y - .11 * round(p.y / .11))) - .010, abs(p.x - .19) - .07);
+  return max(min(d, min(gobek, kol)), abs(p.y) - h);
+}
+vec2 harita(vec3 p) {
+  vec3 a = p - vec3(-.34, .20, 0); a.xy *= cevir(-.35); a.yz *= cevir(.62);
+  vec3 b = p - vec3(.42, -.40, -.05); b.xy *= cevir(1.22); b.yz *= cevir(.30);
+  float f1 = fici(a, .58), f2 = fici(b, .50);
+  vec3 h = round(p / .27), e = p - .27 * h - .12 * (vec3(rast(h), rast(h + 4.), rast(h + 8.)) - .5);
+  float bulut = max(max(length(e) - .030, length(p) - .98), .06 - min(length(a.xz) - .36, length(b.xz) - .36));
+  bulut = rast(h + 2.) < .55 ? .1 : bulut;
+  return yakin(yakin(vec2(f1, 1), vec2(f2, 2)), vec2(bulut * .7, 3));
+}
+vec4 renk(float m, vec3 p) {
+  if (m < 1.5) return vec4(mix(vec3(.72, .24, .07), vec3(1., .48, .20), doku(p * 6.)), .32);
+  if (m < 2.5) return vec4(mix(vec3(.60, .17, .05), vec3(.98, .38, .16), doku(p * 6.)), .32);
+  return vec4(1., .86, .62, .4);
+}`,
+
+    /* ---------- Virüsler ---------- */
+
+    'v-normal': IKOZ + BOS_KABUK + `
+vec2 harita(vec3 p) { return yakin(vec2(kapsit(p, .55), 1), vec2(diken(p, 26., .50, .86, .030, .080), 2)); }
+vec4 renk(float m, vec3 p) {
+  if (m > 1.5) return vec4(length(p) > .78 ? vec3(1., .45, .60) : vec3(.80, .10, .32), .3);
+  float u = enYakinNokta(normalize(p), 150.).w;
+  return vec4(mix(vec3(.46, .01, .16), vec3(1., .12, .38), smoothstep(.13, .03, u)), .32);
+}`,
+    'v-hizli': IKOZ + BOS_KABUK + `
+vec2 harita(vec3 p) {                                                   // mermi biçimli virüs
+  vec3 q = p; q.xy *= cevir(-.5);
+  float g = kapsul(q, vec3(-.42, 0, 0), vec3(.40, 0, 0), .36);
+  g = max(g, -(q.x + .56)) - .014 * cos(q.x * 34.);
+  float a = atan(q.z, q.y), n = round(a / (PI / 4.)); vec3 s = q; s.yz *= cevir(n * PI / 4.);
+  float x = clamp(round(s.x / .27), -1., 1.) * .27 - .04;
+  float d = birlestir(kapsul(s, vec3(x, .3, 0), vec3(x, .52, 0), .026), length(s - vec3(x, .54, 0)) - .062, .03);
+  vec3 b = q - vec3(.40, 0, 0); d = min(d, b.x > 0. ? diken(b, 22., .3, .54, .026, .062) : 9.);
+  return yakin(vec2(g * .9, 1), vec2(d * .9, 2));
+}
+vec4 renk(float m, vec3 p) {
+  if (m > 1.5) return vec4(1., .80, .35, .3);
+  vec3 q = p; q.xy *= cevir(-.5);
+  return vec4(mix(vec3(.60, .16, .0), vec3(1., .52, .04), .5 + .5 * cos(q.x * 34.)), .32);
+}`,
+    'v-zarfli': IKOZ + `
+float kabuk(vec3 p) { return length(p) - .74 - .015 * sin(p.x * 9.) * sin(p.y * 8.) * sin(p.z * 9.); }
+vec4 kabukRenk(vec3 p) { return vec4(.50, .16, .95, .40); }
+vec2 harita(vec3 p) {
+  vec3 q = enYakinNokta(normalize(p), 34.).xyz;
+  float d = kapsul(p, q * .72, q * .88, .024); vec3 u = p - q * .90;
+  d = birlestir(d, length(u - q * dot(u, q) * .5) - .062, .03);
+  return yakin(vec2(kapsit(p, .40), 1), vec2(d, 2));
+}
+vec4 renk(float m, vec3 p) {
+  if (m > 1.5) return vec4(.86, .55, 1., .3);
+  return vec4(mix(vec3(.30, .02, .66), vec3(.80, .35, 1.), smoothstep(.13, .03, enYakinNokta(normalize(p), 150.).w)), .3);
+}`,
+    'v-kume': IKOZ + BOS_KABUK + `
+float tek(vec3 p, float b) { p /= b; return min(kapsit(p, .55), diken(p, 20., .50, .84, .036, .090)) * b; }
+vec2 harita(vec3 p) {
+  vec3 a = p - vec3(-.40, .36, 0), b = p - vec3(.46, .26, -.12), c = p - vec3(.0, -.42, .12);
+  return yakin(yakin(vec2(tek(a, .56), 1), vec2(tek(b, .52), 2)), vec2(tek(c, .58), 3));
+}
+vec4 renk(float m, vec3 p) {
+  vec3 q = m < 1.5 ? (p - vec3(-.40, .36, 0)) / .56 : m < 2.5 ? (p - vec3(.46, .26, -.12)) / .52 : (p - vec3(.0, -.42, .12)) / .58;
+  if (length(q) > .68) return vec4(1., .62, .72, .3);
+  vec3 c = m < 1.5 ? vec3(1., .16, .50) : m < 2.5 ? vec3(.92, .10, .62) : vec3(1., .26, .36);
+  return vec4(mix(c * .42, c, smoothstep(.13, .03, enYakinNokta(normalize(q), 150.).w)), .32);
+}`,
+    'v-dev': IKOZ + BOS_KABUK + `
+vec2 harita(vec3 p) {                                                   // dev virüsler gibi tüylü ve köşeli
+  float u = enYakinNokta(normalize(p), 420.).w, d = birlestir(ikoz(p, .66), length(p) - .70, .03) - .016 * smoothstep(.075, .02, u);
+  vec3 q = enYakinNokta(normalize(p), 190.).xyz, t = normalize(cross(q, vec3(.3, 1, .2)));
+  float kil = kapsul(p, q * .62, q * .90 + t * .05, .011); kil = min(kil, length(p - q * .91 - t * .05) - .024);
+  vec3 m = normalize(vec3(.25, .30, .92)); float yildiz = 9.;
+  vec3 x = normalize(cross(m, vec3(0, 1, 0))), y = cross(m, x); vec2 s = vec2(dot(p, x), dot(p, y));
+  float a = atan(s.y, s.x), n = round(a / (2. * PI / 5.)) * 2. * PI / 5.;
+  vec3 uc = x * cos(n) + y * sin(n);
+  yildiz = kapsul(p, m * .74, m * .68 + uc * .32, .055);               // "yıldız kapı"
+  return yakin(yakin(vec2(d, 1), vec2(kil * .8, 2)), vec2(yildiz, 3));
+}
+vec4 renk(float m, vec3 p) {
+  if (m < 1.5) return vec4(mix(vec3(.30, .0, .10), vec3(.92, .06, .26), smoothstep(.08, .02, enYakinNokta(normalize(p), 420.).w)), .32);
+  if (m < 2.5) return vec4(mix(vec3(.75, .12, .30), vec3(1., .66, .70), smoothstep(.75, .9, length(p))), .4);
+  return vec4(1., .62, .10, .25);
+}`,
+
+    /* ---------- Sito'nun gövdesi (yüzü cizimler.js'te eklenir) ---------- */
+
+    'sito-govde': `
+float kabuk(vec3 p) {
+  vec3 q = p; q.x += .04 * sin(q.y * 3.);
+  float d = elipsoid(q - vec3(0, .02, 0), vec3(.80, .86, .70));
+  d = birlestir(d, kapsul(p, vec3(-.74, -.18, .1), vec3(-.92, -.02, .22), .10), .16);
+  d = birlestir(d, kapsul(p, vec3(.74, -.12, .1), vec3(.93, .10, .22), .10), .16);
+  return birlestir(d, min(length(p - vec3(-.30, -.84, .1)) - .13, length(p - vec3(.30, -.84, .1)) - .13), .14) * .9;
+}
+vec4 kabukRenk(vec3 p) { return vec4(mix(vec3(.0, .50, .46), vec3(.10, 1., .72), smoothstep(-.9, .7, p.y)), .74); }
+vec2 harita(vec3 p) {
+  float c = length(p - vec3(.36, -.40, .18)) - .20, m = kapsul(p, vec3(-.46, -.50, .2), vec3(-.30, -.58, .25), .085);
+  float b = min(length(p - vec3(-.46, .42, .2)) - .06, length(p - vec3(.10, -.62, .3)) - .045);
+  return yakin(yakin(vec2(c, 1), vec2(m, 2)), vec2(b, 3));
+}
+vec4 renk(float m, vec3 p) { return m < 1.5 ? vec4(.46, .22, 1., .3) : m < 2.5 ? vec4(1., .38, .12, .3) : vec4(.8, 1., .95, .2); }`,
+
+    'arka-hucre': `
+float kabuk(vec3 p) { return (length(p * vec3(1., 1.08, 1.)) - .86 - .05 * sin(p.x * 3.) * sin(p.y * 3. + 1.)) * .9; }
+vec4 kabukRenk(vec3 p) { return vec4(mix(vec3(.0, .30, .34), vec3(.04, .62, .62), smoothstep(-.8, .8, p.y)), .42); }
+vec2 harita(vec3 p) { return vec2(length(p - vec3(.14, -.08, 0)) - .30 - .03 * doku(p * 6.), 1); }
+vec4 renk(float m, vec3 p) { return vec4(.16, .12, .52, .6); }`,
+
+    /* ---------- Hücre gövdeleri: önden kesilmiş, içi çukur ---------- */
+
+    'hucre-hayvan': BOS_KABUK + `
+uniform vec2 uBoy;                                                      // yarı genişlik ve yükseklik
+float govde(vec3 p) {
+  float a = atan(p.y, p.x), e = 1. + .022 * sin(a * 3. + .6) + .014 * sin(a * 5. + 2.);
+  return elipsoid(p, vec3(uBoy * e, min(uBoy.x, uBoy.y) * .72)) + .010 * doku(p * 3.);
+}
+vec2 harita(vec3 p) {
+  float g = govde(p), zar = max(max(g, -(g + .105)), p.z);
+  float a = atan(p.y, p.x), cevre = floor(PI * (uBoy.x + uBoy.y) / .088), n = round(a / (2. * PI) * cevre) / cevre * 2. * PI;
+  float yay = (a - n) * length(p.xy), top1 = length(vec3(yay, g + .018, p.z)) - .041, top2 = length(vec3(yay, g + .088, p.z)) - .041;
+  float ic = max(g + .10, p.z + .10);                                   // sitoplazma çukuru
+  vec3 q = p * vec3(1.5, 1.5, 1.5); float lif = abs(gurultu(q * 1.6 + 4.) - .5);
+  float cukur = -(g + .105) ;
+  float yuzey = max(cukur - .05 * doku(p * 3.5) - .026 * smoothstep(.07, .0, lif), p.z + .02);
+  vec2 s = yakin(vec2(zar, 1), vec2(min(top1, top2), 2));
+  return yakin(s, vec2(max(yuzey, g + .02) * .8, 3));
+}
+vec4 renk(float m, vec3 p) {
+  if (m < 1.5) return vec4(p.z > -.02 ? vec3(.98, .62, .46) : mix(vec3(.72, .16, .18), vec3(1., .38, .32), doku(p * 4.)), .4);
+  if (m < 2.5) return vec4(1., .46, .38, .28);
+  vec3 q = p * 1.5; float lif = smoothstep(.07, .0, abs(gurultu(q * 1.6 + 4.) - .5)), r = length(p.xy / uBoy);
+  vec3 c = mix(vec3(.135, .020, .050), vec3(.050, .008, .035), smoothstep(.1, 1., r));
+  c = mix(c, vec3(.30, .055, .085), lif * .55) + vec3(.030, .006, .008) * doku(p * 6.);
+  return vec4(c, .96);
+}`,
+    'hucre-bitki': BOS_KABUK + `
+uniform vec2 uBoy;
+float govde(vec3 p, float i) { return kutu(p, vec3(uBoy - i, 1.05 - i), .42 - i * .6); }
+vec2 harita(vec3 p) {
+  float g = govde(p, 0.) + .010 * doku(p * 3.) + .006 * sin(p.x * 26. + 5. * doku(p * 2.)) * step(p.z, -.02);
+  float ceper = max(max(g, -(g + .155)), p.z), zarG = g + .185;
+  float zar = max(max(zarG, -(zarG + .055)), p.z + .025);
+  float lif = abs(gurultu(p * 2.4 + 9.) - .5);
+  float yuzey = max(max(-(g + .235) - .05 * doku(p * 3.5) - .028 * smoothstep(.06, .0, lif), p.z + .03), g + .02);
+  return yakin(yakin(vec2(ceper, 1), vec2(zar, 2)), vec2(yuzey, 3));
+}
+vec4 renk(float m, vec3 p) {
+  float g = govde(p, 0.);
+  if (m < 1.5) {                                                        // çeperin üst üste selüloz katmanları
+    float kat = .5 + .5 * sin(g * 130. + 1.5 * doku(p * 7.));
+    vec3 c = mix(vec3(.22, .46, .07), vec3(.62, .86, .26), p.z > -.02 ? .30 + .6 * kat : doku(p * 5.));
+    return vec4(c, .55);
+  }
+  if (m < 2.5) return vec4(.90, 1., .66, .3);
+  float lif = smoothstep(.07, .0, abs(gurultu(p * 2.4 + 9.) - .5)), r = length(p.xy / uBoy);
+  vec3 c = mix(vec3(.016, .100, .052), vec3(.004, .042, .030), smoothstep(.1, 1.1, r));
+  return vec4(mix(c, vec3(.05, .21, .10), lif * .50) + vec3(.005, .022, .010) * doku(p * 6.), .96);
+}`
+  };
+
+  const ANA = `
+/* ---------- Işık ---------- */
+vec3 yuzeyYonu(vec3 p) {
+  vec2 e = vec2(.0012, -.0012);
+  return normalize(e.xyy * harita(p + e.xyy).x + e.yyx * harita(p + e.yyx).x + e.yxy * harita(p + e.yxy).x + e.xxx * harita(p + e.xxx).x);
+}
+vec3 kabukYonu(vec3 p) {
+  vec2 e = vec2(.002, -.002);
+  return normalize(e.xyy * kabuk(p + e.xyy) + e.yyx * kabuk(p + e.yyx) + e.yxy * kabuk(p + e.yxy) + e.xxx * kabuk(p + e.xxx));
+}
+float golge(vec3 p, vec3 l) {
+  float s = 1., t = .03;
+  for (int i = 0; i < 18; i++) { float h = harita(p + l * t).x; s = min(s, 9. * h / t); t += clamp(h, .025, .16); if (s < .01 || t > 1.8) break; }
+  return clamp(s, 0., 1.);
+}
+float kuytu(vec3 p, vec3 n) {   // köşe ve çukurlar daha karanlıktır
+  float t = 0., k = 1.;
+  for (int i = 1; i <= 5; i++) { float h = .035 * float(i); t += (h - harita(p + n * h).x) * k; k *= .78; }
+  return clamp(1. - 2.1 * t, 0., 1.);
+}
+/** Parlak yüzeylerde görünen stüdyo ışıkları: büyük bir pencere, yandan camgöbeği, alttan sıcak ışık. */
+vec3 cevre(vec3 d) {
+  vec3 c = mix(vec3(.05, .06, .09), vec3(.30, .42, .52), smoothstep(-.5, .9, d.y));
+  c += vec3(1.9, 1.85, 1.7) * smoothstep(.80, .93, dot(d, normalize(vec3(-.5, .75, .55))));
+  c += vec3(.25, .75, .85) * smoothstep(.55, .95, dot(d, normalize(vec3(.95, .05, .1))));
+  return c + vec3(.55, .22, .20) * smoothstep(.4, 1., dot(d, normalize(vec3(-.3, -.9, .2))));
+}
+vec3 isikla(vec3 p, vec3 n, vec3 v, vec4 m, mat3 D) {
+  vec3 L = normalize(vec3(-.48, .78, .62)) * D, n2 = D * n;
+  float nl = dot(n, L), kt = kuytu(p, n), gl = nl > -.1 ? golge(p + n * .012, L) : 0., nv = clamp(dot(n, v), 0., 1.);
+  float ic = clamp(.5 + harita(p + L * .16).x / .32, 0., 1.);          // ışık ince yerlerin içinden geçer
+  vec3 c = m.rgb * (1.75 * vec3(1., .95, .86) * clamp(nl * .85 + .15, 0., 1.) * mix(.16, 1., gl));
+  c += m.rgb * kt * (mix(vec3(.16, .10, .20), vec3(.34, .48, .58), .5 + .5 * n2.y) * 1.05);
+  c += m.rgb * m.rgb * ic * kt * .42;
+  c += m.rgb * vec3(.30, .85, .95) * pow(clamp(dot(n2, normalize(vec3(.85, .1, -.15))), 0., 1.), 2.) * kt * .8;
+  float fr = .04 + .96 * pow(1. - nv, 5.); vec3 y = D * reflect(-v, n);
+  c += cevre(y) * mix(fr, .04, m.w) * (1. - m.w) * kt * 1.15;
+  vec3 h = normalize(L + v); float us = mix(160., 12., m.w);
+  c += vec3(1., .97, .9) * pow(clamp(dot(n, h), 0., 1.), us) * (1. - m.w) * .75 * gl;
+  return c + mix(m.rgb, vec3(.7, .95, 1.), .5) * pow(1. - nv, 3.) * .34 * kt;
+}
+/** Film benzeri ton eğrisi; ardından renkler biraz doyurulur. */
+vec3 ton(vec3 x) {
+  x *= .74; x = clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); x = pow(x, vec3(1. / 2.2));
+  return clamp(mix(vec3(dot(x, vec3(.3, .55, .15))), x, 1.32), 0., 1.);
+}
+
+void main() {
+  vec2 uv = (2. * gl_FragCoord.xy - uBoyut) / uBoyut.y * uOlcek;
+  const float UZAK = 6.;
+  vec3 ro = vec3(0, 0, UZAK) * uDon, rd = normalize(vec3(uv, -UZAK)) * uDon;
+  float bas = UZAK - 2.1, t = bas, son = UZAK + 2.1; vec2 h; bool degdi = false;
+  for (int i = 0; i < 220; i++) {
+    if (i >= uAdim) break;
+    h = harita(ro + rd * t);
+    if (h.x < .0011) { degdi = true; break; }
+    t += h.x * .86; if (t > son) break;
+  }
+  if (!degdi && t < son && h.x < .012) degdi = true;
+  vec4 c = vec4(0);
+  if (degdi) { vec3 p = ro + rd * t, n = yuzeyYonu(p); c = vec4(isikla(p, n, -rd, renk(h.y, p), uDon), 1.); }
+  // Saydam dış zar: ön yüzey, katı cisimlerin üstüne eklenir
+  float tk = bas, dk; bool kd = false;
+  for (int i = 0; i < 90; i++) { dk = kabuk(ro + rd * tk); if (dk < .0015) { kd = true; break; } tk += dk * .9; if (tk > son) break; }
+  if (kd && tk < (degdi ? t : son)) {
+    vec3 p = ro + rd * tk, n = kabukYonu(p), v = -rd, n2 = uDon * n; vec4 k = kabukRenk(p);
+    float nv = clamp(dot(n, v), 0., 1.), kenar = pow(1. - nv, 2.2);
+    vec3 L = normalize(vec3(-.48, .78, .62)) * uDon;
+    vec3 govdeRengi = k.rgb * (.55 + .75 * clamp(dot(n, L) * .6 + .4, 0., 1.)) + k.rgb * k.rgb * .7 * pow(clamp(dot(n, -L) * .5 + .5, 0., 1.), 2.);
+    govdeRengi += mix(k.rgb, vec3(1), .45) * kenar * .9;
+    float a = clamp(k.a + kenar * .75, 0., .97);
+    vec3 parla = cevre(uDon * reflect(rd, n)) * mix(vec3(1), k.rgb, .6) * (.04 + .45 * pow(1. - nv, 3.)) + vec3(1.) * pow(clamp(dot(n, normalize(L + v)), 0., 1.), 170.) * 1.3;
+    parla += vec3(.9, 1., 1.) * smoothstep(.86, .93, dot(uDon * reflect(rd, n), normalize(vec3(-.5, .75, .55)))) * .42;
+    float pa = clamp(max(parla.r, max(parla.g, parla.b)), 0., 1.);
+    c = vec4(govdeRengi * a + c.rgb * mix(vec3(1), k.rgb * 1.5, .35) * (1. - a) + parla, 1. - (1. - a) * (1. - c.a) * (1. - pa));
+    c.rgb /= max(c.a, .001);
+  }
+  cikti = vec4(ton(c.rgb) * c.a, c.a);
+}`;
+
+  const KOSE = '#version 300 es\nvoid main() { vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(p, 0, 1); }';
+
+  /** Derece cinsinden x ve y dönüşlerinden dönüş matrisi (sütun sırasıyla) üretir. */
+  function donus(x, y) {
+    const a = x * Math.PI / 180, b = y * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    return [cb, sa * sb, -ca * sb, 0, ca, sa, sb, -sa * cb, ca * cb];
+  }
+
+  /** Verilen tuvale model çizebilen bir çizici hazırlar. Tarayıcı WebGL 2 desteklemiyorsa null döner. */
+  function cizici(tuval) {
+    const gl = tuval.getContext('webgl2', { antialias: false, alpha: true, preserveDrawingBuffer: true });
+    if (!gl) return null;
+    const programlar = {};
+    function derle(tur, metin) {
+      const s = gl.createShader(tur);
+      gl.shaderSource(s, metin); gl.compileShader(s);
+      return s;
+    }
+    const bekleyen = {}, paralel = gl.getExtension('KHR_parallel_shader_compile');
+    /** Derlemeyi başlatır ama sonucunu sormaz; sormak sayfayı derleme bitene kadar dondurur. */
+    function baslat(ad) {
+      if (bekleyen[ad]) return bekleyen[ad];
+      const p = gl.createProgram(), parcalar = [derle(gl.VERTEX_SHADER, KOSE), derle(gl.FRAGMENT_SHADER, ORTAK + MODEL[ad] + ANA)];
+      parcalar.forEach(s => gl.attachShader(p, s));
+      gl.linkProgram(p);
+      return bekleyen[ad] = { p, parcalar };
+    }
+    /** Model çizime hazır olunca çözülür. */
+    async function hazirla(ad) {
+      const { p } = baslat(ad);
+      while (paralel && !gl.getProgramParameter(p, paralel.COMPLETION_STATUS_KHR) && !gl.isContextLost()) await new Promise(r => setTimeout(r, 25));
+      program(ad);
+    }
+    function program(ad) {
+      if (programlar[ad]) return programlar[ad];
+      const { p, parcalar } = baslat(ad);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(parcalar.map(s => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(p) || 'WebGL');
+      const yer = Object.fromEntries(['uBoyut', 'uDon', 'uOlcek', 'uKes', 'uZaman', 'uAdim', 'uBoy'].map(u => [u, gl.getUniformLocation(p, u)]));
+      return programlar[ad] = { p, yer };
+    }
+    /** bolge: [x, y, g, yuk] verilirse yalnızca o parça çizilir (büyük resimler parça parça üretilir) */
+    function ciz(ad, { don = donus(0, 0), kes = 1, olcek = 1.1, adim = 110, zaman = 0, boy = [1, 1], bolge = null }) {
+      const { p, yer } = program(ad);
+      gl.viewport(0, 0, tuval.width, tuval.height);
+      gl.useProgram(p);
+      gl.uniform2f(yer.uBoyut, tuval.width, tuval.height);
+      gl.uniformMatrix3fv(yer.uDon, false, don);
+      gl.uniform1f(yer.uOlcek, olcek); gl.uniform1f(yer.uKes, kes); gl.uniform1f(yer.uZaman, zaman); gl.uniform1i(yer.uAdim, adim);
+      if (yer.uBoy) gl.uniform2f(yer.uBoy, ...boy);
+      if (bolge) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...bolge); } else gl.disable(gl.SCISSOR_TEST);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    const nokta = new Uint8Array(4);
+    /** Ekran kartının çizimi bitirmesini bekler (hız ölçümü için). */
+    const bekle = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, nokta);
+    return { ciz, hazirla, bekle, bitir: () => gl.finish(), birak: () => gl.getExtension('WEBGL_lose_context')?.loseContext() };
+  }
+
+  return { cizici, donus, modeller: Object.keys(MODEL) };
+})();
