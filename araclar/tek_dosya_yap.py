@@ -13,6 +13,8 @@ oku = lambda yol: (KOK / yol.split("?")[0]).read_text(encoding="utf-8")
 html = oku("index.html")
 gom = lambda yol: json.dumps(json.loads(oku(yol)), ensure_ascii=False).replace("</", "<\\/")
 
+# Tek dosyada işe yaramayan bağlantılar (uygulama simgesi, paylaşım resmi) çıkarılır.
+html = re.sub(r'  <(?:link rel="(?:apple-touch-icon|manifest)"|meta (?:property="og:|name="twitter:))[^>]*>\n', '', html)
 html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f"<style>\n{oku(m[1])}</style>", html)
 html = html.replace('<script src=', f"<script>window.ICERIK = {gom('data/icerik.json')}; window.TEST = {gom('data/test.json')}; window.VAKALAR = {gom('data/vakalar.json')};</script>\n  <script src=", 1)
 html = re.sub(r'<script src="([^"]+)"></script>', lambda m: f"<script>\n{oku(m[1])}</script>", html)

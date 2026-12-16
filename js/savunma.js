@@ -5,6 +5,7 @@
  *  - Soru bilen oyuncu ATP kazanır; ATP ile organeller hücredeki 8 yuvaya yerleştirilir.
  *  - Her organel GERÇEK görevine benzeyen bir iş yapar (örneğin mitokondri ATP üretir).
  *  - Hücrede bulunmayan bir organel seçilirse ATP boşa gider.
+ *  - Her 4 doğru cevap bir özel güç kazandırır: hayvan hücresinde antikor, bitki hücresinde RNA kesme.
  *  - Zara ulaşan virüs hücreye hasar verir. Hasar 0'a inerse oyun biter, 10 dalga atlatılırsa kazanılır.
  *
  * Konumlar hücrenin merkezine göredir (merkez 0,0). Zaman saniye, ilerleme adim() ile hesaplanır.
@@ -40,6 +41,13 @@ const Savunma = (() => {
     { yon: 3, kume: 5, hizli: 12 }, { yon: 4, zarfli: 6, kume: 4, normal: 8 }, { yon: 2, dev: 2, zarfli: 4, hizli: 10 }
   ];
 
+  // Özel güç: 4 doğru cevapla dolar, en çok 2 tane birikir. İkisi de canlıların virüslere karşı gerçekten kullandığı yollardır.
+  const GUC_DOGRU = 4, GUC_EN_COK = 2, GUC_SURE = 5, GUC_YAVAS = .4, GUC_HASAR = 16;
+  const OZEL_GUC = {
+    hayvan: { ad: 'Antikor gönder', isim: 'Antikor gücü', is: 'Antikor, virüse yapışıp onu etkisiz hâle getiren bir savunma proteinidir. İnsanda antikorları bir tür akyuvar üretir.' },
+    bitki: { ad: 'Virüs RNA\'sını kes', isim: 'RNA kesme gücü', is: 'Bitkiler antikor üretmez. Pek çok bitki virüsünün bilgisi RNA\'dadır; bitki hücresi bu RNA\'yı keserek virüsün çoğalmasını engeller.' }
+  };
+
   let icerik = null;
   const aci = i => i * 2 * Math.PI / YUVA_SAYISI - Math.PI / 2;
   const yuvaYeri = i => ({ x: Math.cos(aci(i)) * YUVA_UZAK, y: Math.sin(aci(i)) * YUVA_UZAK });
@@ -57,7 +65,7 @@ const Savunma = (() => {
       hucre, seviye, zaman: 0, dalga: 0, durum: 'hazirlik', atp: BASLANGIC_ATP,
       // Bitki hücresinde hücre çeperi vardır, bu yüzden biraz daha dayanıklıdır.
       enCokCan: hucre === 'bitki' ? 110 : 100, yuvalar: Array(YUVA_SAYISI).fill(null), virusler: [], mermiler: [],
-      bekleyen: [], soruHakki: SORU_HAKKI, seri: 0, cevaplar: [], yokEdilen: 0, puan: 0, olaylar: [], sonuc: null, yonler: []
+      bekleyen: [], soruHakki: SORU_HAKKI, seri: 0, gucDolu: 0, gucHazir: 0, gucKalan: 0, cevaplar: [], yokEdilen: 0, puan: 0, olaylar: [], sonuc: null, yonler: []
     };
     s.can = s.enCokCan;
     yonSec(s);
@@ -121,7 +129,8 @@ const Savunma = (() => {
       virusEkle(s, b.tur, Math.cos(b.yon) * DOGUS, Math.sin(b.yon) * DOGUS);
     }
 
-    s.virusler.forEach(v => { v.yavas = 1; v.vurus = Math.max(0, v.vurus - dt); });
+    s.gucKalan = Math.max(0, s.gucKalan - dt);
+    s.virusler.forEach(v => { v.yavas = s.gucKalan ? GUC_YAVAS : 1; v.vurus = Math.max(0, v.vurus - dt); });
     s.yuvalar.forEach((k, i) => {
       if (!k) return;
       const ozellik = KULE[k.tur], yer = yuvaYeri(i), guc = ozellik.guc * kat(k), hiz = hizlanma(s, i);
@@ -179,6 +188,7 @@ const Savunma = (() => {
 
   function dalgaBitti(s) {
     s.mermiler = [];
+    s.gucKalan = 0;
     s.puan += 10 * s.dalga;
     s.soruHakki = SORU_HAKKI;
     s.durum = 'hazirlik';
@@ -198,9 +208,19 @@ const Savunma = (() => {
       kazanilan = SORU_ATP + (s.seri % 3 === 0 ? SERI_ATP : 0);
       s.atp += kazanilan;
       s.puan += 5;
+      if (s.gucHazir < GUC_EN_COK && ++s.gucDolu === GUC_DOGRU) { s.gucDolu = 0; s.gucHazir++; }
     } else s.seri = 0;
     s.cevaplar.push({ organel: soru.organel, secilen, dogru: dogru ? 1 : 0 });
     return { dogru, kazanilan };
+  }
+
+  /** Özel güç: görünen bütün virüslere hasar verir ve onları 5 saniye yavaşlatır. */
+  function gucKullan(s) {
+    if (!s.gucHazir || s.durum !== 'dalga' || s.gucKalan) return false;
+    s.gucHazir--;
+    s.gucKalan = GUC_SURE;
+    s.virusler.slice().forEach(v => hasarVer(s, v, GUC_HASAR * dalgaPlani(s.dalga).guclenme));
+    return true;
   }
 
   const uygunMu = (s, tur) => icerik.organeller.find(o => o.id === tur)[s.hucre];
@@ -230,7 +250,7 @@ const Savunma = (() => {
   const atlatilan = s => s.durum === 'hazirlik' ? s.dalga : s.dalga - 1;
 
   return {
-    icerikAyarla: v => { icerik = v; }, baslat, dalgaBaslat, adim, soruCevapla, kur, yukselt, sok, iade, yukseltBedeli, uygunMu, yuvaYeri, dalgaPlani, atlatilan,
-    KULE, VIRUS, YUVA_SAYISI, HUCRE, DOGUS, SON_DALGA, EN_YUKSEK, SORU_HAKKI, SORU_ATP, TUZAK_CEZASI
+    icerikAyarla: v => { icerik = v; }, baslat, dalgaBaslat, adim, soruCevapla, gucKullan, kur, yukselt, sok, iade, yukseltBedeli, uygunMu, yuvaYeri, dalgaPlani, atlatilan,
+    OZEL_GUC, GUC_DOGRU, GUC_EN_COK, KULE, VIRUS, YUVA_SAYISI, HUCRE, DOGUS, SON_DALGA, EN_YUKSEK, SORU_HAKKI, SORU_ATP, TUZAK_CEZASI
   };
 })();

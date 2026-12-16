@@ -108,7 +108,7 @@ const Arayuz = (() => {
           <button type="button" class="mod mod-savunma" data-mod="savunma">
             <span class="mod-cizim">${savunmaCizimi()}</span>
             <span class="mod-yazi"><b>Virüs Savunması</b><span>Virüsler dalga dalga geliyor. Soruları bil, ATP kazan, organellerini hücrene yerleştir ve 10 dalgaya dayan.</span>
-            ${rekor('savunma') ? `<em>En iyin: ${rekor('savunma')}. dalga</em>` : ''}</span></button>
+            ${p.savunma ? `<em>Yarım kalan oyunun var, ${p.savunma.s.dalga + 1}. dalgadasın</em>` : rekor('savunma') ? `<em>En iyin: ${rekor('savunma')}. dalga</em>` : ''}</span></button>
           <button type="button" class="mod mod-hasta" data-mod="hasta">
             <span class="mod-cizim">${Cizimler.organel('mitokondri', 'hasta-organel')}</span>
             <span class="mod-yazi"><b>Hasta Hücre</b><span>Belirtilere bak, bozulan organeli bul.</span>${rekor('hasta') ? `<em>En iyin: ${rekor('hasta')} puan</em>` : ''}</span></button>
@@ -208,7 +208,7 @@ const Arayuz = (() => {
     try {
       // Çevrimdışı tek dosyalık sürümde içerik sayfanın içine gömülüdür (bkz. araclar/tek_dosya_yap.py).
       // ?v= sayısı, index.html'deki gibi, yeni sürümde artırılır; böylece tarayıcı eski dosyayı kullanmaz.
-      const oku = async yol => (await fetch(`${yol}?v=2`)).json();
+      const oku = async yol => (await fetch(`${yol}?v=3`)).json();
       icerik = window.ICERIK || await oku('data/icerik.json');
       Modlar.icerikAyarla(icerik, window.VAKALAR || await oku('data/vakalar.json'));
       Olcum.icerikAyarla(window.TEST || await oku('data/test.json'));
@@ -219,8 +219,11 @@ const Arayuz = (() => {
     adlar = Object.fromEntries(icerik.organeller.map(o => [o.id, o.kisa || o.ad]));
     Oyun.icerikAyarla(icerik);
     Savunma.icerikAyarla(icerik);
-    // Adresin sonuna ?olcum=1 eklenirse doğrudan ölçüm modu açılır.
-    if (new URLSearchParams(location.search).get('olcum') === '1') ekranlar.olcum(); else anaEkran();
+    // Adresin sonuna ?olcum=1 eklenirse doğrudan ölçüm modu, ?kontrol=1 eklenirse öğretmen sayfası açılır.
+    const adres = new URLSearchParams(location.search);
+    if (adres.get('olcum') === '1') ekranlar.olcum();
+    else if (adres.get('kontrol') === '1') ekranlar.kontrol();   // öğretmenler için soru listesi
+    else anaEkran();
   }
   document.addEventListener('DOMContentLoaded', basla);
 

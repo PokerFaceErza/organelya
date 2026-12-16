@@ -41,5 +41,5 @@ const Olcum = (() => {
     return { dogru, toplam: c.length, yuzde: c.length ? Math.round(100 * dogru / c.length) : 0 };
   }
 
-  return { icerikAyarla: v => { icerik = v; }, anket: () => icerik.anket, baslat, testHazirla, testCevapla, puan };
+  return { icerikAyarla: v => { icerik = v; }, anket: () => icerik.anket, sorular: seviye => icerik.sorular[seviye], baslat, testHazirla, testCevapla, puan };
 })();

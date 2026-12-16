@@ -18,6 +18,7 @@ const Ses = (() => {
     patla: [[190, 0, .1, 'triangle', .14]],
     hasar: [[110, 0, .2, 'sawtooth', .12]],
     dalga: [[294, 0, .16, 'triangle', .2], [294, .2, .16, 'triangle', .2], [440, .4, .32, 'triangle', .22]],
+    guc: [[330, 0, .3, 'triangle', .2], [494, .08, .3, 'triangle', .2], [740, .16, .5, 'triangle', .22], [1480, .26, .5, 'sine', .1]],
     saat: [[1000, 0, .04, 'sine', .1]]
   };
   const sonCalma = {};

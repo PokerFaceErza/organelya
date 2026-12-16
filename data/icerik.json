@@ -1,5 +1,5 @@
 {
-  "surum": "2.0",
+  "surum": "2.1",
   "organeller": [
     {
       "id": "cekirdek", "ad": "Çekirdek", "bitki": true, "hayvan": true,
@@ -12,12 +12,16 @@
         "ortaokul": [
           "Hücrenin yönetim merkeziyim. Hücrede olup biten işleri ben yönetirim.",
           "Göz renginden saç şekline kadar kalıtım bilgini saklarım.",
-          "Hücrenin ne zaman büyüyüp bölüneceğini yöneten merkez benim."
+          "Hücrenin ne zaman büyüyüp bölüneceğini yöneten merkez benim.",
+          "DNA'nın büyük bölümünü içimde saklarım. Hücre bölününce bu bilgi yeni hücrelere geçer.",
+          "Bir amipten çıkarılırsam amip bir süre yaşar ama artık çoğalamaz."
         ],
         "lise": [
           "Porlu ve çift katlı bir zarla çevriliyim. Hücredeki DNA'nın büyük bölümünü taşırım.",
           "Ribozom alt birimlerinin üretildiği özel bölgeyi içimde bulundururum.",
-          "DNA'daki bilgiye göre mRNA üretilir ve porlarımdan sitoplazmaya gönderilir."
+          "DNA'daki bilgiye göre mRNA üretilir ve porlarımdan sitoplazmaya gönderilir.",
+          "DNA'm proteinlerle birlikte kromatini oluşturur. Kromatin, bölünme sırasında kromozoma dönüşür.",
+          "Zarıma karyolemma, sıvı kısmıma karyoplazma denir."
         ]
       }
     },
@@ -32,12 +36,16 @@
         "ortaokul": [
           "Hücrenin enerji santraliyim. Besinleri oksijen yardımıyla parçalayıp enerji üretirim.",
           "Kas hücreleri çok enerji harcar. Bu yüzden onlarda benden bol bol bulunur.",
-          "Koşarken, düşünürken, hatta uyurken bile hücrene enerji sağlarım."
+          "Koşarken, düşünürken, hatta uyurken bile hücrene enerji sağlarım.",
+          "Besinlerdeki enerjiyi, hücrenin kullanabildiği ATP'ye çeviririm.",
+          "Soluduğun oksijenin büyük bölümünü ben kullanırım."
         ],
         "lise": [
           "Oksijenli solunumla organik besinlerdeki enerjiyi ATP'ye dönüştürürüm.",
           "İç zarım krista denilen kıvrımlar yapar. Bu kıvrımlar ATP üretilen yüzeyi genişletir.",
-          "Sıvı kısmıma matriks denir. Kas ve sinir gibi enerji ihtiyacı fazla olan hücrelerde sayım çoktur."
+          "Sıvı kısmıma matriks denir. Kas ve sinir gibi enerji ihtiyacı fazla olan hücrelerde sayım çoktur.",
+          "Krebs döngüsü, ökaryot hücrelerde benim matriksimde gerçekleşir.",
+          "Kendi DNA'm vardır. Elektron taşıma sistemimde son elektron alıcısı oksijendir."
         ]
       }
     },
@@ -52,12 +60,16 @@
         "ortaokul": [
           "Hücrenin protein fabrikasıyım.",
           "Çok küçüğüm ama işim büyük: Saçında ve kaslarında bulunan proteinleri üretirim.",
-          "Büyümek ve yaralarını onarmak için protein gerekir. O proteinleri ben yaparım."
+          "Büyümek ve yaralarını onarmak için protein gerekir. O proteinleri ben yaparım.",
+          "Enzimler de birer proteindir. Hücrenin ihtiyaç duyduğu enzimleri ben üretirim.",
+          "Bazılarımız sitoplazmada serbest dolaşır, bazılarımız endoplazmik retikulumun üzerine tutunur."
         ],
         "lise": [
           "Amino asitleri peptit bağlarıyla birleştirerek protein sentezlerim.",
           "Büyük ve küçük iki alt birimden oluşurum. Yapımda rRNA ve protein vardır.",
-          "Zarsızım. mRNA'daki şifreyi okurum ve prokaryot hücrelerde de bulunurum."
+          "Zarsızım. mRNA'daki şifreyi okurum ve prokaryot hücrelerde de bulunurum.",
+          "Alt birimlerim çekirdekçikte üretilir. Protein sentezi başlarken bir araya gelirler.",
+          "tRNA'ların getirdiği amino asitler benim üzerimde sıraya dizilir."
         ]
       }
     },
@@ -72,12 +84,16 @@
         "ortaokul": [
           "Hücrenin yol ağıyım. Maddeler benim kanallarımda bir yerden başka bir yere taşınır.",
           "Çekirdeğin yakınından başlayan kanallarımla hücre içinde ulaşımı sağlarım.",
-          "Hücrenin tünelleri gibiyim. Üretilen maddeler içimden geçerek ilerler."
+          "Hücrenin tünelleri gibiyim. Üretilen maddeler içimden geçerek ilerler.",
+          "Bazı bölümlerimin üzerinde ribozomlar bulunur, bu yüzden pütürlü görünürüm.",
+          "Çekirdek ile hücre zarı arasında uzanan bir kanal ağıyım."
         ],
         "lise": [
           "Çekirdek zarıyla bağlantılı kanallar sistemiyim. Hücre içi madde taşınmasını sağlarım.",
           "Üzerinde ribozom bulunan bölümüm protein, ribozomsuz bölümüm lipit sentezinde görev alır.",
-          "Granüllü ve granülsüz olmak üzere iki çeşidim vardır."
+          "Granüllü ve granülsüz olmak üzere iki çeşidim vardır.",
+          "Karaciğer hücrelerinde granülsüz çeşidim, ilaçların ve zehirli maddelerin etkisini azaltır.",
+          "Üzerimde üretilen proteinleri keseciklerle Golgi aygıtına yollarım."
         ]
       }
     },
@@ -92,12 +108,16 @@
         "ortaokul": [
           "Hücrenin paketleme ve kargo merkeziyim.",
           "Ter, tükürük ve süt gibi salgıların hazırlanmasında görevliyim.",
-          "Hücrede üretilen maddeleri paketler, gidecekleri yere gönderirim."
+          "Hücrede üretilen maddeleri paketler, gidecekleri yere gönderirim.",
+          "Bir kargo şubesi gibi çalışırım: Gelen maddeyi işler, keseciklere koyar ve yollarım.",
+          "Tükürük bezi gibi salgı yapan hücrelerde iyi gelişmişimdir."
         ],
         "lise": [
           "Endoplazmik retikulumdan gelen proteinleri işler, paketler ve gidecekleri yere gönderirim.",
           "Üst üste dizilmiş yassı keseciklerden oluşurum. Salgı yapan hücrelerde çok gelişmişimdir.",
-          "Glikoprotein ve glikolipit oluşumunda görev alır, salgı kesecikleri üretirim."
+          "Glikoprotein ve glikolipit oluşumunda görev alır, salgı kesecikleri üretirim.",
+          "Lizozomların oluşumunda görev alırım. Sindirim enzimlerini paketleyip kesecik hâlinde ayırırım.",
+          "Bitki hücresi bölünürken oluşan ara lamelin maddelerini keseciklerle ben gönderirim."
         ]
       }
     },
@@ -113,12 +133,16 @@
         "ortaokul": [
           "Hücrenin geri dönüşüm ekibiyim. Yaşlanmış organelleri parçalarım.",
           "Hücre içi sindirim benim işim. Büyük parçaları küçük parçalara ayırırım.",
-          "Akyuvarlarda çok bulunurum. Yakalanan mikropları sindiririm."
+          "Akyuvarlarda çok bulunurum. Yakalanan mikropları sindiririm.",
+          "Kurbağa yavrusu büyürken kuyruğu kaybolur. Kuyruktaki hücrelerin parçalanmasında görev alırım.",
+          "İçimde güçlü sindirim enzimleri vardır. Zarım, hücrenin geri kalanını onlardan korur."
         ],
         "lise": [
           "İçimdeki hidrolitik enzimlerle hücre içi sindirimi gerçekleştiririm.",
           "Zarım yırtılırsa enzimlerim hücrenin kendisini sindirebilir. Buna otoliz denir.",
-          "Fagositozla hücreye alınan büyük parçaları enzimlerimle sindiririm. Akyuvarlarda sayım fazladır."
+          "Fagositozla hücreye alınan büyük parçaları enzimlerimle sindiririm. Akyuvarlarda sayım fazladır.",
+          "Endositozla alınan besini sindirmek için besin kofuluyla birleşirim.",
+          "Görevi biten organelleri parçalar, çıkan maddeleri hücreye geri kazandırırım. Buna otofaji denir."
         ]
       }
     },
@@ -133,12 +157,16 @@
         "ortaokul": [
           "Hücrenin deposuyum. Su, besin ve atık maddeleri saklarım.",
           "Bitki hücresinde büyük ve az sayıda, hayvan hücresinde küçük ve çok sayıdayım.",
-          "Solmuş bir çiçek sulanınca dikleşir. Çünkü içimde su birikir."
+          "Solmuş bir çiçek sulanınca dikleşir. Çünkü içimde su birikir.",
+          "Limonun ekşi suyu, hücrelerinin içindeki bende depolanır.",
+          "Tatlı suda yaşayan terliksi hayvanda fazla suyu dışarı atan bir çeşidim vardır."
         ],
         "lise": [
           "Bitki hücresinde turgor basıncının ayarlanmasına yardım ederim.",
           "Su, iyon, pigment ve atık maddeleri tek katlı zarımın içinde depolarım.",
-          "Genç bitki hücresinde küçük ve çok sayıdayım. Hücre yaşlandıkça birleşip büyürüm."
+          "Genç bitki hücresinde küçük ve çok sayıdayım. Hücre yaşlandıkça birleşip büyürüm.",
+          "Çiçeklere kırmızı ve mor renk veren antosiyan, öz suyumda bulunur.",
+          "Tatlı suda yaşayan tek hücrelilerde kontraktil çeşidim, hücreye giren fazla suyu dışarı atar."
         ]
       }
     },
@@ -154,12 +182,16 @@
         "ortaokul": [
           "Güneş ışığını kullanarak besin ve oksijen üretirim.",
           "Yapraklara yeşil rengini veririm.",
-          "Işık, su ve karbondioksit kullanarak besin yapan mutfağım."
+          "Işık, su ve karbondioksit kullanarak besin yapan mutfağım.",
+          "Çalışmak için ışığa ihtiyacım var. Yaprakta bolum, toprağın altındaki kökte genellikle yokum.",
+          "Ormanlar havaya oksijen verir. O oksijen ağaçların yapraklarında, bende üretilir."
         ],
         "lise": [
           "Işık enerjisini kimyasal enerjiye dönüştürür, inorganik maddelerden organik besin üretirim.",
           "Tilakoitlerim üst üste dizilip granumları oluşturur. Ara maddeme stroma denir.",
-          "Klorofil taşırım. Fotosentez bende gerçekleşir."
+          "Klorofil taşırım. Fotosentez bende gerçekleşir.",
+          "Işığa bağımlı tepkimeler granumumda, ışıktan bağımsız tepkimeler stromamda gerçekleşir.",
+          "Bir plastit çeşidiyim. Domates olgunlaşırken kromoplasta dönüşürüm."
         ]
       }
     },
@@ -175,12 +207,16 @@
         "ortaokul": [
           "Hücre bölünürken kromozomların ayrılmasına yardım ederim.",
           "Birbirine dik duran iki küçük silindirden oluşurum.",
-          "Hücre bölünmesi başlayınca iğ ipliklerini ben oluştururum."
+          "Hücre bölünmesi başlayınca iğ ipliklerini ben oluştururum.",
+          "Bölünme başlamadan önce eşlenirim. Sonra eşimle hücrenin zıt uçlarına gideriz.",
+          "Sentriyol denen iki küçük parçam vardır. Hücre bölünürken işbaşı yaparım."
         ],
         "lise": [
           "Birbirine dik iki sentriyolden oluşan zarsız bir yapıyım.",
           "Hücre bölünmesi sırasında iğ ipliklerinin oluşumunda görev alırım.",
-          "Bölünmeden önce eşlenir, kutuplara çekilir ve kromozomların hareketine yardım ederim."
+          "Bölünmeden önce eşlenir, kutuplara çekilir ve kromozomların hareketine yardım ederim.",
+          "Sentriyollerimin her biri dokuz tane üçlü mikrotübül grubundan oluşur.",
+          "Sentriyollerim, sil ve kamçının dibindeki yapıların oluşmasını sağlar."
         ]
       }
     }

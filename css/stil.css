@@ -355,6 +355,20 @@ dialog .nasil { padding-left: 1.3em; display: grid; gap: 8px; }
 .kule-bilgi { display: flex; gap: 14px; }
 .kule-bilgi svg { width: 72px; flex: none; align-self: start; }
 
+/* Özel güç: antikor (hayvan) ya da RNA kesme (bitki) */
+.guc-dugme { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; text-align: left; min-height: 56px; padding: 8px 16px; border-radius: 14px; border: 2px solid #7FB8D6; background: #143A4A; }
+.guc-dugme small { color: var(--yazi-2); }
+.guc-noktalar { grid-area: 1 / 2 / 3 / 3; display: flex; gap: 5px; }
+.guc-noktalar i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #7FB8D6; }
+.guc-noktalar .dolu { background: #BFE9FF; border-color: #BFE9FF; }
+.guc-dugme.hazir:not(:disabled) { background: #BFE9FF; border-color: #BFE9FF; color: #06222E; }
+.guc-dugme.hazir:not(:disabled) small { color: #1C4254; }
+.guc-dugme.hazir:not(:disabled) .dolu { background: #1B6C8F; border-color: #1B6C8F; }
+.guc-dugme:disabled { cursor: default; }
+.guc-bilgi { color: #BFE9FF; }
+.sv-dugmeler.dalgada { grid-template-columns: 1fr 1fr; }
+.sv-dugmeler.dalgada > :first-child { grid-column: 1 / -1; }
+
 /* Bilgi sayfaları */
 .sayfa > * + * { margin-top: 18px; }
 .sayfa h2 { margin-top: 32px; }
@@ -398,6 +412,26 @@ table:not(.karsi) td:nth-child(2) { width: 50%; }
 .oran { display: inline-block; vertical-align: middle; width: calc(100% - 92px); height: 12px; background: #21474C; border-radius: 6px; overflow: hidden; margin-right: 10px; }
 .oran i { display: block; height: 100%; background: var(--isik); }
 .bos-durum { padding: 24px; border: 2px dashed #5F8C90; border-radius: var(--kose); max-width: 620px; }
+
+/* QR kod */
+.qr { display: block; width: min(100%, 62dvh, 520px); margin: 14px auto 10px; border-radius: 12px; }
+.qr-adres { text-align: center; font-weight: 700; overflow-wrap: anywhere; }
+
+/* Öğretmen kontrol sayfası: ekranda koyu, kâğıtta beyaz */
+.kontrol { display: grid; gap: 8px; max-width: 78ch; }
+.kontrol li { display: flex; gap: 12px; }
+.kutu { flex: none; width: 18px; height: 18px; margin-top: 3px; border: 2px solid #5F8C90; border-radius: 4px; }
+.kontrol-organel h4 { margin: 14px 0 8px; color: var(--isik); }
+.kontrol-organel h3, .kontrol-sayfasi > h3 { margin-bottom: 8px; font-size: 1.2rem; }
+@media print {
+  :root { color-scheme: light; --yazi: #000; --yazi-2: #333; --isik: #000; background: #fff; font-size: 11pt; }
+  #arka, .ust, #yazdir { display: none !important; }
+  #ekran { padding: 0; max-width: none; }
+  .kutu { border-color: #000; }
+  .kontrol li, h2, h3, h4 { break-inside: avoid; }
+  h2, h3, h4 { break-after: avoid; }
+  h1 { font-size: 20pt; }
+}
 
 /* Testler ve ölçüm modu */
 .adimlar { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; counter-reset: adim; }

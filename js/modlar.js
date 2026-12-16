@@ -123,14 +123,26 @@ const Modlar = (() => {
   }
   function zamanSoru(z) {
     if (!z.deste.length) {
-      // Deste 27 kartın hepsidir; aynı organel art arda gelmez.
+      // Deste bu seviyedeki bütün kartlardır; aynı organel art arda gelmez.
       const tur = k => karistir(kimlikler()).map(id => ({ id, k }));
-      z.deste = karistir([0, 1, 2]).flatMap(tur);
+      z.deste = karistir(organel('ribozom').gorevler[z.seviye].map((_, k) => k)).flatMap(tur);
     }
     let i = z.deste.findIndex(x => x.id !== z.soru?.organel);
     const { id, k } = z.deste.splice(Math.max(0, i), 1)[0];
     z.soru = { ...gorevSorusu(id, z.seviye), metin: organel(id).gorevler[z.seviye][k] };
     return z.soru;
+  }
+  /**
+   * Virüs Savunması'nın soruları: çoğu görev kartıdır. Her 5 sorunun 3.sü "hangi hücrede bulunur?",
+   * 3. dalgadan sonra 5.si ise küçük bir hasta hücre vakasıdır.
+   */
+  function savunmaSorusu(z, no, dalga) {
+    if (no % 5 === 2) return z.soru = yerSorusu(karistir(kimlikler().filter(id => id !== z.soru?.organel))[0]);
+    if (no % 5 === 4 && dalga >= 3) {
+      if (!z.vakalar?.length) z.vakalar = karistir(vakalar.filter(v => v.seviye === z.seviye));
+      return z.soru = vakaSorusu(z.vakalar.pop());
+    }
+    return zamanSoru(z);
   }
   function zamanCevap(z, secilen) {
     const dogru = secilen === z.soru.dogru;
@@ -150,6 +162,6 @@ const Modlar = (() => {
   return {
     icerikAyarla: (i, v) => { icerik = i; vakalar = v.vakalar; }, vakalar: () => vakalar, karistir, YER,
     gorevSorusu, yerSorusu, bugun, dun, gununSorulari, gunMetni, ustalik, zayiflar, tekrarSorulari,
-    vakaTuru, teshis, VAKA_PUANI, zamanBaslat, zamanSoru, zamanCevap, SURE, EK_SURE, CEZA
+    vakaTuru, teshis, VAKA_PUANI, zamanBaslat, zamanSoru, zamanCevap, savunmaSorusu, SURE, EK_SURE, CEZA
   };
 })();

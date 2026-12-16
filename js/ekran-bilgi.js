@@ -65,6 +65,9 @@
         <li><b>Zorlanılan konuyu hatırlar.</b> Oyun, en çok yanlış yapılan organeller için özel bir tekrar hazırlar.</li>
       </ul>
       <p>Ortaokul ve lise için ayrı hazırlanmış ${kart} görev kartı ve ${Modlar.vakalar().length} hasta hücre vakası var.</p>
+      <h2>Arkadaşlarınla paylaş</h2>
+      <p>Bu kodu telefon kamerasıyla okutan herkes oyunu açabilir. Sınıfta tahtaya yansıtabilir ya da afişe koyabilirsin.</p>
+      <button type="button" class="ikinci-dugme" id="qr-ac">QR kodu göster</button>
       <h2>Nasıl ölçüyoruz?</h2>
       <p>Katılımcı önce 10 soruluk ön testi çözer. Sonra bitki ve hayvan hücresini kurar. Ardından aynı 10 soruyu farklı sırayla yeniden çözer ve 4 maddelik bir ankete katılır. İki testin puanları karşılaştırılır.</p>
       <p><b>Sınırlılıklar:</b> Karşılaştırma grubu yoktur ve son test oyundan hemen sonra yapılır. Bu yüzden sonuçlar öğrenmenin kalıcı olduğunu ya da oyunun başka bir yöntemden daha iyi olduğunu tek başına göstermez.</p>
@@ -78,7 +81,34 @@
       <p>Virüs Savunması'nda organeller virüslere karşı savaşır. Gerçekte insanda bu savunmayı bağışıklık sistemi hücreleri yapar. Organellerin oyundaki güçleri, hücredeki gerçek görevlerinden esinlenerek seçildi.</p>
       <button type="button" class="ana-dugme" id="anaya">Ana ekrana dön</button></article>`, 'sayfa');
     Arayuz.gitBagla(Arayuz.ekran);
+    $('#qr-ac').onclick = () => pencereAc(`<h2>Kamerayla okut, oyna</h2>${Cizimler.qr()}<p class="qr-adres">pokerfaceerza.github.io/organelya</p>`, [['Kapat', null]], 'qr-pencere');
     $('#anaya').onclick = ekranlar.ana;
+  };
+
+  /* ---------- Öğretmen kontrol sayfası: adresin sonuna ?kontrol=1 eklenince açılır ----------
+     Testin cevaplarını da içerdiği için sitede bu sayfaya giden bir düğme yoktur. */
+
+  ekranlar.kontrol = () => {
+    const { organeller, karsilastirmalar } = Arayuz.icerik(), ad = id => Oyun.organel(id).ad;
+    const madde = html => `<li><i class="kutu" aria-hidden="true"></i><span>${html}</span></li>`;
+    const liste = maddeler => `<ul class="kontrol">${maddeler.map(madde).join('')}</ul>`;
+    const seviyeler = Object.entries(Arayuz.SEVIYE_ADI);
+    goster(`<h1>Öğretmen kontrol sayfası</h1>
+      <p class="buyuk">Oyundaki bütün bilgiler ve cevapları burada. Doğru olanların kutusunu işaretleyin, yanlış ya da belirsiz olanların yanına not düşün.</p>
+      <p><b>Dikkat:</b> Ön test ve son testin cevapları da bu sayfada. Bağlantıyı katılımcılarla paylaşmayın.</p>
+      <button type="button" class="ana-dugme" id="yazdir">Yazdır</button>
+      <h2>Organel bilgileri ve görev kartları</h2>
+      ${organeller.map(o => `<section class="kontrol-organel"><h3>${o.ad}</h3>
+        ${liste([`<b>Hücre:</b> ${o.bitki && o.hayvan ? 'bitki ve hayvan' : o.bitki ? 'yalnızca bitki' : 'yalnızca hayvan'}. <b>Zar:</b> ${o.zar.toLocaleLowerCase('tr')}. <b>Benzetme:</b> ${o.benzetme.toLocaleLowerCase('tr')}.`,
+          `<b>Kısa görev:</b> ${o.ozet}`, `<b>Bilgi:</b> ${o.bilgi}${o.neden ? ` ${o.neden}` : ''}`, `<b>Gizli bilgi:</b> ${o.sasirtici}`, `<b>İpucu:</b> ${o.ipucu}`])}
+        ${seviyeler.map(([s, yazi]) => `<h4>${yazi} kartları</h4>${liste(o.gorevler[s])}`).join('')}</section>`).join('')}
+      <h2>Karşılaştırmalar</h2>${liste(karsilastirmalar.map(k => `<b>${k.ikili.map(ad).join(' ve ')}:</b> ${k.fark}`))}
+      <h2>Hasta hücre vakaları</h2>${seviyeler.map(([s, yazi]) => `<h3>${yazi}</h3>${liste(Modlar.vakalar().filter(v => v.seviye === s).map(v =>
+        `<b>${v.ad}</b> (${v.hucre === 'bitki' ? 'bitki' : 'hayvan'} hücresi). ${v.belirtiler.join(' ')} <b>Cevap: ${ad(v.organel)}.</b> ${v.tani}`))}`).join('')}
+      <h2>Virüs Savunması'ndaki özel güçler</h2>${liste(Object.values(Savunma.OZEL_GUC).map(g => `<b>${g.ad}:</b> ${g.is}`))}
+      <h2>Ön test ve son test</h2>${seviyeler.map(([s, yazi]) => `<h3>${yazi}</h3>${liste(Olcum.sorular(s).map(x => `${x.soru} <b>Cevap: ${x.dogru}.</b> Diğer şıklar: ${x.yanlis.join(', ')}.`))}`).join('')}
+      <h2>Anket</h2>${liste(Olcum.anket().maddeler)}`, 'sayfa kontrol-sayfasi');
+    $('#yazdir').onclick = () => print();
   };
 
   /* ---------- Kayıtlar (öğretmen / araştırma için) ---------- */

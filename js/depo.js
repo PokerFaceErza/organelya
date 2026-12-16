@@ -7,9 +7,9 @@ const Depo = (() => {
   let veri;
 
   const yeniKod = () => 'ORG-' + Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, 'X');
-  const SURUM = '2.0';   // ölçüm sonuçlarında hangi sürümün oynandığı yazılır
-  // ustalik: organel -> { d, y, son }, rekor: mod -> en iyi skor, gun: Günün Görevi serisi
-  const bosProfil = () => ({ kod: yeniKod(), puan: 0, rozetler: [], tamamlanan: [], ustalik: {}, rekor: {}, gun: { son: '', seri: 0, sonuc: [] } });
+  const SURUM = '2.1';   // ölçüm sonuçlarında hangi sürümün oynandığı yazılır
+  // ustalik: organel -> { d, y, son }, rekor: mod -> en iyi skor, gun: Günün Görevi serisi, savunma: yarım kalan Virüs Savunması
+  const bosProfil = () => ({ kod: yeniKod(), puan: 0, rozetler: [], tamamlanan: [], ustalik: {}, rekor: {}, gun: { son: '', seri: 0, sonuc: [] }, savunma: null });
 
   try { veri = JSON.parse(localStorage.getItem(ANAHTAR)); } catch { veri = null; }
   if (!veri) veri = { profil: bosProfil(), oyunlar: [] };
@@ -55,6 +55,12 @@ const Depo = (() => {
     if (cevaplar.length && Oyun.hepsiAcik(p.ustalik)) rozetler = [...rozetler, 'koleksiyon'];
     const yeniRozet = profilGuncelle(puan, null, rozetler);
     return { yeniRozet, rekorMu: skor > eski && eski > 0, rekor: p.rekor[anahtar] };
+  }
+
+  /** Yarım kalan savunma oyunu; oyun bitince null verilerek silinir. */
+  function savunmaSakla(durum) {
+    veri.profil.savunma = durum && JSON.parse(JSON.stringify(durum));
+    yaz();
   }
 
   function gunKaydet(tarih, sonuc) {
@@ -139,7 +145,7 @@ const Depo = (() => {
 
   return {
     ayar: () => veri.ayar, ayarla: a => { Object.assign(veri.ayar, a); yaz(); }, denemeler: () => veri.denemeler,
-    denemeKaydet, gunKaydet, denemeCsv,
+    denemeKaydet, savunmaSakla, gunKaydet, denemeCsv,
     profil: () => veri.profil, oyunlar: () => veri.oyunlar, olcumler: () => veri.olcumler,
     oyunKaydet, olcumKaydet, profilGuncelle, cevapCsv, oyunCsv, olcumCsv, testCsv,
     yeniOyuncu: () => { veri.profil = bosProfil(); yaz(); },

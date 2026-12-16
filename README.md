@@ -51,6 +51,9 @@ Her organel, gerçek görevine benzeyen bir iş yapar:
 | Koful | Hücrenin dayanıklılığını yeniler; bitkide ayrıca parçalar | Depolama; bitkide parçalama |
 
 - Doğru cevap 20 ATP, art arda her 3 doğru ek 10 ATP kazandırır. Her dalga için 5 soru hakkı vardır.
+- Sorular karışıktır: görev kartları, "hangi hücrede bulunur?" soruları ve 3. dalgadan sonra hasta hücre vakaları.
+- Her 4 doğru cevap bir özel güç kazandırır. Hayvan hücresinde antikor, bitki hücresinde virüs RNA'sını kesme gücüdür. Güç, bütün virüslere hasar verir ve onları 5 saniye yavaşlatır.
+- Yarım kalan oyun saklanır; oyuncu son dalganın başından devam eder.
 - Hücrede bulunmayan bir organel seçilirse 10 ATP boşa gider.
 - Bu bir benzetmedir: Gerçekte insanda virüslere karşı savunmayı bağışıklık sistemi hücreleri yapar.
 
@@ -72,17 +75,25 @@ Her organel, gerçek görevine benzeyen bir iş yapar:
 | `data/test.json` | Ön test, son test ve anket soruları |
 | `js/depo.js` | Anonim kayıt ve CSV dosyaları |
 | `css/stil.css` | Görünüm |
+| `gorsel/`, `organelya.webmanifest` | Paylaşım resmi ve telefonun ana ekranı için uygulama simgeleri |
+| `araclar/yazi_kontrol.py` | Ekranda kod parçası (`${...}`) görünmesine yol açan hataları bulur |
 | `organelya-cevrimdisi.html` | İnternetsiz açılan tek dosyalık sürüm |
 
 ## Soru eklemek veya değiştirmek
 
-`data/icerik.json` içindeki `gorevler` listelerini düzenleyin. Sonra çevrimdışı sürümü yenileyin:
+`data/icerik.json` içindeki `gorevler` listelerini düzenleyin. Her organelin her seviyede 5 kartı vardır. Sonra hataları kontrol edip çevrimdışı sürümü yenileyin:
 
 ```bash
+python3 araclar/yazi_kontrol.py
 python3 araclar/tek_dosya_yap.py
 ```
 
-İnternetteki sürümde tarayıcıların eski dosyayı kullanmaması için `index.html` ve `js/arayuz.js` içindeki `?v=2` sayısını da artırın.
+İnternetteki sürümde tarayıcıların eski dosyayı kullanmaması için `index.html` ve `js/arayuz.js` içindeki `?v=3` sayısını da artırın.
+
+## Öğretmen kontrolü
+
+Site adresinin sonuna `?kontrol=1` eklenince bütün kartlar, gizli bilgiler, vakalar ve test soruları cevaplarıyla tek sayfada listelenir ve yazdırılabilir.
+Bu sayfa testin cevaplarını da içerir, bu yüzden bağlantısı katılımcılarla paylaşılmamalıdır.
 
 ## Ölçüm modu (ön test ve son test)
 
