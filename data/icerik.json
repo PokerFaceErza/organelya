@@ -1,9 +1,11 @@
 {
-  "surum": "1.0",
+  "surum": "2.0",
   "organeller": [
     {
       "id": "cekirdek", "ad": "Çekirdek", "bitki": true, "hayvan": true,
       "ozet": "Hücreyi yönetir ve kalıtım bilgisini (DNA) taşır.",
+      "zar": "Çift katlı", "benzetme": "Yönetim merkezi",
+      "sasirtici": "İnsanın olgun alyuvarlarında çekirdek yoktur. Böylece oksijen taşımak için içeride daha çok yer kalır.",
       "bilgi": "Çekirdek hücrenin yönetim merkezidir. DNA'daki bilgi sayesinde hücrenin büyümesi, bölünmesi ve protein üretimi denetlenir.",
       "ipucu": "Genellikle hücrenin en belirgin, yuvarlak yapısıyım.",
       "gorevler": {
@@ -22,6 +24,8 @@
     {
       "id": "mitokondri", "ad": "Mitokondri", "bitki": true, "hayvan": true,
       "ozet": "Oksijenli solunumla enerji (ATP) üretir.",
+      "zar": "Çift katlı", "benzetme": "Enerji santrali",
+      "sasirtici": "Mitokondrinin kendine ait DNA'sı vardır. Bu DNA çocuğa neredeyse her zaman anneden geçer.",
       "bilgi": "Mitokondri, besinlerdeki enerjiyi oksijen yardımıyla hücrenin kullanabileceği ATP'ye dönüştürür. Bitki hücrelerinde de bulunur.",
       "ipucu": "Çok çalışan kas hücrelerinde sayım fazladır.",
       "gorevler": {
@@ -40,6 +44,8 @@
     {
       "id": "ribozom", "ad": "Ribozom", "bitki": true, "hayvan": true,
       "ozet": "Protein sentezler.",
+      "zar": "Zarsız", "benzetme": "Protein fabrikası",
+      "sasirtici": "Hızlı büyüyen tek bir bakterinin içinde on binlerce ribozom bulunabilir.",
       "bilgi": "Ribozom, amino asitleri birleştirerek protein üretir. Zarsızdır ve bütün canlı hücre tiplerinde bulunur.",
       "ipucu": "Hücrenin en küçük yapılarından biriyim ve zarım yok.",
       "gorevler": {
@@ -58,6 +64,8 @@
     {
       "id": "er", "ad": "Endoplazmik Retikulum", "kisa": "Endoplazmik R.", "bitki": true, "hayvan": true,
       "ozet": "Hücre içinde madde taşınmasını sağlar.",
+      "zar": "Tek katlı", "benzetme": "Yol ağı",
+      "sasirtici": "Kas hücrelerindeki özel bir endoplazmik retikulum kalsiyum depolar. Bu kalsiyum salınınca kas kasılır.",
       "bilgi": "Endoplazmik retikulum, çekirdek zarıyla bağlantılı bir kanal ağıdır. Granüllü olan protein, granülsüz olan yağ (lipit) üretiminde görev alır.",
       "ipucu": "Çekirdeğin yanından başlayan kıvrımlı kanallara benzerim.",
       "gorevler": {
@@ -76,6 +84,8 @@
     {
       "id": "golgi", "ad": "Golgi Aygıtı", "bitki": true, "hayvan": true,
       "ozet": "Maddeleri paketler ve salgılar.",
+      "zar": "Tek katlı", "benzetme": "Paketleme ve kargo merkezi",
+      "sasirtici": "Adını, onu 1898 yılında mikroskopla inceleyip tanıtan bilim insanı Camillo Golgi'den alır.",
       "bilgi": "Golgi aygıtı, hücrede üretilen maddeleri işler, paketler ve gidecekleri yere gönderir. Salgı yapan hücrelerde çok gelişmiştir.",
       "ipucu": "Üst üste dizilmiş yassı keselere benzerim.",
       "gorevler": {
@@ -94,6 +104,8 @@
     {
       "id": "lizozom", "ad": "Lizozom", "bitki": false, "hayvan": true,
       "ozet": "Hücre içi sindirim yapar.",
+      "zar": "Tek katlı", "benzetme": "Geri dönüşüm ekibi",
+      "sasirtici": "Lizozomun içi asidiktir (pH yaklaşık 5). Sindirim enzimleri en iyi bu ortamda çalışır.",
       "bilgi": "Lizozom, içindeki enzimlerle büyük molekülleri ve yaşlanmış organelleri parçalar.",
       "neden": "Gelişmiş bitki hücrelerinde lizozom bulunmaz. Bitkide benzer parçalama işini büyük ölçüde koful yapar.",
       "ipucu": "İçim sindirim enzimleriyle doludur.",
@@ -113,6 +125,8 @@
     {
       "id": "koful", "ad": "Koful", "bitki": true, "hayvan": true,
       "ozet": "Su, besin ve atık maddeleri depolar.",
+      "zar": "Tek katlı", "benzetme": "Depo",
+      "sasirtici": "Olgun bir bitki hücresinde koful, hücre hacminin yüzde 80'ini bile kaplayabilir.",
       "bilgi": "Koful hücrenin deposudur. Bitki hücresinde büyük ve az sayıda, hayvan hücresinde küçük ve çok sayıdadır.",
       "ipucu": "Bitki hücresinde en çok yeri ben kaplarım.",
       "gorevler": {
@@ -131,6 +145,8 @@
     {
       "id": "kloroplast", "ad": "Kloroplast", "bitki": true, "hayvan": false,
       "ozet": "Fotosentezle besin ve oksijen üretir.",
+      "zar": "Çift katlı", "benzetme": "Güneşle çalışan mutfak",
+      "sasirtici": "Kloroplastın da kendi DNA'sı vardır. Bilim insanlarına göre atası, çok eskiden başka bir hücrenin içine giren bir bakteriydi.",
       "bilgi": "Kloroplast, güneş ışığı, su ve karbondioksit kullanarak besin ve oksijen üretir. Yeşil rengini klorofilden alır.",
       "neden": "Hayvan hücresinde kloroplast bulunmaz. Hayvanlar fotosentez yapmaz, besinlerini dışarıdan alır.",
       "ipucu": "Rengim yeşildir.",
@@ -150,6 +166,8 @@
     {
       "id": "sentrozom", "ad": "Sentrozom", "bitki": false, "hayvan": true,
       "ozet": "Hücre bölünmesinde iğ ipliklerini oluşturur.",
+      "zar": "Zarsız", "benzetme": "Bölünme ustası",
+      "sasirtici": "Sentrozomun içindeki sentriyoller, sperm hücresinin kuyruğunun oluşmasında da görev alır.",
       "bilgi": "Sentrozom, hücre bölünürken iğ ipliklerini oluşturur. Bu iplikler kromozomların ayrılmasını sağlar.",
       "neden": "Gelişmiş bitki hücrelerinde sentrozom bulunmaz. Bu hücreler iğ ipliklerini sentrozom olmadan oluşturur.",
       "ipucu": "Birbirine dik duran iki silindire benzerim.",
@@ -210,6 +228,29 @@
     { "id": "tuzak", "ad": "Tuzak Avcısı", "sart": "Bir oyunda tuzak kartların hepsini ilk denemede yakala.", "simge": "lizozom" },
     { "id": "seri", "ad": "Seri Üretim", "sart": "Art arda 6 doğru cevap ver.", "simge": "ribozom" },
     { "id": "azim", "ad": "Azimli", "sart": "Yanlış bildiğin bir organeli sonradan doğru bil.", "simge": "mitokondri" },
-    { "id": "kusursuz", "ad": "Kusursuz Hücre", "sart": "Lise seviyesini hiç yanlış yapmadan bitir.", "simge": "golgi" }
-  ]
+    { "id": "kusursuz", "ad": "Kusursuz Hücre", "sart": "Lise seviyesini hiç yanlış yapmadan bitir.", "simge": "golgi" },
+    { "id": "kalkan", "ad": "Hücre Kalkanı", "sart": "Virüs Savunması'nda 10 dalgayı atlat.", "simge": "lizozom" },
+    { "id": "dedektif", "ad": "Hücre Dedektifi", "sart": "Hasta Hücre'de 5 vakanın hepsini çöz.", "simge": "er" },
+    { "id": "simsek", "ad": "Şimşek", "sart": "Zamana Karşı'da 200 puana ulaş.", "simge": "mitokondri" },
+    { "id": "gunluk", "ad": "Üç Gün Üst Üste", "sart": "Günün Görevi'ni 3 gün art arda çöz.", "simge": "kloroplast" },
+    { "id": "koleksiyon", "ad": "Koleksiyoncu", "sart": "9 organelin gizli bilgisini de aç.", "simge": "cekirdek" }
+  ],
+  "karsilastirmalar": [
+    { "ikili": ["mitokondri", "kloroplast"], "fark": "Kloroplast ışıkla besin üretir, mitokondri besindeki enerjiyi ATP'ye çevirir. Bitki hücresinde ikisi de vardır." },
+    { "ikili": ["er", "golgi"], "fark": "Endoplazmik retikulum taşıyan yoldur, Golgi aygıtı paketleyen kargo merkezidir. Madde genellikle önce ER'ye, sonra Golgi'ye uğrar." },
+    { "ikili": ["lizozom", "koful"], "fark": "Lizozom parçalar, koful depolar. Bitki hücresinde parçalama işini de büyük ölçüde koful yapar." },
+    { "ikili": ["ribozom", "er"], "fark": "Proteini ribozom üretir. Granüllü ER'nin üzerindeki granüller zaten ribozomdur." },
+    { "ikili": ["cekirdek", "ribozom"], "fark": "Tarif çekirdektedir (DNA), yemeği pişiren ribozomdur. Aradaki haberi mRNA taşır." },
+    { "ikili": ["cekirdek", "sentrozom"], "fark": "Bölünme kararını çekirdekteki bilgi yönetir. Hayvan hücresinde iğ ipliklerini sentrozom oluşturur." },
+    { "ikili": ["ribozom", "golgi"], "fark": "Ribozom proteini üretir, Golgi aygıtı üretilen proteini işleyip paketler." },
+    { "ikili": ["mitokondri", "lizozom"], "fark": "Mitokondri besinden enerji üretir. Lizozom büyük molekülleri küçük parçalara ayırır, ATP üretmez." }
+  ],
+  "karakter": {
+    "ad": "Sito",
+    "karsilama": ["Merhaba, ben Sito! Organellere dokun, ne iş yaptıklarını anlatayım.", "Yine geldin! Bugün hangi hücreyi kuruyoruz?", "Organellere dokunursan hepsini tanıtırım."],
+    "dogru": ["Harika!", "İşte bu!", "Tam isabet!", "Hücre sana teşekkür ediyor!", "Aynen öyle!"],
+    "seri": ["Durdurulamıyorsun!", "Organeller sıraya girdi!", "Ne seri ama!"],
+    "yanlis": ["Olur böyle şeyler.", "Bunu birlikte öğrendik.", "Bir dahakine yakalarsın.", "Yaklaştın, tekrar deneriz."],
+    "merak": ["Hımm, kim olabilir?", "İyi oku, ipucu cümlede.", "Bunu biliyorsun bence.", "Acele etme."]
+  }
 }

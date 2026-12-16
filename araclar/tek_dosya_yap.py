@@ -8,13 +8,13 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-oku = lambda yol: (KOK / yol).read_text(encoding="utf-8")
+oku = lambda yol: (KOK / yol.split("?")[0]).read_text(encoding="utf-8")
 
 html = oku("index.html")
 gom = lambda yol: json.dumps(json.loads(oku(yol)), ensure_ascii=False).replace("</", "<\\/")
 
 html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f"<style>\n{oku(m[1])}</style>", html)
-html = html.replace('<script src=', f"<script>window.ICERIK = {gom('data/icerik.json')}; window.TEST = {gom('data/test.json')};</script>\n  <script src=", 1)
+html = html.replace('<script src=', f"<script>window.ICERIK = {gom('data/icerik.json')}; window.TEST = {gom('data/test.json')}; window.VAKALAR = {gom('data/vakalar.json')};</script>\n  <script src=", 1)
 html = re.sub(r'<script src="([^"]+)"></script>', lambda m: f"<script>\n{oku(m[1])}</script>", html)
 
 (KOK / "organelya-cevrimdisi.html").write_text(html, encoding="utf-8")

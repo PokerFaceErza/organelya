@@ -10,17 +10,6 @@ const Sertifika = (() => {
     hayvan: { koyu: '#A63A30', orta: '#E98F85', acik: '#FFF3F0' }
   };
 
-  /** SVG çizimini canvas'ta kullanılabilecek bir resme çevirir. */
-  function resim(id) {
-    return new Promise(tamam => {
-      const im = new Image();
-      im.onload = () => tamam(im);
-      im.onerror = () => tamam(null);
-      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="-4 -4 108 108">${Cizimler.ORGANEL[id]}</svg>`);
-    });
-  }
-
   /** Kenarlık, hücre zarının çift katlı fosfolipit yapısına benzetildi. */
   function zarKenarlik(c, renk) {
     const molekul = (x, y, aci) => {
@@ -50,7 +39,7 @@ const Sertifika = (() => {
   /** bilgi: { isim, yuzde, unvan, hucre, seviye, puan, tarih, bitti, ikiHucre } */
   async function ciz(canvas, bilgi) {
     const renk = RENK[bilgi.hucre];
-    const resimler = await Promise.all(['cekirdek', bilgi.hucre === 'bitki' ? 'kloroplast' : 'sentrozom', 'mitokondri', 'golgi'].map(resim));
+    const resimler = await Promise.all(['cekirdek', bilgi.hucre === 'bitki' ? 'kloroplast' : 'sentrozom', 'mitokondri', 'golgi'].map(id => Cizimler.resim(Cizimler.ORGANEL[id])));
     canvas.width = G; canvas.height = Y;
     const c = canvas.getContext('2d');
     c.fillStyle = renk.acik; c.fillRect(0, 0, G, Y);

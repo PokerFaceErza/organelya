@@ -3,13 +3,27 @@
 Organellerin görevlerini ve bitki-hayvan hücresi farkını öğreten, tarayıcıda çalışan bir biyoloji oyunu.
 Kurulum veya hesap gerektirmez; bilgisayarda ve telefonda çalışır.
 
-## Nasıl oynanır?
+**Oyna:** https://pokerfaceerza.github.io/organelya/
+
+## Oyun modları
+
+| Mod | Ne yapılır? |
+|---|---|
+| **Hücre İnşa Et** | Görev kartlarıyla hücre kurulur, sonunda sertifika verilir (1 veya 2 kişi) |
+| **Virüs Savunması** | Sorularla ATP kazanılır, organeller hücreye yerleştirilir, 10 virüs dalgası atlatılır |
+| **Hasta Hücre** | Belirtilere bakıp bozulan organel bulunur (18 vaka) |
+| **Zamana Karşı** | 60 saniyede en çok organeli bilme yarışı |
+| **Günün Görevi** | Her gün herkese aynı 5 soru |
+| **Sana Özel Tekrar** | En çok yanlış yapılan organellerden kısa bir tur |
+
+## Hücre İnşa Et nasıl oynanır?
 
 1. Tek kişi veya aynı cihazda iki kişi, ortaokul veya lise seviyesi seçilir.
 2. Görev kartında organelin adı değil, **işi** yazar. Oyuncu doğru organeli seçer.
 3. Organel kendi hücresinde varsa **Hücreme yerleştir**, yoksa **Hücremde bulunmaz** denir (tuzak kartlar).
 4. Yanlış bilinen kart, farklı bir ipucuyla destenin sonuna döner.
-5. Hücre tamamlanınca başarı yüzdesini gösteren bir sertifika verilir.
+5. Hücrenin 3 canı vardır: Yanlış cevap 1 can götürür, art arda 3 doğru 1 can getirir. Can bitince 10 puan düşer ve canlar yenilenir.
+6. Hücre tamamlanınca başarı yüzdesini gösteren bir sertifika verilir.
 
 **Başarı yüzdesi** = doğru cevap ÷ verilen tüm cevaplar
 
@@ -22,14 +36,37 @@ Kurulum veya hesap gerektirmez; bilgisayarda ve telefonda çalışır.
 
 İki kişilik oyunda iki oyuncu eşit sayıda tur oynar. İkisi de aynı turda bitirirse puanı yüksek olan kazanır.
 
+## Virüs Savunması
+
+Her organel, gerçek görevine benzeyen bir iş yapar:
+
+| Organel | Oyundaki işi | Gerçekteki görevi |
+|---|---|---|
+| Ribozom | Savunma proteini atar | Protein sentezi |
+| Golgi aygıtı | Salgı keseciği gönderir, birden çok virüsü etkiler | Paketleme ve salgılama |
+| Lizozom | Yakındaki virüsleri parçalar | Hücre içi sindirim |
+| Sentrozom | Virüsleri yavaşlatır | İğ ipliklerini oluşturma |
+| Mitokondri, kloroplast | ATP kazandırır | Enerji dönüşümü |
+| Endoplazmik retikulum | Komşu organelleri hızlandırır | Madde taşıma |
+| Koful | Hücrenin dayanıklılığını yeniler; bitkide ayrıca parçalar | Depolama; bitkide parçalama |
+
+- Doğru cevap 20 ATP, art arda her 3 doğru ek 10 ATP kazandırır. Her dalga için 5 soru hakkı vardır.
+- Hücrede bulunmayan bir organel seçilirse 10 ATP boşa gider.
+- Bu bir benzetmedir: Gerçekte insanda virüslere karşı savunmayı bağışıklık sistemi hücreleri yapar.
+
 ## Dosyalar
 
 | Dosya | Görevi |
 |---|---|
-| `data/icerik.json` | Soru bankası, olay kartları, rozetler, unvanlar |
-| `js/oyun.js` | Oyunun kuralları (puan, deste, sıra, rozet) |
-| `js/arayuz.js` | Ekranlar ve düğmeler |
-| `js/cizimler.js` | Hücre ve organel çizimleri (SVG) |
+| `data/icerik.json` | Soru bankası, gizli bilgiler, karşılaştırmalar, olay kartları, rozetler, Sito'nun sözleri |
+| `data/vakalar.json` | Hasta Hücre vakaları |
+| `js/oyun.js` | Hücre İnşa Et'in kuralları (puan, can, deste, sıra, rozet) |
+| `js/savunma.js` | Virüs Savunması'nın kuralları (dalgalar, organellerin güçleri) |
+| `js/modlar.js` | Kısa modların kuralları, ustalık ve tekrar önerisi |
+| `js/arayuz.js` | Ortak ekran parçaları, ana ekran ve açılış |
+| `js/ekran-insa.js`, `ekran-savunma.js`, `ekran-modlar.js`, `ekran-olcum.js`, `ekran-bilgi.js` | Her bölümün ekranları |
+| `js/cizimler.js` | Hücre, organel, virüs ve Sito çizimleri (SVG) |
+| `js/ses.js`, `js/efekt.js` | Sesler; arka plan ve konfeti |
 | `js/sertifika.js` | Sertifika resmi |
 | `js/olcum.js` | Ölçüm modu: testler ve puanlama |
 | `data/test.json` | Ön test, son test ve anket soruları |
@@ -45,9 +82,11 @@ Kurulum veya hesap gerektirmez; bilgisayarda ve telefonda çalışır.
 python3 araclar/tek_dosya_yap.py
 ```
 
+İnternetteki sürümde tarayıcıların eski dosyayı kullanmaması için `index.html` ve `js/arayuz.js` içindeki `?v=2` sayısını da artırın.
+
 ## Ölçüm modu (ön test ve son test)
 
-Oyunun öğrenmeye etkisini araştırmak için hazırlandı. Ana ekrandan seçilir; site adresinin sonuna `?olcum=1` eklenirse seçili gelir.
+Oyunun öğrenmeye etkisini araştırmak için hazırlandı. Ana ekranın altından açılır; site adresinin sonuna `?olcum=1` eklenirse doğrudan açılır.
 
 Sıra herkes için aynıdır: 10 soruluk ön test → bitki hücresi → hayvan hücresi → 10 soruluk son test → 4 maddelik anket.
 
@@ -56,6 +95,7 @@ Sıra herkes için aynıdır: 10 soruluk ön test → bitki hücresi → hayvan 
 - Test sırasında doğru cevaplar gösterilmez ve organel rehberi kapalıdır.
 - Yarıda bırakılan ölçüm kaydedilmez.
 - Anket maddeleri bu proje için yazılmıştır, hazır bir ölçek değildir. 1 = Hiç katılmıyorum, 5 = Tamamen katılıyorum, boş = cevaplanmadı.
+- `oyun_surumu` sütunu hangi sürümün oynandığını gösterir. Farklı sürümlerle toplanan veriler birlikte değerlendirilmemelidir.
 - `onceki_oyun` ve `onceki_olcum` sütunları 0 değilse oyuncu oyunu daha önce görmüştür; analizde ayrı tutulmalıdır.
 
 **Sınırlılıklar:** Karşılaştırma grubu yoktur ve son test oyundan hemen sonra yapılır. Bu yüzden sonuçlar kalıcı öğrenmeyi
@@ -67,7 +107,7 @@ Uygulamadan önce gönüllü katılım ve veli onam formları alınmalıdır; oy
 
 - Yalnızca **biten** oyunlar ve ölçümler, yalnızca oyunun oynandığı cihazda saklanır. İnternete veri gönderilmez.
 - İsim veya okul kaydedilmez. Her oyuncunun rastgele bir kodu vardır. Sertifikaya yazılan isim saklanmaz.
-- "Kayıtlar" sayfasından oyun özetleri, oyun cevapları, ölçüm sonuçları ve test cevapları CSV olarak indirilir.
+- "Kayıtlar" sayfasından oyun özetleri, oyun cevapları, ölçüm sonuçları, test cevapları ve diğer modların cevapları CSV olarak indirilir.
 - `hata_turu` sütunu iki hatayı ayırır: `organel` (görevi bilmiyor) ve `hucre_farki` (organeli biliyor, hangi hücrede olduğunu bilmiyor).
 - `tekrar_sorusu` 0 olan satırlar, oyuncunun o organeldeki ilk denemesidir.
 
@@ -75,5 +115,5 @@ Aynı cihazda oyuncu değişince "Yeni oyuncuya geç" düğmesi kullanılmalıd�
 
 ## Yapay zekâ kullanımı
 
-Bu projenin kodu, çizimleri ve soru, test ve anket metinlerinin ilk hâli bir yapay zekâ aracı (Claude) yardımıyla hazırlanmıştır.
+Bu projenin kodu, çizimleri ve soru, vaka, test ve anket metinlerinin ilk hâli bir yapay zekâ aracı (Claude) yardımıyla hazırlanmıştır.
 Soru metinleri kullanılmadan önce ekip ve öğretmen tarafından ders kitabıyla karşılaştırılmalıdır.

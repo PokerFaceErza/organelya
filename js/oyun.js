@@ -7,6 +7,8 @@
  *    bulunup bulunmadığını bilmelidir.
  *  - Yanlış bilinen kart desteden çıkmaz; farklı bir ipucuyla destenin sonuna döner.
  *  - Deste bitince hücre tamamlanmış olur.
+ *  - Hücrenin 3 canı vardır: Yanlış cevap 1 can götürür, art arda 3 doğru 1 can getirir.
+ *    Can biterse hücre zayıflar, puan düşer ve canlar yenilenir; oyun bitmez.
  */
 const Oyun = (() => {
   const PUAN_DOGRU = 10;      // her doğru cevap
@@ -14,6 +16,8 @@ const Oyun = (() => {
   const PUAN_GUNES = 5;       // "Güneş Açtı" olay kartı
   const IPUCU_BEDELI = 3;     // ipucu kullanılan kartta düşülen puan
   const OLAY_SAYISI = 2;      // oyuncu başına olay kartı
+  const CAN = 3;              // hücrenin canı
+  const ZAYIFLAMA = 10;       // can bitince düşen puan
 
   let icerik = null;
   const rastgele = n => Math.floor(Math.random() * n);
@@ -47,7 +51,7 @@ const Oyun = (() => {
     });
     return {
       ad, hucre, deste, yerlesen: [], taninan: [], puan: 0, dogru: 0, yanlis: 0,
-      seri: 0, enIyiSeri: 0, carpan: 1, hatalar: {}, duzeltilen: [], sorulan: [], bitti: false
+      seri: 0, enIyiSeri: 0, carpan: 1, hatalar: {}, duzeltilen: [], sorulan: [], can: CAN, bitti: false
     };
   }
 
@@ -122,14 +126,17 @@ const Oyun = (() => {
     // Aynı organel daha önce sorulduysa (yanlış cevap veya virüs yüzünden) bu bir tekrar sorusudur.
     const tekrar = o.sorulan.includes(dogruId);
     if (!tekrar) o.sorulan.push(dogruId);
-    let kazanilan = 0, seriOdulu = false;
+    let kazanilan = 0, seriOdulu = false, canArtti = false, zayifladi = false;
 
     if (dogruMu) {
       o.dogru++;
       o.seri++;
       o.enIyiSeri = Math.max(o.enIyiSeri, o.seri);
       kazanilan = Math.round((PUAN_DOGRU - (oyun.ipucuAcik ? IPUCU_BEDELI : 0)) * o.carpan);
-      if (o.seri % 3 === 0) { kazanilan += PUAN_SERI; seriOdulu = true; }
+      if (o.seri % 3 === 0) {
+        kazanilan += PUAN_SERI; seriOdulu = true;
+        if (o.can < CAN) { o.can++; canArtti = true; }
+      }
       o.carpan = 1;
       o.puan += kazanilan;
       (var_ ? o.yerlesen : o.taninan).push(dogruId);
@@ -137,6 +144,7 @@ const Oyun = (() => {
     } else {
       o.yanlis++;
       o.seri = 0;
+      if (--o.can === 0) { zayifladi = true; o.can = CAN; o.puan = Math.max(0, o.puan - ZAYIFLAMA); }
       o.hatalar[dogruId] = (o.hatalar[dogruId] || 0) + 1;
       o.deste.push(gorevKarti(dogruId, oyun.seviye, no));
     }
@@ -150,7 +158,7 @@ const Oyun = (() => {
       tekrar: tekrar ? 1 : 0, ipucu: oyun.ipucuAcik ? 1 : 0,
       sure: ((Date.now() - oyun.kartZamani) / 1000).toFixed(1)
     });
-    return { dogruMu, organelDogru, var_, kazanilan, seriOdulu, dogruId, secilen };
+    return { dogruMu, organelDogru, var_, kazanilan, seriOdulu, canArtti, zayifladi, dogruId, secilen };
   }
 
   /** Sırayı ilerletir ve oyunun bitip bitmediğine bakar. */
@@ -179,8 +187,11 @@ const Oyun = (() => {
 
   const unvan = y => icerik.unvanlar.find(u => y >= u.enAz);
 
+  /** Koleksiyondaki 9 organelin de en az bir kez doğru bilinip bilinmediği. */
+  const hepsiAcik = ustalik => icerik.organeller.every(x => ustalik[x.id]?.d > 0);
+
   /** Tek kişilik oyun sonunda hak edilen rozetlerin kimlikleri. tamamlanan: daha önce bitirilen hücre tipleri */
-  function rozetKazan(oyun, tamamlanan) {
+  function rozetKazan(oyun, tamamlanan, ustalik = {}) {
     const o = oyun.oyuncular[0], y = yuzde(o), r = ['ilk'];
     const tuzaklar = icerik.organeller.filter(x => !x[o.hucre]).map(x => x.id);
     if (o.hucre === 'bitki' && y >= 80) r.push('bitki');
@@ -190,11 +201,12 @@ const Oyun = (() => {
     if (o.enIyiSeri >= 6) r.push('seri');
     if (o.duzeltilen.length) r.push('azim');
     if (oyun.seviye === 'lise' && o.yanlis === 0) r.push('kusursuz');
+    if (hepsiAcik(ustalik)) r.push('koleksiyon');
     return r;
   }
 
   return {
     icerikAyarla: v => { icerik = v; }, baslat, aktif, kartCek, olayUygula, cevapla, sonrakiTur,
-    yuzde, kazanan, unvan, rozetKazan, organel, hucredeVar, IPUCU_BEDELI
+    yuzde, kazanan, unvan, rozetKazan, hepsiAcik, organel, hucredeVar, IPUCU_BEDELI, CAN, ZAYIFLAMA
   };
 })();

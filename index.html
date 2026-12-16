@@ -4,28 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Organelya: Hücre İnşa Et</title>
-  <meta name="description" content="Görev kartlarını oku, doğru organeli bul, kendi bitki veya hayvan hücreni kur.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23FFDCD6' stroke='%23D9655A' stroke-width='7'/%3E%3Ccircle cx='57' cy='52' r='20' fill='%234B2E94'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/stil.css">
+  <meta name="description" content="Organelleri tanı, kendi bitki veya hayvan hücreni kur ve onu virüslere karşı koru.">
+  <meta name="theme-color" content="#07191C">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%235C2638' stroke='%23FF9A8B' stroke-width='7'/%3E%3Ccircle cx='57' cy='52' r='20' fill='%23B79CFF'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/stil.css?v=2">
 </head>
 <body>
+  <canvas id="arka" aria-hidden="true"></canvas>
   <header class="ust">
     <button class="marka" id="marka" type="button">Organelya</button>
-    <nav id="menu">
-      <button type="button" data-git="rehber">Organel rehberi</button>
-      <button type="button" data-git="kayit">Kayıtlar</button>
-    </nav>
-    <button type="button" id="cik" class="duz" hidden>Çık</button>
+    <div class="ust-sag">
+      <nav id="menu">
+        <button type="button" data-git="organeller">Organeller</button>
+        <button type="button" data-git="proje">Proje</button>
+      </nav>
+      <button type="button" id="cik" class="duz" hidden>Çık</button>
+      <button type="button" id="ses"></button>
+    </div>
   </header>
   <main id="ekran" tabindex="-1"><p class="yukleniyor">Hücre hazırlanıyor…</p></main>
   <dialog id="pencere"></dialog>
   <div id="duyuru" class="gizli-metin" aria-live="polite"></div>
 
-  <script src="js/cizimler.js"></script>
-  <script src="js/oyun.js"></script>
-  <script src="js/olcum.js"></script>
-  <script src="js/depo.js"></script>
-  <script src="js/sertifika.js"></script>
-  <script src="js/arayuz.js"></script>
+  <script src="js/cizimler.js?v=2"></script>
+  <script src="js/oyun.js?v=2"></script>
+  <script src="js/modlar.js?v=2"></script>
+  <script src="js/savunma.js?v=2"></script>
+  <script src="js/olcum.js?v=2"></script>
+  <script src="js/depo.js?v=2"></script>
+  <script src="js/ses.js?v=2"></script>
+  <script src="js/efekt.js?v=2"></script>
+  <script src="js/sertifika.js?v=2"></script>
+  <script src="js/arayuz.js?v=2"></script>
+  <script src="js/ekran-insa.js?v=2"></script>
+  <script src="js/ekran-olcum.js?v=2"></script>
+  <script src="js/ekran-modlar.js?v=2"></script>
+  <script src="js/ekran-savunma.js?v=2"></script>
+  <script src="js/ekran-bilgi.js?v=2"></script>
 </body>
 </html>

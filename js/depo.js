@@ -7,11 +7,16 @@ const Depo = (() => {
   let veri;
 
   const yeniKod = () => 'ORG-' + Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, 'X');
-  const bosProfil = () => ({ kod: yeniKod(), puan: 0, rozetler: [], tamamlanan: [] });
+  const SURUM = '2.0';   // ölçüm sonuçlarında hangi sürümün oynandığı yazılır
+  // ustalik: organel -> { d, y, son }, rekor: mod -> en iyi skor, gun: Günün Görevi serisi
+  const bosProfil = () => ({ kod: yeniKod(), puan: 0, rozetler: [], tamamlanan: [], ustalik: {}, rekor: {}, gun: { son: '', seri: 0, sonuc: [] } });
 
   try { veri = JSON.parse(localStorage.getItem(ANAHTAR)); } catch { veri = null; }
   if (!veri) veri = { profil: bosProfil(), oyunlar: [] };
-  if (!veri.olcumler) veri.olcumler = [];   // önceki sürümün kayıtlarıyla uyum
+  // Önceki sürümün kayıtlarıyla uyum: eksik alanlar boş değerle tamamlanır.
+  veri = { olcumler: [], denemeler: [], ...veri };
+  veri.ayar = { ses: true, seviye: 'ortaokul', ...veri.ayar };
+  veri.profil = { ...bosProfil(), ...veri.profil };
 
   function yaz() {
     // Gizli sekmede depolama kapalı olabilir; oyun yine de çalışmalı.
@@ -29,16 +34,44 @@ const Depo = (() => {
       })),
       cevaplar: oyun.cevaplar
     });
+    // İki kişilik oyunda hangi cevabın kime ait olduğu profilden bilinemez; ustalık yalnızca tek kişilikte işlenir.
+    if (oyun.mod === 'tek') oyun.cevaplar.forEach(c => ustalikIsle(c.organel, c.dogru));
     yaz();
+  }
+
+  /** Organel koleksiyonu ve tekrar önerileri için son 6 cevabı hatırlar. */
+  function ustalikIsle(organel, dogru) {
+    const u = veri.profil.ustalik[organel] ||= { d: 0, y: 0, son: [] };
+    dogru ? u.d++ : u.y++;
+    u.son = [...u.son, dogru ? 1 : 0].slice(-6);
+  }
+
+  /** Kısa modlar (Virüs Savunması, Hasta Hücre, Zamana Karşı, Günün Görevi, Tekrar) bitince çağrılır. */
+  function denemeKaydet({ mod, seviye, skor, puan, cevaplar, rozetler = [] }) {
+    veri.denemeler.push({ kod: veri.profil.kod, tarih: new Date().toISOString(), mod, seviye, skor, cevaplar });
+    cevaplar.forEach(c => ustalikIsle(c.organel, c.dogru));
+    const p = veri.profil, anahtar = `${mod}-${seviye}`, eski = p.rekor[anahtar] || 0;
+    p.rekor[anahtar] = Math.max(eski, skor);
+    if (cevaplar.length && Oyun.hepsiAcik(p.ustalik)) rozetler = [...rozetler, 'koleksiyon'];
+    const yeniRozet = profilGuncelle(puan, null, rozetler);
+    return { yeniRozet, rekorMu: skor > eski && eski > 0, rekor: p.rekor[anahtar] };
+  }
+
+  function gunKaydet(tarih, sonuc) {
+    const g = veri.profil.gun;
+    g.seri = g.son === Modlar.dun(tarih) ? g.seri + 1 : 1;
+    g.son = tarih; g.sonuc = sonuc;
+    yaz();
+    return g.seri;
   }
 
   /** Ölçümü, içindeki iki oyunla birlikte tek seferde kaydeder. */
   function olcumKaydet(o) {
     const kod = veri.profil.kod;
     veri.olcumler.push({
-      id: o.id, kod, tarih: o.tarih, seviye: o.seviye,
+      id: o.id, kod, tarih: o.tarih, seviye: o.seviye, surum: SURUM,
       // Daha önce oynamış oyuncunun ön testi "ilk bilgi" sayılmaz; analizde ayırabilmek için kaydedilir.
-      oncekiOyun: veri.oyunlar.filter(x => x.kod === kod).length,
+      oncekiOyun: [...veri.oyunlar, ...veri.denemeler].filter(x => x.kod === kod).length,
       oncekiOlcum: veri.olcumler.filter(x => x.kod === kod).length,
       on: o.on.cevaplar, onSure: o.on.sureSn, son: o.son.cevaplar, sonSure: o.son.sureSn,
       oyunYuzde: o.oyunlar.map(x => Oyun.yuzde(x.oyuncular[0])), anket: o.anket
@@ -53,7 +86,7 @@ const Depo = (() => {
     const yeni = rozetler.filter(r => !p.rozetler.includes(r));
     p.puan += puan;
     p.rozetler.push(...yeni);
-    if (!p.tamamlanan.includes(hucre)) p.tamamlanan.push(hucre);
+    if (hucre && !p.tamamlanan.includes(hucre)) p.tamamlanan.push(hucre);
     yaz();
     return yeni;
   }
@@ -81,11 +114,11 @@ const Depo = (() => {
   function olcumCsv() {
     const s = [['olcum_id', 'oyuncu_kodu', 'tarih', 'seviye', 'onceki_oyun', 'onceki_olcum', 'soru_sayisi', 'on_test_dogru',
       'son_test_dogru', 'fark', 'on_gorev', 'son_gorev', 'on_hucre_farki', 'son_hucre_farki', 'on_sure_sn', 'son_sure_sn',
-      'bitki_oyun_yuzdesi', 'hayvan_oyun_yuzdesi', ...Olcum.anket().maddeler.map((_, i) => `anket_${i + 1}`)]];
+      'bitki_oyun_yuzdesi', 'hayvan_oyun_yuzdesi', ...Olcum.anket().maddeler.map((_, i) => `anket_${i + 1}`), 'oyun_surumu']];
     const d = (c, konu) => Olcum.puan(c, konu).dogru;
     veri.olcumler.forEach(o => s.push([o.id, o.kod, o.tarih, o.seviye, o.oncekiOyun, o.oncekiOlcum, o.on.length, d(o.on), d(o.son),
       d(o.son) - d(o.on), d(o.on, 'gorev'), d(o.son, 'gorev'), d(o.on, 'hucre_farki'), d(o.son, 'hucre_farki'), o.onSure, o.sonSure,
-      ...o.oyunYuzde, ...o.anket.map(x => x ?? '')]));
+      ...o.oyunYuzde, ...o.anket.map(x => x ?? ''), o.surum || '1.1']));
     return csv(s);
   }
 
@@ -97,10 +130,19 @@ const Depo = (() => {
     return csv(s);
   }
 
+  /** Her satır, kısa modlarda verilmiş bir cevap. */
+  function denemeCsv() {
+    const s = [['oyuncu_kodu', 'tarih', 'mod', 'seviye', 'skor', 'sira', 'organel', 'secilen', 'dogru']];
+    veri.denemeler.forEach(o => o.cevaplar.forEach((c, i) => s.push([o.kod, o.tarih, o.mod, o.seviye, o.skor, i + 1, c.organel, c.secilen, c.dogru])));
+    return csv(s);
+  }
+
   return {
+    ayar: () => veri.ayar, ayarla: a => { Object.assign(veri.ayar, a); yaz(); }, denemeler: () => veri.denemeler,
+    denemeKaydet, gunKaydet, denemeCsv,
     profil: () => veri.profil, oyunlar: () => veri.oyunlar, olcumler: () => veri.olcumler,
     oyunKaydet, olcumKaydet, profilGuncelle, cevapCsv, oyunCsv, olcumCsv, testCsv,
     yeniOyuncu: () => { veri.profil = bosProfil(); yaz(); },
-    kayitlariSil: () => { veri.oyunlar = []; veri.olcumler = []; yaz(); }
+    kayitlariSil: () => { veri.oyunlar = []; veri.olcumler = []; veri.denemeler = []; yaz(); }
   };
 })();
