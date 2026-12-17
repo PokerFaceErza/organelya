@@ -80,6 +80,7 @@
       <p>Oyunun kodu, çizimleri ve soru, vaka, test ve anket metinlerinin ilk hâli bir yapay zekâ aracının (Claude) yardımıyla hazırlandı. İngilizce çeviri de aynı araçla yapıldı.</p>
       <h2>Oyun ile gerçek arasındaki fark</h2>
       <p>Virüs Savunması'nda organeller virüslere karşı savaşır. Gerçekte insanda bu savunmayı bağışıklık sistemi hücreleri yapar. Organellerin oyundaki güçleri, hücredeki gerçek görevlerinden esinlenerek seçildi.</p>
+      <p>Ribozom Yolculuğu'nda ribozom hücrenin içinde uçar. Gerçekte amino asitler ribozoma taşınır ve protein, keseciklerle organelden organele gider. Oyun bu yolu bir yolculuk olarak anlatır.</p>
       <p>3B modeller bu proje için formüllerle oluşturuldu. Renkler, boyutlar ve oranlar öğretmek için seçildi, gerçek bir mikroskop görüntüsü değildir.</p>
       <button type="button" class="ana-dugme" id="anaya">Ana ekrana dön</button></article>`, 'sayfa');
     Arayuz.gitBagla(Arayuz.ekran);

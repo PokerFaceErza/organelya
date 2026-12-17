@@ -323,6 +323,7 @@
     { "id": "kasif", "ad": "Hücre Kâşifi", "sart": "3B yolculukta bütün organelleri ziyaret et.", "simge": "er" },
     { "id": "bolunme", "ad": "Bölünme Ustası", "sart": "Bölünme Laboratuvarı'nda 8 sorunun en az 7'sini bil.", "simge": "sentrozom" },
     { "id": "cesit", "ad": "Hücre Uzmanı", "sart": "Hücre Çeşitleri'nde 8 sorunun en az 7'sini bil.", "simge": "mitokondri" },
+    { "id": "pilot", "ad": "Usta Ribozom", "sart": "Ribozom Yolculuğu'nu hiç can kaybetmeden bitir.", "simge": "ribozom" },
     { "id": "kahraman", "ad": "Hücreköy Kahramanı", "sart": "Hikâye modunun son bölümünü bitir.", "simge": "cekirdek" }
   ],
   "siparisler": [

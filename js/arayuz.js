@@ -121,6 +121,9 @@ const Arayuz = (() => {
           <button type="button" class="mod mod-yolculuk" data-mod="yolculuk">
             <span class="mod-sahne">${sahne([['hucre-hayvan', 'a'], ['cekirdek', 'b'], ['er', 'c']])}</span>
             <span class="mod-yazi"><b>Hücre içinde 3B yolculuk</b><span>Hücrenin içinde dolaş, organellere yaklaş.</span></span></button>
+          <button type="button" class="mod mod-macera" data-mod="macera">
+            <span class="mod-sahne"><i class="iz"></i>${sahne([['ribozom', 'a'], ['golgi', 'b'], ['er', 'c'], ['v-hizli', 'd']])}<i class="amino kirmizi"></i><i class="amino mavi"></i><i class="amino sari"></i><i class="amino yesil"></i></span>
+            <span class="mod-yazi"><b>Ribozom Yolculuğu</b><span>Hücrenin içinde uç! Amino asitleri topla, virüslerden kaç ve ürettiğin proteini hücre zarına ulaştır.</span>${rekor('macera') ? `<em>En iyin: ${rekor('macera')} puan</em>` : '<em>Yeni 3B oyun</em>'}</span></button>
           <button type="button" class="mod mod-fabrika" data-mod="fabrika">
             <span class="mod-sahne">${sahne([['ribozom', 'a'], ['golgi', 'b']])}</span>
             <span class="mod-yazi"><b>Protein Fabrikası</b><span>Siparişleri doğru organellerden geçirip teslim et.</span>${rekor('fabrika') ? `<em>En iyin: ${rekor('fabrika')} puan</em>` : ''}</span></button>
@@ -266,6 +269,7 @@ const Arayuz = (() => {
     Oyun.icerikAyarla(icerik);
     Savunma.icerikAyarla(icerik);
     Fabrika.icerikAyarla(icerik);
+    Macera.icerikAyarla(icerik);
     // Adresin sonuna ?olcum=1 eklenirse doğrudan ölçüm modu, ?kontrol=1 eklenirse öğretmen sayfası açılır.
     if (adres.get('olcum') === '1') ekranlar.olcum();
     else if (adres.get('kontrol') === '1') ekranlar.kontrol();   // öğretmenler için soru listesi

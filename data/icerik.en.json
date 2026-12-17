@@ -757,6 +757,12 @@
    "simge": "mitokondri"
   },
   {
+   "id": "pilot",
+   "ad": "Master Ribosome",
+   "sart": "Finish the Ribosome Journey without losing a life.",
+   "simge": "ribozom"
+  },
+  {
    "id": "kahraman",
    "ad": "Hero of Cell Town",
    "sart": "Finish the last chapter of the story mode.",

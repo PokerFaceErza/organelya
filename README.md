@@ -12,6 +12,7 @@ Kurulum veya hesap gerektirmez; bilgisayarda ve telefonda çalışır.
 | **Hücreköy'ün kurtuluşu** | 9 bölümlük hikâye modu: Her bölüm bir oyunu kısa bir görevle oynatır, yıldız kazanılır |
 | **Hücre İnşa Et** | Görev kartlarıyla hücre kurulur, sonunda sertifika verilir (1 veya 2 kişi) |
 | **Virüs Savunması** | Sorularla ATP kazanılır, organeller hücreye yerleştirilir, 10 virüs dalgası atlatılır |
+| **Ribozom Yolculuğu** | Ribozom olarak hücrenin içinde 3B uçulur: çekirdekten çıkış, tarifteki sırayla amino asit toplama, ER kanalı, organel kapıları (görev soruları), Golgi'de paketleme ve hücre zarından teslim |
 | **Hücre Çeşitleri** | Sinir, kas, alyuvar, akyuvar, bakteri ve yaprak hücresi 3B incelenir; yapının göreve uyumu sorulur |
 | **Bölünme Laboratuvarı** | Mitoz ve mayoz 3B izlenir (krossing-over dâhil); evre sıralama, evre bulma ve kromozom sayısı soruları |
 | **Protein Fabrikası** | Siparişler (salgı proteini, lizozom enzimi, zar lipidi...) organellerden doğru sırayla geçirilir |
@@ -90,6 +91,7 @@ Her organel, gerçek görevine benzeyen bir iş yapar:
 | `data/vakalar.json` | Hasta Hücre vakaları |
 | `js/oyun.js` | Hücre İnşa Et'in kuralları (puan, can, deste, sıra, rozet) |
 | `js/dil.js`, `js/dil-en.js` | Dil seçimi ve ekran yazılarının İngilizcesi |
+| `js/macera.js`, `js/ekran-macera.js` | Ribozom Yolculuğu: kurallar ve ekran (perspektif çizimi, kontroller) |
 | `js/ekran-cesitler.js` | Hücre Çeşitleri (modeller: `uc-boyut.js` içinde `h-` ile başlayanlar) |
 | `js/ekran-bolunme.js` | Bölünme Laboratuvarı (model: `uc-boyut.js` içindeki `bolunme`) |
 | `js/fabrika.js`, `js/ekran-fabrika.js` | Protein Fabrikası'nın kuralları ve ekranı |
