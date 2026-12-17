@@ -6,6 +6,8 @@
  *  - Her organel GERÇEK görevine benzeyen bir iş yapar (örneğin mitokondri ATP üretir).
  *  - Hücrede bulunmayan bir organel seçilirse ATP boşa gider.
  *  - Her 4 doğru cevap bir özel güç kazandırır: hayvan hücresinde antikor, bitki hücresinde RNA kesme.
+ *  - Kalkanlı virüslerin önce kalkanı kırılır. 10. dalgada Kral Virüs gelir: yardımcı virüs çağırır ve bir süre korunur.
+ *  - Uzman zorluğunda virüsler daha dayanıklı ve hızlıdır.
  *  - Zara ulaşan virüs hücreye hasar verir. Hasar 0'a inerse oyun biter, 10 dalga atlatılırsa kazanılır.
  *
  * Konumlar hücrenin merkezine göredir (merkez 0,0). Zaman saniye, ilerleme adim() ile hesaplanır.
@@ -31,14 +33,17 @@ const Savunma = (() => {
     hizli: { can: 11, hiz: 46, hasar: 5, r: 11, atp: 1 },
     zarfli: { can: 62, hiz: 19, hasar: 14, r: 19, atp: 3 },
     kume: { can: 34, hiz: 22, hasar: 12, r: 20, atp: 2 },   // yok olunca 3 küçük virüse dağılır
-    dev: { can: 270, hiz: 12, hasar: 45, r: 34, atp: 15 }
+    dev: { can: 270, hiz: 12, hasar: 45, r: 34, atp: 15 },
+    kalkanli: { can: 30, hiz: 21, hasar: 12, r: 17, atp: 3, kalkan: 34 },   // önce protein kalkanı kırılır
+    kral: { can: 650, hiz: 8.5, hasar: 30, r: 46, atp: 60 }              // son dalganın patronu
   };
+  const KRAL_CAGRI = 5.5, KRAL_KORUMA = 4.5;   // kaç saniyede bir yardımcı çağırır, korunma ne kadar sürer
 
   // Her dalga: kaç yönden gelindiği ve virüs sayıları
   const DALGALAR = [
     { yon: 1, normal: 5 }, { yon: 1, normal: 8 }, { yon: 2, normal: 6, hizli: 5 }, { yon: 2, normal: 8, zarfli: 2 },
     { yon: 1, dev: 1, normal: 6 }, { yon: 2, kume: 4, hizli: 7 }, { yon: 3, zarfli: 5, normal: 9 },
-    { yon: 3, kume: 5, hizli: 12 }, { yon: 4, zarfli: 6, kume: 4, normal: 8 }, { yon: 2, dev: 2, zarfli: 4, hizli: 10 }
+    { yon: 3, kume: 5, hizli: 12, kalkanli: 3 }, { yon: 4, zarfli: 6, kume: 4, normal: 6, kalkanli: 4 }, { yon: 2, kral: 1, zarfli: 4, hizli: 10, kalkanli: 2 }
   ];
 
   // Özel güç: 4 doğru cevapla dolar, en çok 2 tane birikir. İkisi de canlıların virüslere karşı gerçekten kullandığı yollardır.
@@ -60,12 +65,13 @@ const Savunma = (() => {
     return { ...plan, guclenme: 1.115 ** (no - 1) * 1.12 ** Math.max(0, no - SON_DALGA) };
   }
 
-  function baslat(hucre, seviye) {
+  /** secenek: { uzman, dalga: kaçıncı dalgadan başlanacağı, atp, sonDalga, guc: hazır özel güç, carpan: virüslerin dayanıklılığı } (hikâye bölümleri için) */
+  function baslat(hucre, seviye, { uzman = false, dalga = 0, atp = BASLANGIC_ATP, sonDalga = SON_DALGA, guc = 0, carpan = 1 } = {}) {
     const s = {
-      hucre, seviye, zaman: 0, dalga: 0, durum: 'hazirlik', atp: BASLANGIC_ATP,
+      hucre, seviye, uzman, sonDalga, carpan, zaman: 0, dalga, durum: 'hazirlik', atp,
       // Bitki hücresinde hücre çeperi vardır, bu yüzden biraz daha dayanıklıdır.
       enCokCan: hucre === 'bitki' ? 110 : 100, yuvalar: Array(YUVA_SAYISI).fill(null), virusler: [], mermiler: [],
-      bekleyen: [], soruHakki: SORU_HAKKI, seri: 0, gucDolu: 0, gucHazir: 0, gucKalan: 0, cevaplar: [], yokEdilen: 0, puan: 0, olaylar: [], sonuc: null, yonler: []
+      bekleyen: [], soruHakki: SORU_HAKKI, seri: 0, gucDolu: 0, gucHazir: guc, gucKalan: 0, cevaplar: [], yokEdilen: 0, puan: 0, olaylar: [], sonuc: null, yonler: []
     };
     s.can = s.enCokCan;
     yonSec(s);
@@ -84,15 +90,19 @@ const Savunma = (() => {
     s.durum = 'dalga';
     const plan = dalgaPlani(s.dalga);
     const liste = Object.keys(VIRUS).flatMap(tur => Array(plan[tur] || 0).fill(tur)).sort(() => Math.random() - .5);
-    // Dev virüs en son gelir; diğerleri giderek sıklaşır.
-    liste.sort((a, b) => (a === 'dev') - (b === 'dev'));
+    // Dev virüsler en son, Kral Virüs en en son gelir; diğerleri giderek sıklaşır.
+    const sira = t => ({ dev: 1, kral: 2 })[t] || 0;
+    liste.sort((a, b) => sira(a) - sira(b));
     const ara = Math.max(.55, 1.7 - s.dalga * .09);
     s.bekleyen = liste.map((tur, i) => ({ tur, an: s.zaman + .6 + i * ara, yon: s.yonler[i % s.yonler.length] + (Math.random() - .5) * .6 }));
   }
 
   function virusEkle(s, tur, x, y, kat_ = 1) {
-    const v = VIRUS[tur], can = v.can * dalgaPlani(s.dalga).guclenme * kat_;
-    s.virusler.push({ tur, x, y, can, tamCan: can, hiz: v.hiz, r: v.r, faz: Math.random() * 6, vurus: 0, yavas: 1 });
+    const v = VIRUS[tur], g = dalgaPlani(s.dalga).guclenme * kat_ * (s.uzman ? 1.22 : 1) * (s.carpan || 1), can = v.can * g;
+    const yeni = { tur, x, y, can, tamCan: can, hiz: v.hiz * (s.uzman ? 1.08 : 1), r: v.r, faz: Math.random() * 6, vurus: 0, yavas: 1 };
+    if (v.kalkan) yeni.kalkan = yeni.tamKalkan = v.kalkan * g;
+    if (tur === 'kral') Object.assign(yeni, { cagri: KRAL_CAGRI, koruma: 0, korundu: false });
+    s.virusler.push(yeni);
   }
 
   /** Zarın merkeze uzaklığı: hayvan hücresi yuvarlak, bitki hücresi köşelidir. */
@@ -108,6 +118,8 @@ const Savunma = (() => {
 
   function hasarVer(s, v, miktar) {
     if (v.can <= 0) return;
+    if (v.koruma > 0) miktar *= .3;
+    if (v.kalkan > 0) { v.kalkan -= miktar; v.vurus = .12; if (v.kalkan > 0) return; miktar = -v.kalkan; v.kalkan = 0; s.olaylar.push({ tur: 'kalkan-kirildi', x: v.x, y: v.y }); }
     v.can -= miktar;
     v.vurus = .12;
     if (v.can > 0) return;
@@ -115,6 +127,7 @@ const Savunma = (() => {
     s.atp += VIRUS[v.tur].atp;
     s.puan += VIRUS[v.tur].atp * 2;
     s.olaylar.push({ tur: 'yok', x: v.x, y: v.y, virus: v.tur });
+    if (v.tur === 'kral') s.kralYenildi = true;
     if (v.tur === 'kume') [0, 2.1, 4.2].forEach(a => virusEkle(s, 'hizli', v.x + Math.cos(a) * 22, v.y + Math.sin(a) * 22, .7));
   }
 
@@ -131,6 +144,20 @@ const Savunma = (() => {
 
     s.gucKalan = Math.max(0, s.gucKalan - dt);
     s.virusler.forEach(v => { v.yavas = s.gucKalan ? GUC_YAVAS : 1; v.vurus = Math.max(0, v.vurus - dt); });
+    // Kral Virüs: belli aralıklarla yardımcı çağırır, canı yarıya inince bir süre korunur.
+    s.virusler.filter(v => v.tur === 'kral' && v.can > 0).forEach(v => {
+      v.koruma = Math.max(0, v.koruma - dt);
+      if ((v.cagri -= dt) <= 0) {
+        v.cagri = KRAL_CAGRI;
+        [0, 2.1, 4.2].forEach(a => virusEkle(s, 'hizli', v.x + Math.cos(a + s.zaman) * 52, v.y + Math.sin(a + s.zaman) * 52, .9));
+        s.olaylar.push({ tur: 'kral-cagri', x: v.x, y: v.y });
+      }
+      if (!v.korundu && v.can < v.tamCan / 2) {
+        v.korundu = true; v.koruma = KRAL_KORUMA;
+        [-.5, .5].forEach(a => virusEkle(s, 'kalkanli', v.x + Math.cos(a) * 60, v.y + Math.sin(a) * 60));
+        s.olaylar.push({ tur: 'kral-koruma', x: v.x, y: v.y });
+      }
+    });
     s.yuvalar.forEach((k, i) => {
       if (!k) return;
       const ozellik = KULE[k.tur], yer = yuvaYeri(i), guc = ozellik.guc * kat(k), hiz = hizlanma(s, i);
@@ -169,12 +196,20 @@ const Savunma = (() => {
 
     s.virusler.forEach(v => {
       if (v.can <= 0) return;
+      // Kral Virüs zara yapışır ve yok edilene kadar belli aralıklarla hasar verir.
+      if (v.yapisti) {
+        if ((v.isir -= dt) <= 0) { v.isir = 1.6; s.can -= VIRUS.kral.hasar * .2; s.olaylar.push({ tur: 'hasar', x: v.x, y: v.y }); }
+        return;
+      }
       const d = Math.hypot(v.x, v.y), yol = v.hiz * v.yavas * dt;
       // Dosdoğru değil, hafifçe salınarak yaklaşırlar.
       const sal = Math.sin(s.zaman * 2 + v.faz) * .35;
       v.x -= (v.x / d * Math.cos(sal) - v.y / d * Math.sin(sal)) * yol;
       v.y -= (v.y / d * Math.cos(sal) + v.x / d * Math.sin(sal)) * yol;
-      if (iceride(s, v)) {
+      if (iceride(s, v) && v.tur === 'kral') {
+        v.yapisti = true; v.isir = 1.6; s.can -= VIRUS.kral.hasar;
+        s.olaylar.push({ tur: 'hasar', x: v.x, y: v.y });
+      } else if (iceride(s, v)) {
         v.can = 0;
         s.can -= VIRUS[v.tur].hasar;
         s.olaylar.push({ tur: 'hasar', x: v.x, y: v.y });
@@ -194,7 +229,7 @@ const Savunma = (() => {
     s.durum = 'hazirlik';
     yonSec(s);
     s.olaylar.push({ tur: 'dalga-bitti' });
-    if (s.dalga === SON_DALGA) s.olaylar.push({ tur: 'kazandi' });
+    if (s.dalga === s.sonDalga) s.olaylar.push({ tur: 'kazandi' });
   }
 
   /* ---------- Sorular ve organel yerleştirme ---------- */

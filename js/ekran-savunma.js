@@ -10,7 +10,7 @@
   const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let resimler = null;
 
-  const VIRUS_RENGI = { normal: '#FF6FA8', hizli: '#FFD25E', zarfli: '#C08BFF', kume: '#FF86C2', dev: '#FF5C86' };
+  const VIRUS_RENGI = { normal: '#FF6FA8', hizli: '#FFD25E', zarfli: '#C08BFF', kume: '#FF86C2', dev: '#FF5C86', kalkanli: '#7FD8FF', kral: '#FFB340' };
 
   async function resimleriYukle() {
     const liste = [...Object.keys(Cizimler.ORGANEL), 'kucuk-koful', 'savunma-hayvan', 'savunma-bitki', 'arka-hucre', ...Object.keys(Cizimler.VIRUS).map(t => 'v-' + t)];
@@ -27,22 +27,28 @@
     Object.entries({ ...RENK, ...VIRUS_RENGI, atp: '#FFE27A', yuva: '#BFEFEF' }).forEach(([ad, renk]) => { resimler['isik-' + ad] = leke(renk, renk + '55'); });
   }
 
-  /** kayit: yarım kalan bir oyundan devam ediliyorsa onun sakladığı durum */
-  async function basla(hucre, kayit = null) {
-    const s = kayit ? JSON.parse(JSON.stringify(kayit.s)) : Savunma.baslat(hucre, Depo.ayar().seviye), { seviye } = s;
+  /**
+   * kayit: yarım kalan bir oyundan devam ediliyorsa onun sakladığı durum
+   * secenek: { uzman, gorev } gorev: hikâye bölümü ({ dalga, sonDalga, atp, bitince(sonuc) }); bölümler saklanmaz
+   */
+  async function basla(hucre, kayit = null, { uzman = false, gorev = null } = {}) {
+    const s = kayit ? JSON.parse(JSON.stringify(kayit.s)) : Savunma.baslat(hucre, Depo.ayar().seviye, { uzman, ...(gorev || {}) }), { seviye } = s;
+    s.sonDalga ??= Savunma.SON_DALGA;   // önceki sürümde saklanan oyunlarda bu bilgi yoktur
+    const zor = s.uzman || seviye === 'lise';   // zor sorular: 3B modeldeki parçalar
     const deste = Modlar.zamanBaslat(seviye);               // soru destesi: kartlar karışık gelir, aynı organel art arda çıkmaz
     const tuzaklar = new Set(kayit ? kayit.tuzaklar : []);  // oyuncunun "bu hücrede bulunmaz" diye öğrendikleri
     const gucu = Savunma.OZEL_GUC[s.hucre];
     /** Yalnızca dalga aralarında saklanır; dalga sırasında çıkan oyuncu o dalganın başından devam eder. */
-    const sakla = () => { if (s.durum === 'hazirlik' && (s.dalga || s.cevaplar.length)) Depo.savunmaSakla({ s, tuzaklar: [...tuzaklar] }); };
+    const sakla = () => { if (!gorev && s.durum === 'hazirlik' && (s.dalga || s.cevaplar.length)) Depo.savunmaSakla({ s, tuzaklar: [...tuzaklar] }); };
     let gorunum = 'ana', yuva = null, soru = null, hizli = false, bitti = false, no, son = 0, efektler = [], isaret = 0, zarKizil = 0, sarsinti = 0, sonAtp = -1;
 
     goster(`<div class="alan" id="alan"><canvas id="tuval" aria-hidden="true"></canvas>
         <div class="gosterge"><span><small>Dalga</small><b id="g-dalga"></b></span><span class="g-atp"><small>ATP</small><b id="g-atp"></b></span>
           <span class="g-can"><small>Hücre zarı</small><div class="cubuk" role="progressbar" aria-label="Hücre zarının dayanıklılığı" aria-valuemin="0" aria-valuemax="100" id="g-can"><i></i></div></span></div>
         <div id="yuvalar">${s.yuvalar.map((_, i) => `<button type="button" class="yuva" data-yuva="${i}"></button>`).join('')}</div></div>
+        <div class="kral-cubuk" id="kral" hidden><b>Kral Virüs</b><div class="cubuk"><i></i></div></div>
       <section class="sv-panel" id="sv-panel"></section>`, 'savunma',
-    { oyunda: true, cikis: 'Oyunun saklanır. Döndüğünde bu dalganın başından devam edebilirsin.', kapaninca: () => { bitti = true; cancelAnimationFrame(no); gozlem.disconnect(); } });
+    { oyunda: true, cikis: gorev ? 'Bölüm yarım kalır.' : 'Oyunun saklanır. Döndüğünde bu dalganın başından devam edebilirsin.', kapaninca: () => { bitti = true; cancelAnimationFrame(no); gozlem.disconnect(); } });
 
     const tuval = $('#tuval'), c = tuval.getContext('2d'), alan = $('#alan'), panel = $('#sv-panel');
     let olcek = 1, g = 0, y = 0;
@@ -73,13 +79,15 @@
     const YENI_VIRUS = {
       3: 'Yeni virüs: sarı olanlar küçük ama çok hızlı. Sentrozom onları yavaşlatır.',
       4: 'Yeni virüs: zarflı virüsler dayanıklıdır. Yükseltilmiş organeller işini kolaylaştırır.',
-      6: 'Yeni virüs: kümeler yok olunca dağılıyor. Golgi aygıtı kalabalığa karşı çok işe yarar.'
+      6: 'Yeni virüs: kümeler yok olunca dağılıyor. Golgi aygıtı kalabalığa karşı çok işe yarar.',
+      8: 'Yeni virüs: mavi kalkanlılar. Önce protein kalkanlarını kırman gerekiyor.',
+      10: 'Dikkat! Kral Virüs geliyor. Yardımcı çağırır ve canı yarıya inince bir süre korunur. Özel gücünü ona sakla!'
     };
     function oneri() {
       if (YENI_VIRUS[s.dalga + 1] && s.yuvalar.some(Boolean)) return YENI_VIRUS[s.dalga + 1];
       const n = s.yuvalar.filter(Boolean).length;
       if (!n) return 'Soru çözüp ATP topla, sonra kırmızı okun yanındaki yuvaya dokun ve bir organel yerleştir. Ribozom iyi bir başlangıç!';
-      if (s.dalga + 1 === 5 || s.dalga + 1 === 10) return 'Dev virüs geliyor! Okun olduğu tarafı güçlendir.';
+      if (s.dalga + 1 === 5) return 'Dev virüs geliyor! Okun olduğu tarafı güçlendir.';
       if (s.dalga === 1) return 'Enerji üreten bir organel, sonraki dalgalarda sana çok ATP kazandırır.';
       if (s.dalga === 6) return 'Kurduğun bir organele dokunursan onu yükseltebilirsin.';
       return 'Kırmızı oklar virüslerin nereden geleceğini gösteriyor.';
@@ -128,13 +136,13 @@
     function soruAc() {
       if (!s.soruHakki) return;
       // Cevaplanmadan kapatılan soru yeniden gelir; böylece zor sorular atlanamaz.
-      if (!soru) soru = { ...Modlar.savunmaSorusu(deste, s.cevaplar.length, s.dalga + 1) };
+      if (!soru) soru = { ...Modlar.savunmaSorusu(deste, s.cevaplar.length, s.dalga + 1, zor) };
       gorunum = 'soru'; yuva = null;
       panelCiz();
     }
     function soruPaneli() {
       const yer = soru.tur === 'yer';
-      panel.innerHTML = `<p class="tur-adi">${{ gorev: 'Görev kartı', yer: 'Hangi hücrede?', vaka: 'Hasta hücre' }[soru.tur]}</p><p class="gorev">${soru.metin}</p>
+      panel.innerHTML = `<p class="tur-adi">${{ gorev: 'Görev kartı', yer: 'Hangi hücrede?', vaka: 'Hasta hücre', yapi: 'Zor soru' }[soru.tur]}</p><p class="gorev">${soru.metin}</p>
         <div class="siklar ${yer ? '' : 'dortlu'}">${soru.secenekler.map(x => `<button type="button" class="sik" data-id="${x.id}">${yer ? '' : Cizimler.organel(x.id)}<span>${yer ? x.ad : Arayuz.adlar()[x.id]}</span></button>`).join('')}</div>
         <div id="sv-geri"><button type="button" class="duz" id="kapat">Hücreye dön</button></div>`;
       duyur(soru.metin);
@@ -147,7 +155,7 @@
         if (!dogru) b.classList.add('yanlis');
         Ses.cal(gucGeldi ? 'rozet' : dogru ? 'dogru' : 'yanlis');
         if (dogru) Efekt.ucanYazi(`+${kazanilan} ATP`, b);
-        $('#sv-geri').innerHTML = `<p role="status"><b>${dogru ? `Doğru! +${kazanilan} ATP.` : yer ? `Doğrusu: ${soru.secenekler.find(x => x.id === soru.dogru).ad}.` : `Bu, ${ad(soru.organel)}.`}</b> ${yer && o.neden ? o.neden : o.ozet}</p>
+        $('#sv-geri').innerHTML = `<p role="status"><b>${dogru ? `Doğru! +${kazanilan} ATP.` : yer ? `Doğrusu: ${soru.secenekler.find(x => x.id === soru.dogru).ad}.` : `Bu, ${ad(soru.organel)}.`}</b> ${soru.aciklama || (yer && o.neden ? o.neden : o.ozet)}</p>
           ${gucGeldi ? `<p class="guc-bilgi"><b>${gucu.isim} hazır!</b> Dalga sırasında kullan.</p>` : ''}
           ${!dogru && !yer ? '<button type="button" class="duz" id="karsilastir">İkisini karşılaştır</button>' : ''}
           <div class="sv-dugmeler yan">${s.soruHakki ? `<button type="button" class="ana-dugme" id="siradaki">Sıradaki soru <small>${s.soruHakki} soru kaldı</small></button>` : ''}<button type="button" class="${s.soruHakki ? 'ikinci-dugme' : 'ana-dugme'}" id="kapat">Hücreye dön</button></div>`;
@@ -206,9 +214,12 @@
     /** Sayılar her karede güncellenir; paneldeki düğmeler yeterli ATP olunca açılır. */
     function gostergeCiz() {
       const atp = Math.floor(s.atp);
-      $('#g-dalga').textContent = s.dalga > Savunma.SON_DALGA ? `${s.dalga}` : `${Math.max(1, s.dalga + (s.durum === 'hazirlik' ? 1 : 0))} / ${Savunma.SON_DALGA}`;
+      $('#g-dalga').textContent = s.dalga > s.sonDalga ? `${s.dalga}` : `${Math.max(1, s.dalga + (s.durum === 'hazirlik' ? 1 : 0))} / ${s.sonDalga}`;
       $('#g-can').firstElementChild.style.width = `${100 * s.can / s.enCokCan}%`;
       $('#g-can').classList.toggle('az', s.can < s.enCokCan * .35);
+      const kral = s.virusler.find(v => v.tur === 'kral');
+      $('#kral').hidden = !kral;
+      if (kral) { $('#kral i').style.width = `${100 * Math.max(0, kral.can) / kral.tamCan}%`; $('#kral').classList.toggle('korunuyor', kral.koruma > 0); }
       if (atp === sonAtp) return;
       sonAtp = atp;
       $('#g-atp').textContent = atp;
@@ -307,9 +318,15 @@
       leke('golge', v.x + 3, v.y + v.r * .7, b * 1.150, .7);
       isik(v.tur, v.x, v.y, b * 1.700, .22);
       cizResim('v-' + v.tur, v.x, v.y, b, Math.sin(t * .9 + v.faz) * .7);
+      if (v.kalkan > 0) {   // altıgen protein kalkanı, kırıldıkça incelir
+        c.globalAlpha = .35 + .65 * v.kalkan / v.tamKalkan;
+        c.beginPath(); for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 3 + t * .6; c[i ? 'lineTo' : 'moveTo'](v.x + Math.cos(a) * (v.r + 9), v.y + Math.sin(a) * (v.r + 9)); }
+        c.strokeStyle = '#9FE8FF'; c.lineWidth = 2 + 3 * v.kalkan / v.tamKalkan; c.stroke(); c.globalAlpha = 1;
+      }
+      if (v.koruma > 0) isik('kral', v.x, v.y, v.r * 4.500, .45 + .2 * Math.sin(t * 12));
       if (v.yavas < 1) { daire(v.x, v.y, v.r + 6); c.strokeStyle = s.gucKalan ? 'rgb(191 233 255 / .8)' : 'rgb(255 224 191 / .7)'; c.lineWidth = 2.500; c.setLineDash([6, 5]); c.lineDashOffset = t * 14; c.stroke(); c.setLineDash([]); }
       if (v.vurus > 0) isik('yuva', v.x, v.y, v.r * 3.200, Math.min(1, v.vurus * 7));
-      if (v.can < v.tamCan) {
+      if (v.can < v.tamCan && v.tur !== 'kral') {
         const g_ = v.r * 2;
         c.fillStyle = 'rgb(4 14 16 / .8)'; c.beginPath(); c.roundRect(v.x - v.r - 1, v.y - v.r * 1.500 - 9, g_ + 2, 6.500, 3); c.fill();
         c.fillStyle = VIRUS_RENGI[v.tur]; c.beginPath(); c.roundRect(v.x - v.r, v.y - v.r * 1.500 - 8, Math.max(3, g_ * Math.max(0, v.can / v.tamCan)), 4.500, 2); c.fill();
@@ -364,13 +381,19 @@
           for (let i = 0; i < 12; i++) { const a = Math.random() * 7, h = buyuk * (1.500 + Math.random() * 3); efektler.push({ tur: 'parca', x: o.x, y: o.y, hx: Math.cos(a) * h, hy: Math.sin(a) * h, r: 2 + Math.random() * buyuk * .28, renk: i % 3 ? VIRUS_RENGI[o.virus] : '#FFF0F5', t: 0, sure: .5 + Math.random() * .3 }); }
           if (o.virus === 'dev' && !azHareket) sarsinti = 1;
         } else if (o.tur === 'salgi') efektler.push({ tur: 'parilti', x: o.x, y: o.y, r: Savunma.KULE.golgi.alan * 2.200, renk: 'golgi', t: 0, sure: .35 }, { tur: 'halka', x: o.x, y: o.y, r: Savunma.KULE.golgi.alan, renk: RENK.golgi, t: 0, sure: .4 });
-        else if (o.tur === 'hasar') { Ses.cal('hasar'); zarKizil = .7; if (!azHareket) sarsinti = Math.min(1, sarsinti + .6); efektler.push({ tur: 'halka', x: o.x, y: o.y, r: 40, renk: '#FF3B5C', t: 0, sure: .5 }); }
+        else if (o.tur === 'kalkan-kirildi') { Ses.cal('kalkan'); efektler.push({ tur: 'halka', x: o.x, y: o.y, r: 40, renk: '#9FE8FF', t: 0, sure: .45 }); }
+        else if (o.tur === 'kral-cagri' || o.tur === 'kral-koruma') {
+          Ses.cal('kral');
+          efektler.push({ tur: 'halka', x: o.x, y: o.y, r: 110, renk: '#FFB340', t: 0, sure: .7 });
+          if (o.tur === 'kral-koruma') { duyur('Kral Virüs korunuyor'); if (gorunum === 'ana') panelCiz(['merak', 'Kral Virüs altın kalkanla korunuyor! Birkaç saniye sonra yeniden savunmasız kalacak.']); }
+        } else if (o.tur === 'hasar') { Ses.cal('hasar'); zarKizil = .7; if (!azHareket) sarsinti = Math.min(1, sarsinti + .6); efektler.push({ tur: 'halka', x: o.x, y: o.y, r: 40, renk: '#FF3B5C', t: 0, sure: .5 }); }
         else if (o.tur === 'dalga-bitti') {
           Ses.cal('rozet');
           duyur(`${s.dalga}. dalga atlatıldı`);
           if (gorunum !== 'yuva') gorunum = 'ana';
           panelCiz(gorunum === 'ana' ? ['mutlu', `${s.dalga}. dalgayı atlattın! Yeni sorular geldi. ${oneri()}`] : null);
-        } else if (o.tur === 'kazandi') {
+        } else if (o.tur === 'kazandi' && gorev) bit();
+        else if (o.tur === 'kazandi') {
           Efekt.konfeti();
           Ses.cal('bitis');
           pencereAc(`<div class="olay">${Cizimler.sito('mutlu')}<h2>Hücren ${Savunma.SON_DALGA} dalgaya dayandı!</h2><p>İstersen sonsuz modda devam et: Virüsler her dalgada daha da güçlenir.</p></div>`,
@@ -405,8 +428,10 @@
       if (bitti) return;
       bitti = true;
       Depo.savunmaSakla(null);
-      const dalga = Savunma.atlatilan(s), dogru = s.cevaplar.filter(x => x.dogru).length, n = s.cevaplar.length, kazandi = dalga >= Savunma.SON_DALGA;
-      const { yeniRozet, rekorMu, rekor } = Depo.denemeKaydet({ mod: 'savunma', seviye, skor: dalga, puan: Math.round(s.puan / 5), cevaplar: s.cevaplar, rozetler: kazandi ? ['kalkan'] : [] });
+      const dalga = Savunma.atlatilan(s), dogru = s.cevaplar.filter(x => x.dogru).length, n = s.cevaplar.length, kazandi = dalga >= s.sonDalga;
+      const rozetler = [kazandi && !gorev && 'kalkan', s.kralYenildi && 'kral', kazandi && s.uzman && 'uzman'].filter(Boolean);
+      const { yeniRozet, rekorMu, rekor } = Depo.denemeKaydet({ mod: gorev ? 'hikaye' : s.uzman ? 'savunma-uzman' : 'savunma', seviye, skor: dalga, puan: Math.round(s.puan / 5), cevaplar: s.cevaplar, rozetler });
+      if (gorev) { gorev.bitince({ kazandi, zar: s.can / s.enCokCan, dalga, yeniRozet }); return; }
       Arayuz.modSonu({
         baslik: kazandi ? 'Hücreni korudun!' : rekorMu ? 'Yeni rekor!' : 'Virüsler zarı aştı', sayi: `${dalga} dalga`, yeniRozet, kutla: kazandi || rekorMu, duygu: kazandi || dalga >= 5 ? 'mutlu' : 'uzgun',
         yanlislar: n ? s.cevaplar.filter(x => !x.dogru).map(x => x.organel) : null,
@@ -420,12 +445,13 @@
     no = requestAnimationFrame(t => { son = t; dongu(t); });
   }
 
-  ekranlar.savunma = () => {
+  ekranlar.savunma = (gorev = null) => {
+    if (gorev?.bitince) { basla(gorev.ayar.hucre, null, { gorev: { ...gorev.ayar, bitince: gorev.bitince } }); return; }
     const kayit = Depo.profil().savunma;
     if (!kayit) { yeniOyun(); return; }
     const { s } = kayit;
     pencereAc(`<div class="olay">${Cizimler.sito('mutlu')}<h2>Yarım kalan oyunun var</h2><p>${Arayuz.HUCRE_ADI[s.hucre]}, ${Arayuz.SEVIYE_ADI[s.seviye].toLocaleLowerCase('tr')} seviyesi. ${s.dalga ? `${s.dalga} dalga atlattın.` : 'İlk dalgaya hazırlanıyordun.'}</p></div>`,
       [['Devam et', () => basla(s.hucre, kayit)], ['Yeni oyun', yeniOyun, 'ikinci-dugme'], ['Vazgeç', null, 'duz']]);
   };
-  const yeniOyun = () => Arayuz.hucreSec('Hangi hücreyi koruyacaksın?', { notu: 'Dikkat: Bazı organeller seçtiğin hücrede bulunmaz. Onlara ATP harcama!' }, ({ hucre }) => basla(hucre));
+  const yeniOyun = () => Arayuz.hucreSec('Hangi hücreyi koruyacaksın?', { zorluk: true, notu: 'Dikkat: Bazı organeller seçtiğin hücrede bulunmaz. Onlara ATP harcama!' }, ({ hucre, uzman }) => basla(hucre, null, { uzman }));
 })();

@@ -8,6 +8,7 @@
   let olcum = null;
 
   function tanitim() {
+    document.body.classList.add('olcumde');   // ölçüm boyunca müzik çalmaz
     goster(`<h1>Ölçüm moduna hoş geldin</h1>
       <p class="buyuk">Bu mod, oyunun öğrenmeye yardımcı olup olmadığını araştırmak için hazırlandı.</p>
       <ol class="adimlar"><li>10 soruluk ön test</li><li>Bitki hücresini kur</li><li>Hayvan hücresini kur</li><li>10 soruluk son test</li><li>4 maddelik anket</li></ol>
@@ -23,7 +24,7 @@
     $('#menu').hidden = true;   // ön testten önce organel bilgilerine bakılmasın
     $('#ayarlar').onchange = () => Depo.ayarla({ seviye: $('[name=seviye]:checked').value });
     $('#kabul').onclick = () => { olcum = Olcum.baslat(Depo.ayar().seviye); testEkrani('on'); };
-    $('#anaya').onclick = ekranlar.ana;
+    $('#anaya').onclick = () => { document.body.classList.remove('olcumde'); ekranlar.ana(); };
   }
 
   /** tur: 'on' (ön test) veya 'son' (son test). Sorular tek tek gösterilir, geri dönülmez. */

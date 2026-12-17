@@ -110,7 +110,7 @@
       let [ox, oy] = [e.clientX, e.clientY];
       kendiDon = false;
       $('#mk-ipucu').classList.add('gitti');
-      tuval.setPointerCapture(e.pointerId);
+      try { tuval.setPointerCapture(e.pointerId); } catch { /* bazı tarayıcılar izin vermez */ }
       tuval.onpointermove = h => {
         y += (h.clientX - ox) * .45; x = Math.max(-89, Math.min(89, x + (h.clientY - oy) * .45));
         [ox, oy] = [h.clientX, h.clientY]; kirli = true;

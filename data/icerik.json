@@ -10,9 +10,9 @@
       "ipucu": "Genellikle hücrenin en belirgin, yuvarlak yapısıyım.",
       "yapi": [
         {"ad": "Çekirdek zarı", "is": "Çift katlıdır. Çekirdeği sitoplazmadan ayırır.", "yer": [-0.66, 0.16, 0.64]},
-        {"ad": "Por", "is": "Zardaki açıklıktır. mRNA buradan sitoplazmaya çıkar.", "yer": [-0.28, -0.62, 0.66]},
-        {"ad": "Kromatin", "ic": 1, "is": "DNA ve proteinlerden oluşan ipliklerdir.", "yer": [0.46, -0.16, 0.3]},
-        {"ad": "Çekirdekçik", "ic": 1, "is": "Ribozomun alt birimleri burada üretilir.", "yer": [0.14, 0.16, 0.42]}
+        {"ad": "Por", "soru": 1, "is": "Zardaki açıklıktır. mRNA buradan sitoplazmaya çıkar.", "yer": [-0.28, -0.62, 0.66]},
+        {"ad": "Kromatin", "soru": 1, "ic": 1, "is": "DNA ve proteinlerden oluşan ipliklerdir.", "yer": [0.46, -0.16, 0.3]},
+        {"ad": "Çekirdekçik", "soru": 1, "ic": 1, "is": "Ribozomun alt birimleri burada üretilir.", "yer": [0.14, 0.16, 0.42]}
       ],
       "gorevler": {
         "ortaokul": [
@@ -41,8 +41,8 @@
       "yapi": [
         {"ad": "Dış zar", "is": "Düzdür, organeli çevreler.", "yer": [0.62, 0.43, 0.05]},
         {"ad": "İç zar", "ic": 1, "is": "Dış zarın içindedir ve kıvrımlar yapar.", "yer": [-0.88, 0.02, 0.05]},
-        {"ad": "Krista", "ic": 1, "is": "İç zarın kıvrımıdır. ATP üretilen yüzeyi genişletir.", "yer": [0, 0.06, 0.05]},
-        {"ad": "Matriks", "ic": 1, "is": "İçteki sıvıdır. Mitokondrinin DNA'sı ve ribozomları buradadır.", "yer": [0.09, -0.27, -0.11]}
+        {"ad": "Krista", "soru": 1, "ic": 1, "is": "İç zarın kıvrımıdır. ATP üretilen yüzeyi genişletir.", "yer": [0, 0.06, 0.05]},
+        {"ad": "Matriks", "soru": 1, "ic": 1, "is": "İçteki sıvıdır. Mitokondrinin DNA'sı ve ribozomları buradadır.", "yer": [0.09, -0.27, -0.11]}
       ],
       "gorevler": {
         "ortaokul": [
@@ -69,8 +69,8 @@
       "bilgi": "Ribozom, amino asitleri birleştirerek protein üretir. Zarsızdır ve bütün canlı hücre tiplerinde bulunur.",
       "ipucu": "Hücrenin en küçük yapılarından biriyim ve zarım yok.",
       "yapi": [
-        {"ad": "Büyük alt birim", "is": "Amino asitler burada birbirine bağlanır.", "yer": [-0.34, 0.42, 0.55]},
-        {"ad": "Küçük alt birim", "is": "mRNA'yı tutar.", "yer": [-0.25, -0.52, 0.48]},
+        {"ad": "Büyük alt birim", "soru": 1, "is": "Amino asitler burada birbirine bağlanır.", "yer": [-0.34, 0.42, 0.55]},
+        {"ad": "Küçük alt birim", "soru": 1, "is": "mRNA'yı tutar.", "yer": [-0.25, -0.52, 0.48]},
         {"ad": "mRNA", "is": "Proteinin tarifini çekirdekten getirir.", "yer": [-0.88, -0.14, 0.45]},
         {"ad": "Oluşan protein", "is": "Amino asitler zincir gibi uzar.", "yer": [0.68, 0.73, 0.3]}
       ],
@@ -128,7 +128,7 @@
       "bilgi": "Golgi aygıtı, hücrede üretilen maddeleri işler, paketler ve gidecekleri yere gönderir. Salgı yapan hücrelerde çok gelişmiştir.",
       "ipucu": "Üst üste dizilmiş yassı keselere benzerim.",
       "yapi": [
-        {"ad": "Yassı kese", "is": "Maddeler burada işlenir. Keseler üst üste dizilidir.", "yer": [-0.3, -0.02, 0.28]},
+        {"ad": "Yassı kese", "soru": 1, "is": "Maddeler burada işlenir. Keseler üst üste dizilidir.", "yer": [-0.3, -0.02, 0.28]},
         {"ad": "Kesecik", "is": "Paketlenen maddeyi gideceği yere taşır.", "yer": [1.0, -0.02, 0.16]}
       ],
       "gorevler": {
@@ -158,7 +158,7 @@
       "ipucu": "İçim sindirim enzimleriyle doludur.",
       "yapi": [
         {"ad": "Zar", "is": "Tek katlıdır. Enzimlerin hücreye dağılmasını önler.", "yer": [-0.66, -0.52, 0.4]},
-        {"ad": "Sindirim enzimi", "is": "Büyük molekülleri küçük parçalara ayırır.", "yer": [0.34, 0.02, 0.34]},
+        {"ad": "Sindirim enzimi", "soru": 1, "is": "Büyük molekülleri küçük parçalara ayırır.", "yer": [0.34, 0.02, 0.34]},
         {"ad": "Parçalanan organel", "is": "Yaşlanmış organeller burada sindirilir.", "yer": [-0.16, 0.1, 0.18]}
       ],
       "gorevler": {
@@ -217,9 +217,9 @@
       "ipucu": "Rengim yeşildir.",
       "yapi": [
         {"ad": "Çift katlı zar", "is": "Organeli dış ve iç zar çevreler.", "yer": [0.74, 0.41, 0.1]},
-        {"ad": "Granum", "ic": 1, "is": "Üst üste dizilmiş tilakoitlerden oluşur.", "yer": [0.17, 0.1, 0.15]},
-        {"ad": "Tilakoit", "ic": 1, "is": "Klorofil buradadır. Işık enerjisi burada tutulur.", "yer": [-0.28, 0.36, 0.12]},
-        {"ad": "Stroma", "ic": 1, "is": "Aradaki sıvıdır. Besin üretimi burada tamamlanır.", "yer": [0.3, -0.4, -0.12]}
+        {"ad": "Granum", "soru": 1, "ic": 1, "is": "Üst üste dizilmiş tilakoitlerden oluşur.", "yer": [0.17, 0.1, 0.15]},
+        {"ad": "Tilakoit", "soru": 1, "ic": 1, "is": "Klorofil buradadır. Işık enerjisi burada tutulur.", "yer": [-0.28, 0.36, 0.12]},
+        {"ad": "Stroma", "soru": 1, "ic": 1, "is": "Aradaki sıvıdır. Besin üretimi burada tamamlanır.", "yer": [0.3, -0.4, -0.12]}
       ],
       "gorevler": {
         "ortaokul": [
@@ -247,7 +247,7 @@
       "neden": "Gelişmiş bitki hücrelerinde sentrozom bulunmaz. Bu hücreler iğ ipliklerini sentrozom olmadan oluşturur.",
       "ipucu": "Birbirine dik duran iki silindire benzerim.",
       "yapi": [
-        {"ad": "Sentriyol", "is": "Sentrozomda birbirine dik iki sentriyol bulunur.", "yer": [-0.34, 0.26, 0.34]},
+        {"ad": "Sentriyol", "soru": 1, "is": "Sentrozomda birbirine dik iki sentriyol bulunur.", "yer": [-0.34, 0.26, 0.34]},
         {"ad": "Mikrotübül", "is": "Her sentriyolde dokuz tane üçlü mikrotübül grubu vardır.", "yer": [0.44, -0.36, 0.34]}
       ],
       "gorevler": {
@@ -316,7 +316,43 @@
     { "id": "dedektif", "ad": "Hücre Dedektifi", "sart": "Hasta Hücre'de 5 vakanın hepsini çöz.", "simge": "er" },
     { "id": "simsek", "ad": "Şimşek", "sart": "Zamana Karşı'da 200 puana ulaş.", "simge": "mitokondri" },
     { "id": "gunluk", "ad": "Üç Gün Üst Üste", "sart": "Günün Görevi'ni 3 gün art arda çöz.", "simge": "kloroplast" },
-    { "id": "koleksiyon", "ad": "Koleksiyoncu", "sart": "9 organelin gizli bilgisini de aç.", "simge": "cekirdek" }
+    { "id": "koleksiyon", "ad": "Koleksiyoncu", "sart": "9 organelin gizli bilgisini de aç.", "simge": "cekirdek" },
+    { "id": "kral", "ad": "Kral Avcısı", "sart": "Virüs Savunması'nda Kral Virüs'ü yen.", "simge": "lizozom" },
+    { "id": "uzman", "ad": "Uzman Savunucu", "sart": "Uzman zorluğunda 10 dalgayı atlat.", "simge": "golgi" },
+    { "id": "fabrika", "ad": "Usta Fabrikatör", "sart": "Protein Fabrikası'nda bütün siparişleri hatasız teslim et.", "simge": "ribozom" },
+    { "id": "kasif", "ad": "Hücre Kâşifi", "sart": "3B yolculukta bütün organelleri ziyaret et.", "simge": "er" },
+    { "id": "kahraman", "ad": "Hücreköy Kahramanı", "sart": "Hikâye modunun son bölümünü bitir.", "simge": "cekirdek" }
+  ],
+  "siparisler": [
+    {"id": "amilaz", "ad": "Amilaz enzimi", "seviye": ["ortaokul", "lise"], "is": "Tükürükte nişastayı parçalayan enzim. Hücre dışına salgılanacak.", "yol": ["cekirdek", "ribozom", "er", "golgi", "zar"], "son": "Kesecik hücre zarıyla birleşti, amilaz hücre dışına salındı."},
+    {"id": "insulin", "ad": "İnsülin hormonu", "seviye": ["ortaokul", "lise"], "is": "Kandaki şekeri düzenleyen hormon. Hücre dışına salgılanacak.", "yol": ["cekirdek", "ribozom", "er", "golgi", "zar"], "son": "Kesecik hücre zarıyla birleşti, insülin kana karıştı."},
+    {"id": "antikor", "ad": "Antikor", "seviye": ["ortaokul", "lise"], "is": "Virüslere yapışan savunma proteini. Akyuvardan dışarı salgılanacak.", "yol": ["cekirdek", "ribozom", "er", "golgi", "zar"], "son": "Antikorlar hücre dışına salındı, virüs avına çıktı."},
+    {"id": "sindirim", "ad": "Sindirim enzimi", "seviye": ["ortaokul", "lise"], "is": "Lizozomun içinde çalışacak bir enzim.", "yol": ["cekirdek", "ribozom", "er", "golgi", "lizozom"], "son": "Kesecik lizozoma ulaştı, enzim işe başladı."},
+    {"id": "tasiyici", "ad": "Taşıyıcı protein", "seviye": ["ortaokul", "lise"], "is": "Hücre zarına yerleşip maddelerin geçişine yardım edecek.", "yol": ["cekirdek", "ribozom", "er", "golgi", "zar"], "son": "Taşıyıcı protein hücre zarına yerleşti."},
+    {"id": "aktin", "ad": "Hücre iskeleti proteini", "seviye": ["ortaokul", "lise"], "is": "Hücrenin şeklini koruyacak. Sitoplazmada kalacak.", "yol": ["cekirdek", "ribozom", "sitoplazma"], "son": "Protein sitoplazmada kaldı. Bu protein serbest ribozomda üretilir, endoplazmik retikuluma ve Golgi'ye uğramaz."},
+    {"id": "mito", "ad": "Mitokondri proteini", "seviye": ["lise"], "is": "ATP üretimine yardım edecek. Mitokondriye gidecek.", "yol": ["cekirdek", "ribozom", "mitokondri"], "son": "Protein mitokondriye alındı. Mitokondri proteinlerinin çoğu çekirdekteki tariften, serbest ribozomda üretilir."},
+    {"id": "lipit", "ad": "Zar lipidi (fosfolipit)", "seviye": ["lise"], "is": "Hücre zarının yapı taşı. Bu bir protein değil, ribozoma uğramaz.", "yol": ["er", "golgi", "zar"], "son": "Fosfolipit hücre zarına katıldı. Lipitler granülsüz endoplazmik retikulumda üretilir."}
+  ],
+  "duraklar": {
+    "cekirdek": {"ad": "Çekirdek", "oldu": "DNA'daki tarif mRNA'ya kopyalandı.", "ipucu": "Önce tarifin saklandığı yere git."},
+    "ribozom": {"ad": "Ribozom", "oldu": "Ribozom tarifi okudu, amino asitleri birleştirip proteini üretti.", "ipucu": "Sırada tarifi okuyup proteini üretecek yer var."},
+    "er": {"ad": "Endoplazmik R.", "oldu": "Protein endoplazmik retikulumun kanallarında taşındı.", "ipucu": "Sırada ürünü kanallarında taşıyacak yer var."},
+    "golgi": {"ad": "Golgi Aygıtı", "oldu": "Golgi aygıtı ürünü işledi ve keseciğe paketledi.", "ipucu": "Sırada paketleme ve kargo merkezi var."},
+    "zar": {"ad": "Hücre zarı", "oldu": "", "ipucu": "Paket hazır. Artık hücrenin sınırına gönder."},
+    "lizozom": {"ad": "Lizozom", "oldu": "", "ipucu": "Bu enzim, hücre içi sindirimin yapıldığı yere gidecek."},
+    "sitoplazma": {"ad": "Sitoplazma", "oldu": "", "ipucu": "Bu protein hücrenin içindeki sıvı kısımda kalacak."},
+    "mitokondri": {"ad": "Mitokondri", "oldu": "", "ipucu": "Bu protein hücrenin enerji santraline gidecek."}
+  },
+  "hikaye": [
+    {"id": "kesif", "ad": "Hücreye ilk adım", "simge": "cekirdek", "tur": "yolculuk", "ayar": {"hucre": "hayvan", "bul": ["cekirdek", "mitokondri", "ribozom", "golgi"]}, "olcu": "bulunan", "esik": [4, 4, 4], "giris": "Merhaba, ben Sito! Hücreköy'e hoş geldin. Kötü bir haberim var: Kral Virüs ordusunu topladı ve hücremize saldırmaya hazırlanıyor. Onu durdurmak için önce hücremizi çok iyi tanımalıyız.", "gorev": "3B hücrede çekirdeği, mitokondriyi, ribozomu ve Golgi aygıtını bul ve onlara dokun.", "cikis": "Harika! Hücrenin yönetim merkezini, enerji santralini, protein fabrikasını ve kargo merkezini buldun."},
+    {"id": "onarim", "ad": "Hücreyi onar", "simge": "er", "tur": "insa", "ayar": {"hucre": "hayvan"}, "olcu": "yuzde", "esik": [50, 70, 90], "giris": "Virüslerin keşif birliği geçerken hücremizi darmadağın etmiş! Organeller yerinden çıkmış.", "gorev": "Görev kartlarını oku ve hayvan hücresini yeniden kur. Başarın yüzde 50, 70 ve 90'ı geçerse 1, 2 ve 3 yıldız alırsın.", "cikis": "Hücre yeniden çalışıyor. Ama bir sorun var: Enerji gittikçe azalıyor."},
+    {"id": "enerji", "ad": "Enerji krizi", "simge": "mitokondri", "tur": "soru", "ayar": {"sorular": ["mitokondri", "kloroplast"]}, "olcu": "dogru", "esik": [4, 5, 6], "giris": "Hücrede ATP bitmek üzere! Enerji santrallerini yeniden çalıştırmamız gerek.", "gorev": "Enerjiyle ilgili 6 soruyu çöz. 4, 5 ve 6 doğru cevap 1, 2 ve 3 yıldız getirir.", "cikis": "Mitokondriler yeniden ATP üretiyor. Artık savunma proteinleri hazırlayabiliriz."},
+    {"id": "kargo", "ad": "Kayıp kargo", "simge": "golgi", "tur": "fabrika", "ayar": {"siparis": 4}, "olcu": "teslim", "esik": [2, 3, 4], "giris": "Savunma için protein lazım ama hücrenin kargo düzeni karışmış. Paketler yanlış yerlere gidiyor!", "gorev": "Protein Fabrikası'nda 4 siparişi doğru yoldan teslim et. Teslim ettiğin 2, 3 ve 4 sipariş: 1, 2 ve 3 yıldız.", "cikis": "Kargolar yerine ulaştı. Tam zamanında, çünkü ufukta virüsler göründü!"},
+    {"id": "saldiri", "ad": "İlk saldırı", "simge": "lizozom", "tur": "savunma", "ayar": {"hucre": "hayvan", "sonDalga": 4}, "olcu": "zar", "esik": [1, 50, 85], "giris": "İlk virüs dalgaları geliyor! Soru çöz, ATP kazan ve organellerini hücrenin etrafına yerleştir.", "gorev": "4 dalgaya dayan. Sonunda hücre zarının yüzde 50'si ve 85'i sağlam kalırsa daha çok yıldız alırsın.", "cikis": "İlk saldırıyı püskürttük! Ama yakındaki bazı hücreler hastalanmış."},
+    {"id": "hasta", "ad": "Hasta mahalle", "simge": "koful", "tur": "hasta", "ayar": {"vaka": 3}, "olcu": "cozulen", "esik": [1, 2, 3], "giris": "Komşu hücreler hasta. Belirtilere bakıp hangi organelin bozulduğunu bulmalısın.", "gorev": "3 vakayı çöz. Çözdüğün her vaka bir yıldız.", "cikis": "Mahalle iyileşti. Şimdi yardım istemek için bitki hücrelerinin diyarına gidelim."},
+    {"id": "yesil", "ad": "Yeşil diyar", "simge": "kloroplast", "tur": "insa", "ayar": {"hucre": "bitki"}, "olcu": "yuzde", "esik": [50, 70, 90], "giris": "Burası bitki hücrelerinin diyarı. Bize yardım etmeleri için bir bitki hücresi kurmamız gerek. Dikkat: Bazı organeller burada yok!", "gorev": "Bitki hücresini kur. Başarın yüzde 50, 70 ve 90'ı geçerse 1, 2 ve 3 yıldız.", "cikis": "Bitkiler bize besin ve oksijen gönderdi. Son hazırlığın zamanı geldi."},
+    {"id": "yaris", "ad": "Son hazırlık", "simge": "ribozom", "tur": "zaman", "olcu": "puan", "esik": [80, 140, 200], "giris": "Kral Virüs yaklaşıyor. Savaştan önce organelleri en hızlı tanıyan sen olmalısın!", "gorev": "60 saniyede 80, 140 ve 200 puan: 1, 2 ve 3 yıldız.", "cikis": "Hazırız. Kral Virüs ufukta göründü..."},
+    {"id": "kral", "ad": "Kral Virüs", "simge": "v-kral", "tur": "savunma", "ayar": {"hucre": "hayvan", "dalga": 7, "sonDalga": 10, "atp": 550, "guc": 2, "carpan": 0.85}, "olcu": "zar", "esik": [1, 40, 75], "giris": "İşte geldi: Kral Virüs! Yanında kalkanlı virüsler de var. Sana 550 ATP ve hazır iki antikor gücü verdim. Hücreköy'ü koru!", "gorev": "8, 9 ve 10. dalgaya dayan ve Kral Virüs'ü yen.", "cikis": "Başardın! Kral Virüs yenildi ve Hücreköy kurtuldu. Sen gerçek bir hücre kahramanısın!"}
   ],
   "karsilastirmalar": [
     { "ikili": ["mitokondri", "kloroplast"], "fark": "Kloroplast ışıkla besin üretir, mitokondri besindeki enerjiyi ATP'ye çevirir. Bitki hücresinde ikisi de vardır." },

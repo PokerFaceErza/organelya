@@ -80,5 +80,24 @@ const Efekt = (() => {
     setTimeout(() => y.remove(), 1100);
   }
 
-  return { arkaPlan, konfeti, ucanYazi };
+  /**
+   * Açılış: mikroskobun odağı netleşir, kamera hücreye yaklaşır ve ad belirir. Oturum başına bir kez oynar,
+   * dokunulunca ya da "Geç"e basılınca biter. Hareketi azalt ayarı açıksa hiç oynamaz.
+   */
+  function acilis() {
+    if (azHareket.matches) return;
+    try { if (sessionStorage.getItem('organelya-acilis')) return; sessionStorage.setItem('organelya-acilis', '1'); } catch { /* gizli sekme */ }
+    const k = document.createElement('div');
+    k.className = 'acilis';
+    k.innerHTML = `<div class="acilis-mercek"><img src="${Cizimler.yol('hucre-hayvan')}" alt="">
+        <img class="acilis-organel" src="${Cizimler.yol('cekirdek')}" alt=""></div>
+      <p class="acilis-ad" aria-hidden="true">${[...'Organelya'].map((h, i) => `<span style="--i:${i}">${h}</span>`).join('')}</p>
+      <p class="acilis-alt">Bir hücre kur. Sonra onu koru.</p><button type="button" class="duz">Geç</button>`;
+    document.body.append(k);
+    const bitir = () => { k.classList.add('bitti'); setTimeout(() => k.remove(), 600); };
+    k.onclick = bitir;
+    setTimeout(bitir, 3600);
+  }
+
+  return { arkaPlan, konfeti, ucanYazi, acilis };
 })();

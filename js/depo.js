@@ -9,13 +9,13 @@ const Depo = (() => {
   const yeniKod = () => 'ORG-' + Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, 'X');
   const SURUM = '3.0';   // ölçüm sonuçlarında hangi sürümün oynandığı yazılır
   // ustalik: organel -> { d, y, son }, rekor: mod -> en iyi skor, gun: Günün Görevi serisi, savunma: yarım kalan Virüs Savunması
-  const bosProfil = () => ({ kod: yeniKod(), puan: 0, rozetler: [], tamamlanan: [], ustalik: {}, rekor: {}, gun: { son: '', seri: 0, sonuc: [] }, savunma: null });
+  const bosProfil = () => ({ kod: yeniKod(), puan: 0, rozetler: [], tamamlanan: [], ustalik: {}, rekor: {}, gun: { son: '', seri: 0, sonuc: [] }, savunma: null, hikaye: {}, ziyaret: [] });
 
   try { veri = JSON.parse(localStorage.getItem(ANAHTAR)); } catch { veri = null; }
   if (!veri) veri = { profil: bosProfil(), oyunlar: [] };
   // Önceki sürümün kayıtlarıyla uyum: eksik alanlar boş değerle tamamlanır.
   veri = { olcumler: [], denemeler: [], ...veri };
-  veri.ayar = { ses: true, seviye: 'ortaokul', ...veri.ayar };
+  veri.ayar = { ses: true, muzik: true, seviye: 'ortaokul', sito: {}, ...veri.ayar };
   veri.profil = { ...bosProfil(), ...veri.profil };
 
   function yaz() {

@@ -50,6 +50,14 @@ const Modlar = (() => {
       secenekler: karistir([v.organel, ...digerleri(v.organel, r)], r).map(x => ({ id: x, ad: organel(x).ad })) };
   }
 
+  /** Zor soru: 3B modeldeki bir parçanın hangi organele ait olduğu. Yalnızca adında organel geçmeyen parçalar sorulur. */
+  function yapiSorusu(r = Math.random) {
+    const parcalar = icerik.organeller.flatMap(o => o.yapi.filter(y => y.soru).map(y => ({ o, y })));
+    const { o, y } = parcalar[Math.floor(r() * parcalar.length)];
+    return { tur: 'yapi', organel: o.id, metin: `"${y.ad}" hangi organelin parçasıdır?`, aciklama: `${y.ad}: ${y.is}`, dogru: o.id,
+      secenekler: karistir([o.id, ...digerleri(o.id, r)], r).map(x => ({ id: x, ad: organel(x).ad })) };
+  }
+
   /** Cihazın takvimine göre bugünün tarihi: 2026-12-16 */
   function bugun(t = new Date()) {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
@@ -136,7 +144,8 @@ const Modlar = (() => {
    * Virüs Savunması'nın soruları: çoğu görev kartıdır. Her 5 sorunun 3.sü "hangi hücrede bulunur?",
    * 3. dalgadan sonra 5.si ise küçük bir hasta hücre vakasıdır.
    */
-  function savunmaSorusu(z, no, dalga) {
+  function savunmaSorusu(z, no, dalga, zor = false) {
+    if (zor && no % 5 === 3) return z.soru = yapiSorusu();
     if (no % 5 === 2) return z.soru = yerSorusu(karistir(kimlikler().filter(id => id !== z.soru?.organel))[0]);
     if (no % 5 === 4 && dalga >= 3) {
       if (!z.vakalar?.length) z.vakalar = karistir(vakalar.filter(v => v.seviye === z.seviye));
@@ -161,7 +170,7 @@ const Modlar = (() => {
 
   return {
     icerikAyarla: (i, v) => { icerik = i; vakalar = v.vakalar; }, vakalar: () => vakalar, karistir, YER,
-    gorevSorusu, yerSorusu, bugun, dun, gununSorulari, gunMetni, ustalik, zayiflar, tekrarSorulari,
+    gorevSorusu, yerSorusu, yapiSorusu, vakaSorusu, bugun, dun, gununSorulari, gunMetni, ustalik, zayiflar, tekrarSorulari,
     vakaTuru, teshis, VAKA_PUANI, zamanBaslat, zamanSoru, zamanCevap, savunmaSorusu, SURE, EK_SURE, CEZA
   };
 })();

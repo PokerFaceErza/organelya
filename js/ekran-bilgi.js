@@ -107,6 +107,9 @@
       <h2>Karşılaştırmalar</h2>${liste(karsilastirmalar.map(k => `<b>${k.ikili.map(ad).join(' ve ')}:</b> ${k.fark}`))}
       <h2>Hasta hücre vakaları</h2>${seviyeler.map(([s, yazi]) => `<h3>${yazi}</h3>${liste(Modlar.vakalar().filter(v => v.seviye === s).map(v =>
         `<b>${v.ad}</b> (${v.hucre === 'bitki' ? 'bitki' : 'hayvan'} hücresi). ${v.belirtiler.join(' ')} <b>Cevap: ${ad(v.organel)}.</b> ${v.tani}`))}`).join('')}
+      <h2>Protein Fabrikası siparişleri</h2>${liste(Arayuz.icerik().siparisler.map(x => `<b>${x.ad}</b> (${x.seviye.map(v => Arayuz.SEVIYE_ADI[v].toLocaleLowerCase('tr')).join(', ')}). ${x.is} <b>Yol: ${x.yol.map(d => Arayuz.icerik().duraklar[d].ad).join(' → ')}.</b> ${x.son}`))}
+      ${liste(Object.values(Arayuz.icerik().duraklar).filter(d => d.oldu).map(d => `<b>${d.ad}:</b> ${d.oldu}`))}
+      <h2>Hikâye modu metinleri</h2>${liste(Arayuz.icerik().hikaye.map((b, i) => `<b>${i + 1}. ${b.ad}:</b> ${b.giris} <i>Görev:</i> ${b.gorev} <i>Bitince:</i> ${b.cikis}`))}
       <h2>Virüs Savunması'ndaki özel güçler</h2>${liste(Object.values(Savunma.OZEL_GUC).map(g => `<b>${g.ad}:</b> ${g.is}`))}
       <h2>Ön test ve son test</h2>${seviyeler.map(([s, yazi]) => `<h3>${yazi}</h3>${liste(Olcum.sorular(s).map(x => `${x.soru} <b>Cevap: ${x.dogru}.</b> Diğer şıklar: ${x.yanlis.join(', ')}.`))}`).join('')}
       <h2>Anket</h2>${liste(Olcum.anket().maddeler)}`, 'sayfa kontrol-sayfasi');

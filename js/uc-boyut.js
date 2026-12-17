@@ -20,6 +20,8 @@ uniform float uOlcek;     // görünen alanın yarı yüksekliği
 uniform float uKes;       // 0: kapalı, 1: içi açık
 uniform float uZaman;
 uniform int uAdim;        // ışın adımı sayısı (telefonda daha az)
+uniform vec3 uHedef;      // kameranın etrafında döndüğü nokta (sahnelerde organele yaklaşmak için)
+uniform float uMenzil;    // modelin merkezden en uzak noktası
 out vec4 cikti;
 const float PI = 3.14159265;
 
@@ -391,6 +393,37 @@ vec4 renk(float m, vec3 p) {
   return vec4(1., .62, .10, .25);
 }`,
 
+    'v-kalkanli': IKOZ + BOS_KABUK + `
+vec2 harita(vec3 p) {                                                   // altıgen protein plakalarından kalkan
+  vec4 h = enYakinNokta(normalize(p), 32.);
+  float r = length(p), plaka = max(abs(r - .80) - .055, h.w - .25);
+  plaka = birlestir(plaka, length(p - h.xyz * .87) - .07, .05);
+  float ic = kapsit(p, .44);
+  return yakin(vec2(plaka, 1), vec2(min(ic, diken(p, 14., .40, .70, .022, .05)), 2));
+}
+vec4 renk(float m, vec3 p) {
+  if (m < 1.5) { float u = enYakinNokta(normalize(p), 32.).w; return vec4(mix(vec3(.10, .52, .78), vec3(.55, .92, 1.), smoothstep(.2, .02, u)), .26); }
+  return vec4(mix(vec3(.50, .02, .30), vec3(1., .20, .52), smoothstep(.13, .03, enYakinNokta(normalize(p), 150.).w)), .32);
+}`,
+    'v-kral': IKOZ + BOS_KABUK + `
+vec2 harita(vec3 p) {                                                   // büyük, dikenli ve taçlı
+  vec3 q = p - vec3(0, -.10, 0);
+  float g = kapsit(q, .58), d = diken(q, 34., .54, .84, .03, .075);
+  vec3 t = p - vec3(0, .62, 0); float a = atan(t.z, t.x), n = round(a / (2. * PI / 5.)) * 2. * PI / 5.;
+  float halka = max(abs(length(t.xz) - .44) - .06, abs(t.y) - .13);
+  vec3 u = t; u.xz *= cevir(-n); u -= vec3(.44, .16, 0);
+  float uc = max(length(u.xz) - .09 * (1. - clamp(u.y / .42, 0., 1.)) - .014, abs(u.y - .18) - .2);
+  float tas = length(u - vec3(.0, .40, 0)) - .065;
+  float tac = birlestir(halka, uc, .04);
+  return yakin(yakin(yakin(vec2(g, 1), vec2(d, 2)), vec2(tac, 3)), vec2(tas, 4));
+}
+vec4 renk(float m, vec3 p) {
+  if (m < 1.5) return vec4(mix(vec3(.10, .0, .10), vec3(.42, .02, .30), smoothstep(.13, .03, enYakinNokta(normalize(p - vec3(0, -.1, 0)), 150.).w)), .3);
+  if (m < 2.5) return vec4(length(p) > .8 ? vec3(1., .55, .10) : vec3(.62, .10, .32), .32);
+  if (m < 3.5) return vec4(mix(vec3(.85, .48, .02), vec3(1., .82, .22), doku(p * 9.)), .16);
+  return vec4(.20, .90, .65, .08);
+}`,
+
     /* ---------- Sito'nun gövdesi (yüzü cizimler.js'te eklenir) ---------- */
 
     'sito-govde': `
@@ -467,6 +500,13 @@ vec4 renk(float m, vec3 p) {
 }`
   };
 
+  // Sito'nun renk seçenekleri: aynı gövde, farklı renk
+  const SITO_RENK = { deniz: ['.0, .22, .72', '.22, .70, 1.'], mor: ['.30, .04, .66', '.82, .48, 1.'], mercan: ['.78, .16, .06', '1., .62, .34'],
+    pembe: ['.74, .08, .40', '1., .56, .82'], altin: ['.66, .40, .0', '1., .86, .30'] };
+  Object.entries(SITO_RENK).forEach(([ad, [a, b]]) => {
+    MODEL['sito-' + ad] = MODEL['sito-govde'].replace('mix(vec3(.0, .50, .46), vec3(.10, 1., .72)', `mix(vec3(${a}), vec3(${b})`);
+  });
+
   const ANA = `
 /* ---------- Işık ---------- */
 vec3 yuzeyYonu(vec3 p) {
@@ -517,9 +557,9 @@ vec3 ton(vec3 x) {
 void main() {
   vec2 uv = (2. * gl_FragCoord.xy - uBoyut) / uBoyut.y * uOlcek;
   const float UZAK = 6.;
-  vec3 ro = vec3(0, 0, UZAK) * uDon, rd = normalize(vec3(uv, -UZAK)) * uDon;
-  float bas = UZAK - 2.1, t = bas, son = UZAK + 2.1; vec2 h; bool degdi = false;
-  for (int i = 0; i < 220; i++) {
+  vec3 ro = vec3(0, 0, UZAK) * uDon + uHedef, rd = normalize(vec3(uv, -UZAK)) * uDon;
+  float m = uMenzil + length(uHedef), bas = max(.05, UZAK - m), t = bas, son = UZAK + m; vec2 h; bool degdi = false;
+  for (int i = 0; i < 260; i++) {
     if (i >= uAdim) break;
     h = harita(ro + rd * t);
     if (h.x < .0011) { degdi = true; break; }
@@ -584,11 +624,11 @@ void main() {
       if (programlar[ad]) return programlar[ad];
       const { p, parcalar } = baslat(ad);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(parcalar.map(s => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(p) || 'WebGL');
-      const yer = Object.fromEntries(['uBoyut', 'uDon', 'uOlcek', 'uKes', 'uZaman', 'uAdim', 'uBoy'].map(u => [u, gl.getUniformLocation(p, u)]));
+      const yer = Object.fromEntries(['uBoyut', 'uDon', 'uOlcek', 'uKes', 'uZaman', 'uAdim', 'uBoy', 'uHedef', 'uMenzil'].map(u => [u, gl.getUniformLocation(p, u)]));
       return programlar[ad] = { p, yer };
     }
     /** bolge: [x, y, g, yuk] verilirse yalnızca o parça çizilir (büyük resimler parça parça üretilir) */
-    function ciz(ad, { don = donus(0, 0), kes = 1, olcek = 1.1, adim = 110, zaman = 0, boy = [1, 1], bolge = null }) {
+    function ciz(ad, { don = donus(0, 0), kes = 1, olcek = 1.1, adim = 110, zaman = 0, boy = [1, 1], bolge = null, hedef = [0, 0, 0], menzil = 2.1 }) {
       const { p, yer } = program(ad);
       gl.viewport(0, 0, tuval.width, tuval.height);
       gl.useProgram(p);
@@ -596,6 +636,7 @@ void main() {
       gl.uniformMatrix3fv(yer.uDon, false, don);
       gl.uniform1f(yer.uOlcek, olcek); gl.uniform1f(yer.uKes, kes); gl.uniform1f(yer.uZaman, zaman); gl.uniform1i(yer.uAdim, adim);
       if (yer.uBoy) gl.uniform2f(yer.uBoy, ...boy);
+      gl.uniform3f(yer.uHedef, ...hedef); gl.uniform1f(yer.uMenzil, menzil);
       if (bolge) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...bolge); } else gl.disable(gl.SCISSOR_TEST);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
@@ -605,5 +646,55 @@ void main() {
     return { ciz, hazirla, bekle, bitir: () => gl.finish(), birak: () => gl.getExtension('WEBGL_lose_context')?.loseContext() };
   }
 
-  return { cizici, donus, modeller: Object.keys(MODEL) };
+  /**
+   * Birden çok modeli tek sahnede birleştirir (3B hücre yolculuğu).
+   * govde: { model, boy }, parcalar: [{ model, yer: [x, y, z], olcek, don: [x, y], kes }]
+   * Her modelin işlev adlarının sonuna bir ek konur; böylece aynı adlı işlevler birbirine karışmaz.
+   * Uzaktaki organellerin ayrıntısı hesaplanmaz, yalnızca onları saran kürenin uzaklığı kullanılır; bu, sahneyi hızlandırır.
+   */
+  function sahneKur(ad, govde, parcalar) {
+    const ekle = (metin, ek, sabit) => {
+      const adlar = [...metin.matchAll(/^(?:float|vec2|vec3|vec4|mat2|mat3|bool)\s+(\w+)\s*\(/gm), ...metin.matchAll(/^const\s+\w+\s+(\w+)\s*=/gm)].map(m => m[1]);
+      let t = metin.replace(/^uniform .*$/gm, '');
+      Object.entries(sabit).forEach(([k, v]) => { t = t.replace(new RegExp(`\\b${k}\\b`, 'g'), v); });
+      [...new Set(adlar)].forEach(a => { t = t.replace(new RegExp(`\\b${a}\\b`, 'g'), `${a}_${ek}`); });
+      return t;
+    };
+    const kabuklu = p => !MODEL[p.model].includes('float kabuk(vec3 p) { return 9.; }');
+    const sayi = x => Number(x).toFixed(4);
+    const P = parcalar.map((p, i) => {
+      const m = donus(...p.don);
+      return { ...p, i, ek: 'P' + i, mat: `mat3(${m.map(sayi).join(', ')})`, c: `vec3(${p.yer.map(sayi).join(', ')})`, s: sayi(p.olcek) };
+    });
+    const yerel = p => `((p - ${p.c}) * ${p.mat} / ${p.s})`;
+    let t = ekle(MODEL[govde.model], 'G', { uKes: '1.', uBoy: `vec2(${govde.boy.map(sayi).join(', ')})` });
+    P.forEach(p => { t += ekle(MODEL[p.model], p.ek, { uKes: `(${sayi(p.kes)})` }); });
+    t += `
+vec2 harita(vec3 p) {
+  vec2 r = harita_G(p); vec3 q; float b; vec2 h;
+${P.map(p => `  q = ${yerel(p)}; b = (length(q) - 1.15) * ${p.s};
+  if (b < r.x) { h = b > .3 ? vec2(b, ${p.i + 1}0.) : harita_${p.ek}(q) * vec2(${p.s}, 1.) + vec2(0., ${p.i + 1}0.); if (h.x < r.x) r = h; }`).join('\n')}
+  return r;
+}
+vec4 renk(float m, vec3 p) {
+  float k = floor(m / 10. + .001), y = m - k * 10.;
+  if (k < .5) return renk_G(y, p);
+${P.map(p => `  if (k < ${p.i + 1}.5) return renk_${p.ek}(y, ${yerel(p)});`).join('\n')}
+  return vec4(1);
+}
+float kabuk(vec3 p) {
+  float d = 9.;
+${P.filter(kabuklu).map(p => `  d = min(d, kabuk_${p.ek}(${yerel(p)}) * ${p.s});`).join('\n')}
+  return d;
+}
+vec4 kabukRenk(vec3 p) {
+  float en = 9., d; vec4 c = vec4(0);
+${P.filter(kabuklu).map(p => `  d = abs(kabuk_${p.ek}(${yerel(p)}) * ${p.s}); if (d < en) { en = d; c = kabukRenk_${p.ek}(${yerel(p)}); }`).join('\n')}
+  return c;
+}
+`;
+    MODEL[ad] = t;
+  }
+
+  return { cizici, donus, sahneKur, modeller: Object.keys(MODEL) };
 })();

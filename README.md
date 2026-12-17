@@ -9,8 +9,11 @@ Kurulum veya hesap gerektirmez; bilgisayarda ve telefonda çalışır.
 
 | Mod | Ne yapılır? |
 |---|---|
+| **Hücreköy'ün kurtuluşu** | 9 bölümlük hikâye modu: Her bölüm bir oyunu kısa bir görevle oynatır, yıldız kazanılır |
 | **Hücre İnşa Et** | Görev kartlarıyla hücre kurulur, sonunda sertifika verilir (1 veya 2 kişi) |
 | **Virüs Savunması** | Sorularla ATP kazanılır, organeller hücreye yerleştirilir, 10 virüs dalgası atlatılır |
+| **Protein Fabrikası** | Siparişler (salgı proteini, lizozom enzimi, zar lipidi...) organellerden doğru sırayla geçirilir |
+| **Hücre içinde 3B yolculuk** | Bütün hücre 3B çizilir; içinde dönülür, organellere yaklaşılır |
 | **3B Mikroskop** | Organeller döndürülür, kesilir ve iç yapıları etiketlerle incelenir |
 | **Hasta Hücre** | Belirtilere bakıp bozulan organel bulunur (18 vaka) |
 | **Zamana Karşı** | 60 saniyede en çok organeli bilme yarışı |
@@ -55,8 +58,17 @@ Her organel, gerçek görevine benzeyen bir iş yapar:
 - Sorular karışıktır: görev kartları, "hangi hücrede bulunur?" soruları ve 3. dalgadan sonra hasta hücre vakaları.
 - Her 4 doğru cevap bir özel güç kazandırır. Hayvan hücresinde antikor, bitki hücresinde virüs RNA'sını kesme gücüdür. Güç, bütün virüslere hasar verir ve onları 5 saniye yavaşlatır.
 - Yarım kalan oyun saklanır; oyuncu son dalganın başından devam eder.
+- 8. dalgadan sonra kalkanlı virüsler gelir. 10. dalgada Kral Virüs gelir: yardımcı virüs çağırır, canı yarıya inince bir süre korunur ve zara ulaşırsa yapışıp yok edilene kadar hasar verir.
+- Uzman zorluğunda virüsler daha dayanıklıdır ve lisede olduğu gibi 3B modeldeki parçalarla ilgili zor sorular gelir.
+- Bölüm ayarları (başlangıç dalgası, ATP, hazır güç, virüs dayanıklılığı) `data/icerik.json` içindeki `hikaye` listesindedir.
 - Hücrede bulunmayan bir organel seçilirse 10 ATP boşa gider.
 - Bu bir benzetmedir: Gerçekte insanda virüslere karşı savunmayı bağışıklık sistemi hücreleri yapar.
+
+## Müzik, açılış ve Sito
+
+- Müzik ve sesler hazır dosya değildir; tarayıcıda notalarla üretilir (`js/ses.js`). Üst çubuktaki nota düğmesi müziği kapatır. Ölçüm modunda müzik çalmaz.
+- Açılış animasyonu oturum başına bir kez oynar; dokununca geçilir. Cihazda hareketi azaltma ayarı açıksa oynamaz.
+- Sito'nun renkleri ve eşyaları puan, rozet ve hikâye bölümleriyle açılır (`js/ekran-sito.js`).
 
 ## Dosyalar
 
@@ -65,6 +77,8 @@ Her organel, gerçek görevine benzeyen bir iş yapar:
 | `data/icerik.json` | Soru bankası, gizli bilgiler, karşılaştırmalar, olay kartları, rozetler, Sito'nun sözleri |
 | `data/vakalar.json` | Hasta Hücre vakaları |
 | `js/oyun.js` | Hücre İnşa Et'in kuralları (puan, can, deste, sıra, rozet) |
+| `js/fabrika.js`, `js/ekran-fabrika.js` | Protein Fabrikası'nın kuralları ve ekranı |
+| `js/ekran-hikaye.js`, `js/ekran-yolculuk.js`, `js/ekran-sito.js` | Hikâye haritası, 3B yolculuk ve Sito'nun dolabı |
 | `js/savunma.js` | Virüs Savunması'nın kuralları (dalgalar, organellerin güçleri) |
 | `js/modlar.js` | Kısa modların kuralları, ustalık ve tekrar önerisi |
 | `js/arayuz.js` | Ortak ekran parçaları, ana ekran ve açılış |

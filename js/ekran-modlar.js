@@ -30,6 +30,7 @@
     duyur(`${baslik}. ${sayi}`);
   }
   Arayuz.modSonu = modSonu;
+  const gorevMi = g => (g?.bitince ? g : null);   // düğmeden açılınca tıklama olayı gelir, görev değildir
 
   /* ---------- Soru turu: Günün Görevi ve Sana Özel Tekrar aynı ekranı kullanır ---------- */
 
@@ -63,6 +64,7 @@
     goster_();
   }
   const yanlislari = c => c.filter(x => !x.dogru).map(x => x.organel);
+  Arayuz.soruTuru = soruTuru;
 
   ekranlar.gun = () => {
     const tarih = Modlar.bugun();
@@ -117,7 +119,8 @@
 
   /* ---------- Zamana Karşı ---------- */
 
-  ekranlar.zaman = () => {
+  ekranlar.zaman = gorev => {
+    gorev = gorevMi(gorev);
     const { seviye } = Depo.ayar(), z = Modlar.zamanBaslat(seviye);
     let son = performance.now(), bekle = 3, bitti = false, no;
     goster(`<div class="zaman-ust"><div class="saat" id="saat" role="timer"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle id="saat-dolu" cx="50" cy="50" r="44" pathLength="100"/></svg><b id="kalan">60</b></div>
@@ -168,7 +171,8 @@
     function bit() {
       bitti = true;
       const d = z.cevaplar.filter(c => c.dogru).length;
-      const { yeniRozet, rekorMu, rekor } = Depo.denemeKaydet({ mod: 'zaman', seviye, skor: z.puan, puan: Math.round(z.puan / 4), cevaplar: z.cevaplar, rozetler: z.puan >= 200 ? ['simsek'] : [] });
+      const { yeniRozet, rekorMu, rekor } = Depo.denemeKaydet({ mod: gorev ? 'hikaye' : 'zaman', seviye, skor: z.puan, puan: Math.round(z.puan / 4), cevaplar: z.cevaplar, rozetler: z.puan >= 200 ? ['simsek'] : [] });
+      if (gorev) { gorev.bitince({ puan: z.puan, yeniRozet }); return; }
       modSonu({
         baslik: rekorMu ? 'Yeni rekor!' : 'Süre doldu!', sayi: `${z.puan} puan`, yanlislar: z.cevaplar.length ? yanlislari(z.cevaplar) : null, yeniRozet, kutla: d >= 5, duygu: d >= 5 ? 'mutlu' : 'normal',
         metin: `${z.cevaplar.length} sorunun ${d} tanesini bildin, en uzun serin ${z.enIyiSeri}. En iyi skorun ${rekor} puan.`, yeniden: ['Yeniden dene', ekranlar.zaman]
@@ -179,8 +183,9 @@
 
   /* ---------- Hasta Hücre ---------- */
 
-  ekranlar.hasta = () => {
-    const { seviye } = Depo.ayar(), tur = Modlar.vakaTuru(seviye), cevaplar = [];
+  ekranlar.hasta = gorev => {
+    gorev = gorevMi(gorev);
+    const { seviye } = Depo.ayar(), tur = Modlar.vakaTuru(seviye).slice(0, gorev?.ayar.vaka || 5), cevaplar = [];
     let n = 0, puan = 0;
 
     function vakaGoster() {
@@ -217,7 +222,8 @@
 
     function bit() {
       const c = tur.filter(v => v.cozuldu).length;
-      const { yeniRozet, rekorMu } = Depo.denemeKaydet({ mod: 'hasta', seviye, skor: puan, puan, cevaplar, rozetler: c === tur.length ? ['dedektif'] : [] });
+      const { yeniRozet, rekorMu } = Depo.denemeKaydet({ mod: gorev ? 'hikaye' : 'hasta', seviye, skor: puan, puan, cevaplar, rozetler: c === tur.length && !gorev ? ['dedektif'] : [] });
+      if (gorev) { gorev.bitince({ cozulen: c, yeniRozet }); return; }
       modSonu({
         baslik: rekorMu ? 'Yeni rekor!' : c === tur.length ? 'Bütün hücreler iyileşti!' : 'Muayene bitti', sayi: `${c} / ${tur.length} vaka`, yanlislar: yanlislari(cevaplar), yeniRozet,
         kutla: c >= 3, duygu: c >= 3 ? 'mutlu' : 'normal', metin: `${puan} puan topladın. Ne kadar az belirtiyle çözersen o kadar çok puan alırsın.`, yeniden: ['Yeni hastalar gelsin', ekranlar.hasta]

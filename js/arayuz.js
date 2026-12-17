@@ -26,7 +26,8 @@ const Arayuz = (() => {
     ekran.dataset.cikis = cikis;
     document.body.classList.toggle('oyunda', oyunda);
     document.body.classList.toggle('savunmada', sinif === 'savunma');
-    document.body.classList.toggle('mikroskopta', sinif === 'mikroskop');
+    document.body.classList.toggle('mikroskopta', sinif === 'mikroskop' || sinif === 'yolculuk');
+    Muzik.hava(sinif === 'savunma' ? 'savunma' : ['oyun', 'zaman', 'vaka', 'test', 'fabrika'].includes(sinif) ? 'oyun' : 'menu');
     $('#menu').hidden = oyunda;   // test ve oyun sırasında organel bilgileri açılamaz
     $('#cik').hidden = !oyunda;
     window.scrollTo(0, 0);
@@ -79,6 +80,7 @@ const Arayuz = (() => {
   /* ---------- Ana ekran ---------- */
 
   function anaEkran() {
+    document.body.classList.remove('olcumde');
     const p = Depo.profil(), bugun = Modlar.bugun();
     const s = [...icerik.seviyeler].reverse().find(x => p.puan >= x.puan);
     const sonraki = icerik.seviyeler.find(x => x.puan > p.puan);
@@ -92,9 +94,10 @@ const Arayuz = (() => {
       <section class="giris">
         <div class="giris-yazi">
           <h1>Bir hücre kur.<br>Sonra onu koru.</h1>
-          <p class="buyuk">Görev kartını oku, hangi organelin konuştuğunu bul ve onu hücrene yerleştir. Dikkat et, bazı organeller senin hücrene ait değil!</p>
+          <p class="buyuk">Organelleri tanı, hücreni kur, proteinlerini üret ve Kral Virüs'e karşı Hücreköy'ü koru!</p>
           <form id="ayarlar">${seviyeSecimi()}</form>
-          <button class="ana-dugme dev" type="button" data-mod="insa">Hücreni kur</button>
+          <div class="giris-dugmeler"><button class="ana-dugme dev" type="button" data-mod="hikaye">${Object.keys(p.hikaye).length ? 'Maceraya devam et' : 'Maceraya başla'}</button>
+            <button class="ikinci-dugme dev" type="button" data-mod="insa">Hücreni kur</button></div>
         </div>
         <div class="giris-hucre" id="sahne">
           <img class="sahne-virus bir" src="${Cizimler.yol('v-normal')}" alt=""><img class="sahne-virus iki" src="${Cizimler.yol('v-zarfli')}" alt=""><img class="sahne-virus uc" src="${Cizimler.yol('v-hizli')}" alt="">
@@ -105,12 +108,22 @@ const Arayuz = (() => {
       </section>
 
       <section aria-labelledby="modlar-baslik">
-        <h2 id="modlar-baslik">Diğer oyunlar</h2>
+        <h2 id="modlar-baslik">Oyunlar</h2>
         <div class="modlar">
+          <button type="button" class="mod mod-hikaye" data-mod="hikaye">
+            <span class="mod-sahne">${sahne([['v-kral', 'kral'], ['cekirdek', 'a'], ['mitokondri', 'b'], ['golgi', 'c'], ['kloroplast', 'd'], ['lizozom', 'e']])}</span>
+            <span class="mod-yazi"><b>Hücreköy'ün kurtuluşu</b><span>9 bölümlük macera: Hücreyi tanı, onar, besle ve sonunda Kral Virüs'ü yen.</span>
+            <em>${icerik.hikaye.reduce((n, b) => n + (p.hikaye[b.id] || 0), 0)} / ${icerik.hikaye.length * 3} yıldız</em></span></button>
           <button type="button" class="mod mod-savunma" data-mod="savunma">
             <span class="mod-sahne">${sahne([['savunma-hayvan', 'hucre'], ['cekirdek', 'h1'], ['mitokondri', 'h2'], ['ribozom', 'h3'], ['v-dev', 'a'], ['v-normal', 'b'], ['v-zarfli', 'c'], ['v-hizli', 'd'], ['v-kume', 'e']])}</span>
             <span class="mod-yazi"><b>Virüs Savunması</b><span>Virüsler dalga dalga geliyor. Soruları bil, ATP kazan, organellerini hücrene yerleştir ve 10 dalgaya dayan.</span>
             ${p.savunma ? `<em>Yarım kalan oyunun var, ${p.savunma.s.dalga + 1}. dalgadasın</em>` : rekor('savunma') ? `<em>En iyin: ${rekor('savunma')}. dalga</em>` : ''}</span></button>
+          <button type="button" class="mod mod-yolculuk" data-mod="yolculuk">
+            <span class="mod-sahne">${sahne([['hucre-hayvan', 'a'], ['cekirdek', 'b'], ['er', 'c']])}</span>
+            <span class="mod-yazi"><b>Hücre içinde 3B yolculuk</b><span>Hücrenin içinde dolaş, organellere yaklaş.</span></span></button>
+          <button type="button" class="mod mod-fabrika" data-mod="fabrika">
+            <span class="mod-sahne">${sahne([['ribozom', 'a'], ['golgi', 'b']])}</span>
+            <span class="mod-yazi"><b>Protein Fabrikası</b><span>Siparişleri doğru organellerden geçirip teslim et.</span>${rekor('fabrika') ? `<em>En iyin: ${rekor('fabrika')} puan</em>` : ''}</span></button>
           <button type="button" class="mod mod-mikroskop" data-mod="mikroskop">
             <span class="mod-sahne">${sahne([['mitokondri', 'a'], ['kloroplast', 'b'], ['cekirdek', 'c']])}</span>
             <span class="mod-yazi"><b>3B Mikroskop</b><span>Organelleri döndür, kes ve içlerinde ne olduğunu gör.</span></span></button>
@@ -134,6 +147,7 @@ const Arayuz = (() => {
           <h2>${s.ad}</h2>
           ${cubuk('Seviye ilerlemesi', oran, 100)}
           <p>${p.puan} puan. ${sonraki ? `${sonraki.ad} olmana ${sonraki.puan - p.puan} puan kaldı.` : 'En yüksek seviyedesin!'}</p>
+          <button type="button" class="sito-kart" data-mod="sito">${Cizimler.sito('mutlu')}<span><b>Sito'nu giydir</b><br><small>${Arayuz.sitoAcik()} eşya açtın</small></span></button>
         </div>
         <div><h2>Rozetlerin: ${p.rozetler.length} / ${icerik.rozetler.length}</h2>${rozetListesi(icerik.rozetler, p.rozetler)}</div>
       </section>
@@ -171,14 +185,15 @@ const Arayuz = (() => {
   }
 
   /** Oyun başlamadan hücre (ve istenirse oyuncu sayısı) seçtiren pencere. sonra({ hucre, mod }) çağrılır. */
-  function hucreSec(baslik, { ikiKisi = false, notu = '' } = {}, sonra) {
+  function hucreSec(baslik, { ikiKisi = false, notu = '', zorluk = false } = {}, sonra) {
     const tumu = t => icerik.organeller.filter(o => o[t]).map(o => o.id);
     pencereAc(`<h2>${baslik}</h2>
       ${ikiKisi ? secim('mod', 'Kaç kişisiniz?', [['tek', 'Tek kişi'], ['iki', 'İki kişi', 'aynı cihazda']], 'tek') : ''}
+      ${zorluk ? secim('zorluk', 'Zorluk', [['normal', 'Normal'], ['uzman', 'Uzman', 'güçlü virüsler, zor sorular']], 'normal') : ''}
       <div class="hucre-sec" id="hucre-sec">${['bitki', 'hayvan'].map(t => `<button type="button" data-hucre="${t}">${Cizimler.hucre(t, tumu(t), null, { calisir: false })}<b>${HUCRE_ADI[t]}</b></button>`).join('')}</div>
       ${ikiKisi ? '<p id="iki-notu" hidden>Hücreler kapalı dağıtılır: Birinize bitki, diğerinize hayvan hücresi gelir.</p>' : ''}${notu ? `<p>${notu}</p>` : ''}`,
       [...(ikiKisi ? [['Sürpriz olsun', () => sonra({ hucre: 'surpriz', mod: $('[name=mod]:checked', pencere).value })]] : []), ['Vazgeç', null, 'ikinci-dugme']], 'genis');
-    $$('[data-hucre]', pencere).forEach(b => { b.onclick = () => { pencere.close(); sonra({ hucre: b.dataset.hucre, mod: 'tek' }); }; });
+    $$('[data-hucre]', pencere).forEach(b => { b.onclick = () => { const uzman = $('[name=zorluk]:checked', pencere)?.value === 'uzman'; pencere.close(); sonra({ hucre: b.dataset.hucre, mod: 'tek', uzman }); }; });
     $$('[name=mod]', pencere).forEach(r => { r.onchange = () => {
       const iki = r.value === 'iki';
       $('#hucre-sec').hidden = iki; $('#iki-notu').hidden = !iki;
@@ -189,6 +204,13 @@ const Arayuz = (() => {
   /* ---------- Üst çubuk ve başlangıç ---------- */
 
   const gitBagla = kok => $$('[data-git]', kok).forEach(b => { b.onclick = () => ekranlar[b.dataset.git](); });
+
+  function muzikDugmesi() {
+    const acik = Depo.ayar().muzik, d = $('#muzik');
+    d.setAttribute('aria-pressed', acik);
+    d.setAttribute('aria-label', acik ? 'Müziği kapat' : 'Müziği aç');
+    d.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.500" cy="17.500" r="2.500" fill="currentColor"/><circle cx="16.500" cy="15" r="2.500" fill="currentColor"/>${acik ? '' : '<path d="M4 4l16 16" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>'}</svg>`;
+  }
 
   function sesDugmesi() {
     const acik = Depo.ayar().ses, d = $('#ses');
@@ -208,6 +230,8 @@ const Arayuz = (() => {
     $('#marka').onclick = () => ($('#cik').hidden ? anaEkran() : cikisSor());
     $('#cik').onclick = cikisSor;
     $('#ses').onclick = () => { Depo.ayarla({ ses: !Depo.ayar().ses }); sesDugmesi(); Ses.cal('tik'); };
+    $('#muzik').onclick = () => { Depo.ayarla({ muzik: !Depo.ayar().muzik }); muzikDugmesi(); Muzik.guncelle(); };
+    muzikDugmesi();
     Cizimler.hepsiniYukle();
     gitBagla(document.querySelector('.ust'));
     sesDugmesi();
@@ -226,11 +250,12 @@ const Arayuz = (() => {
     adlar = Object.fromEntries(icerik.organeller.map(o => [o.id, o.kisa || o.ad]));
     Oyun.icerikAyarla(icerik);
     Savunma.icerikAyarla(icerik);
+    Fabrika.icerikAyarla(icerik);
     // Adresin sonuna ?olcum=1 eklenirse doğrudan ölçüm modu, ?kontrol=1 eklenirse öğretmen sayfası açılır.
     const adres = new URLSearchParams(location.search);
     if (adres.get('olcum') === '1') ekranlar.olcum();
     else if (adres.get('kontrol') === '1') ekranlar.kontrol();   // öğretmenler için soru listesi
-    else anaEkran();
+    else { anaEkran(); Efekt.acilis(); }
   }
   document.addEventListener('DOMContentLoaded', basla);
 
