@@ -46,6 +46,10 @@ button { cursor: pointer; touch-action: manipulation; }
 .ust-sag, .ust nav { display: flex; align-items: center; gap: 4px; }
 .ust nav button, .duz { border: 0; background: none; padding: 10px 12px; border-radius: 12px; font-weight: 600; }
 .duz { text-decoration: underline; text-underline-offset: 3px; }
+/* İngilizcede ölçüm modu gösterilmez: testler Türkçedir. */
+html[lang=en] [data-git=olcum] { display: none !important; }
+#dil { border: 0; background: none; min-width: 44px; height: 44px; border-radius: 12px; font-weight: 800; letter-spacing: .04em; }
+#dil:hover { background: var(--yuzey-2); }
 #ses, #muzik { border: 0; background: none; width: 44px; height: 44px; padding: 10px; border-radius: 12px; }
 #ses svg, #muzik svg { display: block; width: 24px; }
 .ust nav button:hover, .duz:hover, #ses:hover, #muzik:hover { background: var(--yuzey-2); }
@@ -150,7 +154,9 @@ legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
 .mod-yolculuk .a { width: 90%; right: -34%; top: -6%; }
 .mod-yolculuk .b { width: 30%; right: 4%; top: 16%; }
 .mod-yolculuk .c { width: 20%; right: 4%; top: 52%; }
-.mod-fabrika { --a: #A2622A; --b: #2A1606; }
+.mod-fabrika { --a: #A2622A; --b: #2A1606; grid-column: span 4; }
+.mod-bolunme { --a: #2D4FA8; --b: #0A1233; grid-column: span 4; }
+.mod-bolunme .a { width: 74%; right: -14%; top: -10%; }
 .mod-fabrika .a { width: 40%; right: 28%; top: -2%; }
 .mod-fabrika .b { width: 44%; right: -4%; top: 14%; }
 .mod-savunma .mod-yazi { max-width: 30ch; }
@@ -164,7 +170,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
 .mod-savunma .c { width: 13%; left: 18%; top: 14%; rotate: 20deg; }
 .mod-savunma .d { width: 10%; left: 4%; top: 6%; }
 .mod-savunma .e { width: 13%; right: 26%; top: 14%; }
-.mod-mikroskop { --a: #1B6F78; --b: #071F2A; }
+.mod-mikroskop { --a: #1B6F78; --b: #071F2A; grid-column: span 4; }
 .mod-mikroskop .a { width: 62%; right: -10%; top: -6%; }
 .mod-mikroskop .b { width: 34%; right: 40%; top: -8%; rotate: -14deg; }
 .mod-mikroskop .c { display: none; }
@@ -173,8 +179,8 @@ legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
 .mod-gun .mod-sahne .a { width: 38%; right: 3%; bottom: -12%; }
 .mod-gun .mod-sahne .b { width: 24%; right: 29%; bottom: -12%; }
 .mod-zaman { --a: #2C5FB8; --b: #0B1A3D; }
-.mod-gun { --a: #1F7A48; --b: #06281A; grid-column: span 6; }
-.mod-zaman { grid-column: span 6; }
+.mod-gun { --a: #1F7A48; --b: #06281A; grid-column: span 4; }
+.mod-zaman { grid-column: span 4; }
 .giris-dugmeler { display: flex; flex-wrap: wrap; gap: 12px; }
 .mod-gun .gun-cizim { position: absolute; left: 24px; top: 24px; }
 .mod-gun .mod-yazi { max-width: 15ch; }
@@ -468,6 +474,31 @@ dialog .nasil { padding-left: 1.3em; display: grid; gap: 8px; }
 .yl-bilgi-ust svg { width: 72px; flex: none; }
 .yl-bilgi .dugmeler { margin-top: 4px; }
 
+/* Bölünme Laboratuvarı */
+.bl-ust { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.bl-sekme [role=tab] { border: 0; border-radius: 12px; padding: 10px 18px; background: rgb(255 255 255 / .08); font-weight: 700; }
+.bl-sekme [aria-selected=true] { background: var(--isik); color: var(--isik-yazi); }
+.bl-izle { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.bl-sahne { position: relative; aspect-ratio: 4 / 3; border-radius: 30px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #1D4F5E, #0A1E26 60%, #04100F); box-shadow: inset 0 0 80px rgb(0 0 0 / .5); }
+#bl-resim, #bl-tuval { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#bl-tuval { opacity: 0; transition: opacity .3s; cursor: grab; touch-action: none; }
+.uc-boyutlu #bl-resim { opacity: 0; }
+.bl-sayi { position: absolute; left: 14px; bottom: 12px; right: 14px; text-align: center; font-weight: 700; padding: 6px 12px; border-radius: 12px; background: rgb(4 18 21 / .72); }
+.bl-panel { display: grid; gap: 12px; }
+.bl-panel h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+.bl-oynat { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; }
+.bl-evreler { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+.bl-evreler button { border: 0; border-radius: 10px; padding: 6px 10px; background: rgb(255 255 255 / .08); font-weight: 600; font-size: .9rem; }
+.bl-evreler [aria-current=true] { background: var(--isik); color: var(--isik-yazi); }
+.bl-anahtar { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .9rem; color: var(--yazi-2); }
+.bl-anahtar i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.bl-soru-resim { width: min(100%, 420px); border-radius: 24px; background: radial-gradient(circle, #1D4F5E, #0A1E26 70%); justify-self: center; }
+.bl-sirala { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.bl-sirala .sik { position: relative; padding: 4px; }
+.bl-sirala img { width: 100%; display: block; }
+.sira-no { position: absolute; left: 8px; top: 6px; min-width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--isik); color: var(--isik-yazi); font-size: 1.1rem; }
+.sira-no:empty { display: none; }
+
 /* Protein Fabrikası */
 #ekran.fabrika { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "ust ust" "tahta siparis"; gap: 10px 30px; align-items: start; }
 .fb-ust { grid-area: ust; display: flex; justify-content: space-between; }
@@ -663,7 +694,7 @@ input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 
 @media (max-width: 960px) {
   .mod { grid-column: span 6; }
   .mod-savunma, .mod-yolculuk, .mod-hikaye { grid-column: 1 / -1; }
-  .mod-mikroskop { grid-column: span 6; } .mod-fabrika { grid-column: span 6; } .mod-hasta { grid-column: 1 / -1; }
+  .mod-mikroskop, .mod-fabrika, .mod-bolunme, .mod-hasta, .mod-zaman, .mod-gun { grid-column: span 6; }
   .mod-gun { grid-column: 1 / -1; min-height: 130px; }
   #ekran.mikroskop { grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
   .mk-serit { grid-template-columns: repeat(9, 92px); overflow-x: auto; scrollbar-width: none; }
@@ -740,6 +771,10 @@ input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 
   .yl-bilgi { padding: 12px; gap: 6px; }
   .yl-bilgi .kucuk { display: none; }
   .yl-ad { font-size: .78rem; padding: 2px 7px; }
+  .bl-izle { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .bl-sirala { grid-template-columns: 1fr 1fr; }
+  .mod-bolunme { grid-column: 1 / -1; min-height: 170px; }
+  .mod-bolunme .a { width: 52%; right: -6%; top: -4%; }
   #ekran.fabrika { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ust" "siparis" "tahta"; gap: 8px; }
   .fb-siparis { padding: 14px 16px; gap: 8px; }
   .fb-siparis .buyuk { font-size: 1rem; }
@@ -787,6 +822,8 @@ input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 
   .ust nav button { padding: 10px 6px; font-size: .9rem; }
   .ust nav [data-git=proje] { display: none; }   /* Proje sayfası ana ekranın altından da açılır */
   #ses, #muzik { width: 40px; padding: 8px; }
+  #dil { min-width: 34px; font-size: .9rem; }
+  .ust nav [data-git=organeller] { font-size: .85rem; }
   .fb-siparis .sito { display: none; }
   .fb-siparis h1 { font-size: 1.45rem; }
   .fb-siparis .balon { font-size: .92rem; }

@@ -12,6 +12,7 @@ Kurulum veya hesap gerektirmez; bilgisayarda ve telefonda çalışır.
 | **Hücreköy'ün kurtuluşu** | 9 bölümlük hikâye modu: Her bölüm bir oyunu kısa bir görevle oynatır, yıldız kazanılır |
 | **Hücre İnşa Et** | Görev kartlarıyla hücre kurulur, sonunda sertifika verilir (1 veya 2 kişi) |
 | **Virüs Savunması** | Sorularla ATP kazanılır, organeller hücreye yerleştirilir, 10 virüs dalgası atlatılır |
+| **Bölünme Laboratuvarı** | Mitoz ve mayoz 3B izlenir (krossing-over dâhil); evre sıralama, evre bulma ve kromozom sayısı soruları |
 | **Protein Fabrikası** | Siparişler (salgı proteini, lizozom enzimi, zar lipidi...) organellerden doğru sırayla geçirilir |
 | **Hücre içinde 3B yolculuk** | Bütün hücre 3B çizilir; içinde dönülür, organellere yaklaşılır |
 | **3B Mikroskop** | Organeller döndürülür, kesilir ve iç yapıları etiketlerle incelenir |
@@ -64,6 +65,16 @@ Her organel, gerçek görevine benzeyen bir iş yapar:
 - Hücrede bulunmayan bir organel seçilirse 10 ATP boşa gider.
 - Bu bir benzetmedir: Gerçekte insanda virüslere karşı savunmayı bağışıklık sistemi hücreleri yapar.
 
+## Dil: Türkçe ve İngilizce
+
+Üst çubuktaki **EN / TR** düğmesi dili değiştirir; seçim cihazda hatırlanır.
+
+- İçerik iki dosyadadır: `data/icerik.json` ve `data/vakalar.json` (Türkçe), `data/icerik.en.json` ve `data/vakalar.en.json` (İngilizce).
+  Bir kart ya da bilgi değişirse iki dosyada da değiştirilmelidir.
+- Ekran yazıları kodda Türkçedir. İngilizce seçilince `js/dil.js` sayfadaki her yazıyı `js/dil-en.js` sözlüğünde arar ve değiştirir.
+  Sözlükte `{0}` herhangi bir yazının, `{#0}` bir sayının yerini tutar.
+- **Ölçüm modu ve öğretmen sayfası yalnızca Türkçedir.** `?olcum=1` ve `?kontrol=1` adresleri her zaman Türkçe açılır; İngilizcede ölçüm modunun bağlantıları gizlenir.
+
 ## Müzik, açılış ve Sito
 
 - Müzik ve sesler hazır dosya değildir; tarayıcıda notalarla üretilir (`js/ses.js`). Üst çubuktaki nota düğmesi müziği kapatır. Ölçüm modunda müzik çalmaz.
@@ -77,6 +88,8 @@ Her organel, gerçek görevine benzeyen bir iş yapar:
 | `data/icerik.json` | Soru bankası, gizli bilgiler, karşılaştırmalar, olay kartları, rozetler, Sito'nun sözleri |
 | `data/vakalar.json` | Hasta Hücre vakaları |
 | `js/oyun.js` | Hücre İnşa Et'in kuralları (puan, can, deste, sıra, rozet) |
+| `js/dil.js`, `js/dil-en.js` | Dil seçimi ve ekran yazılarının İngilizcesi |
+| `js/ekran-bolunme.js` | Bölünme Laboratuvarı (model: `uc-boyut.js` içindeki `bolunme`) |
 | `js/fabrika.js`, `js/ekran-fabrika.js` | Protein Fabrikası'nın kuralları ve ekranı |
 | `js/ekran-hikaye.js`, `js/ekran-yolculuk.js`, `js/ekran-sito.js` | Hikâye haritası, 3B yolculuk ve Sito'nun dolabı |
 | `js/savunma.js` | Virüs Savunması'nın kuralları (dalgalar, organellerin güçleri) |
@@ -156,5 +169,5 @@ Aynı cihazda oyuncu değişince "Yeni oyuncuya geç" düğmesi kullanılmalıd�
 
 ## Yapay zekâ kullanımı
 
-Bu projenin kodu, çizimleri ve soru, vaka, test ve anket metinlerinin ilk hâli bir yapay zekâ aracı (Claude) yardımıyla hazırlanmıştır.
+Bu projenin kodu, çizimleri ve soru, vaka, test ve anket metinlerinin ilk hâli bir yapay zekâ aracı (Claude) yardımıyla hazırlanmıştır. İngilizce çeviri de aynı araçla yapılmıştır.
 Soru metinleri kullanılmadan önce ekip ve öğretmen tarafından ders kitabıyla karşılaştırılmalıdır.

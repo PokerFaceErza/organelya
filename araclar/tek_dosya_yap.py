@@ -19,7 +19,7 @@ html = re.sub(r'  <(?:link rel="(?:apple-touch-icon|manifest)"|meta (?:property=
 # 3B resimler de dosyanın içine gömülür (cizimler.js bunları window.GORSEL'den okur).
 gorseller = {d.stem: "data:image/webp;base64," + base64.b64encode(d.read_bytes()).decode() for d in sorted((KOK / "gorsel" / "3b").glob("*.webp"))}
 html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f"<style>\n{oku(m[1])}</style>", html)
-html = html.replace('<script src=', f"<script>window.ICERIK = {gom('data/icerik.json')}; window.TEST = {gom('data/test.json')}; window.VAKALAR = {gom('data/vakalar.json')}; window.GORSEL = {json.dumps(gorseller)};</script>\n  <script src=", 1)
+html = html.replace('<script src=', f"<script>window.ICERIK = {gom('data/icerik.json')}; window.TEST = {gom('data/test.json')}; window.VAKALAR = {gom('data/vakalar.json')}; window.ICERIK_EN = {gom('data/icerik.en.json')}; window.VAKALAR_EN = {gom('data/vakalar.en.json')}; window.GORSEL = {json.dumps(gorseller)};</script>\n  <script src=", 1)
 html = re.sub(r'<script src="([^"]+)"></script>', lambda m: f"<script>\n{oku(m[1])}</script>", html)
 
 (KOK / "organelya-cevrimdisi.html").write_text(html, encoding="utf-8")

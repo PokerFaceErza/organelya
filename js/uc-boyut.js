@@ -424,6 +424,160 @@ vec4 renk(float m, vec3 p) {
   return vec4(.20, .90, .65, .08);
 }`,
 
+    /* ---------- Hücre bölünmesi: uEvre ilerledikçe evreler değişir ----------
+       Mitoz (uMayoz = 0): 0 interfaz, 1 profaz, 2 metafaz, 3 anafaz, 4 telofaz, 5 sitokinez
+       Mayoz (uMayoz = 1): 0 interfaz, 1 profaz I, 2 metafaz I, 3 anafaz I, 4 telofaz I, 5 profaz II, 6 metafaz II, 7 anafaz II, 8 telofaz II
+       Hücrede 2n = 4 kromozom vardır: iki uzun ve iki kısa. Kırmızılar anneden, maviler babadan gelir. */
+    bolunme: `
+uniform float uEvre;
+uniform float uMayoz;
+float ss(float a, float b) { return smoothstep(a, b, uEvre); }
+const vec3 DAG[4] = vec3[4](vec3(-.18, .16, .06), vec3(.14, -.12, -.05), vec3(.10, .20, -.10), vec3(-.16, -.16, .10));
+const vec3 YON[4] = vec3[4](vec3(.6, .7, .3), vec3(-.5, .3, .8), vec3(.8, -.2, .5), vec3(.2, .9, -.3));
+float boy_(int i) { return i < 2 ? .42 : .27; }
+float yan(int i) { return (i % 2 == 0 ? -1. : 1.) * (i < 2 ? 1. : -1.); }   // mayoz I'de homologun gideceği taraf
+bool mayoz() { return uMayoz > .5; }
+
+/** Kromozomun durumu: c sentromer, e kardeşlerin ayrıldığı yön, k kol yönü, a ayrılma, r kalınlık, g geri kalma (anafaz) */
+void durum(int i, out vec3 c, out vec3 e, out vec3 k, out float a, out float r, out float g) {
+  vec3 plak; float diz;
+  if (!mayoz()) {
+    plak = vec3(0., (float(i) - 1.5) * .3, i % 2 == 0 ? .08 : -.08);
+    diz = ss(1.2, 2.);
+    c = mix(DAG[i] * 1.3, plak, diz); e = vec3(1, 0, 0);
+    a = mix(.1, .76, ss(2.3, 3.5));
+    g = ss(2.3, 3.2) * (1. - ss(3.6, 4.2)) * .2;
+    r = .078 * ss(.3, 1.1) * (1. - ss(3.8, 4.4));
+  } else {
+    float y = yan(i), ilk = 1. - ss(4.2, 4.6);
+    vec3 cift = vec3(y * .12, i < 2 ? .3 : -.3, 0.);                 // profaz I: homologlar yan yana
+    vec3 plak1 = vec3(y * .17, i < 2 ? .3 : -.3, 0.);                  // metafaz I
+    vec3 kutup1 = vec3(y * .9, i < 2 ? .2 : -.2, 0.);                 // anafaz I sonu
+    vec3 c1 = mix(mix(mix(DAG[i] * 1.3, cift, ss(.6, 1.3)), plak1, ss(1.5, 2.)), kutup1, ss(2.3, 3.5));
+    vec3 merkez = vec3(y * 1.0, 0, 0);                                   // ikinci bölünmenin hücresi
+    vec3 plak2 = merkez + vec3(i < 2 ? -.22 : .22, 0, 0);
+    c = mix(c1, plak2, ss(5.2, 6.));
+    e = normalize(mix(vec3(1, 0, 0), vec3(0, 1, 0), ss(4.8, 5.6)));
+    a = mix(.1, .58, ss(6.3, 7.4));
+    g = ss(6.3, 7.1) * (1. - ss(7.5, 8.)) * .16 + ss(2.3, 3.) * (1. - ss(3.4, 3.9)) * .1;
+    r = .074 * ss(.3, 1.1) * (1. - ss(3.9, 4.5) * (1. - ss(4.9, 5.4))) * (1. - ss(7.9, 8.6));
+  }
+  k = normalize(mix(YON[i], vec3(0., .25, 1.), ss(1.2, 2.)));
+}
+
+/** Kromozomun bir kardeş kromatidi: sentromerden iki yana uzanan iki kol (X'in yarısı) */
+float kromatit(vec3 p, vec3 cs, vec3 k, vec3 dis, float L, float r) {
+  return birlestir(kapsul(p, cs, cs + k * L + dis, r), kapsul(p, cs, cs - k * L * .8 + dis * .8, r), .035);
+}
+
+/** Hücre zarı: bölünme ilerledikçe ortadan boğumlanır */
+float zar(vec3 p) {
+  float b1 = ss(3.5, 4.9), x = .6 + .38 * b1, r = mix(1.08, .8, b1);
+  vec3 q = p; q.x = abs(q.x) - x;
+  if (mayoz()) {   // ikinci bölünme: iki hücrenin her biri yukarıdan aşağı boğumlanır
+    float b2 = ss(7.5, 8.7), y2 = .6 * b2, r2 = mix(.8, .58, b2);
+    vec3 s = q; s.y = abs(s.y) - y2;
+    float h2 = birlestir(length(q - vec3(0, y2, 0)) - r2, length(q + vec3(0, y2, 0)) - r2, mix(.6, .02, b2));
+    float h1 = birlestir(length(p - vec3(x, 0, 0)) - r, length(p + vec3(x, 0, 0)) - r, mix(.9, .02, b1));
+    return mix(elipsoid(p, vec3(1.25 + .22 * ss(2.4, 3.8), 1.12, 1.12)), mix(h1, h2, ss(6.8, 7.6)), ss(3.2, 4.));
+  }
+  float tek = elipsoid(p, vec3(1.25 + .22 * ss(2.4, 3.8), 1.12, 1.12));
+  float iki = birlestir(length(p - vec3(x, 0, 0)) - r, length(p + vec3(x, 0, 0)) - r, mix(.9, .02, b1));
+  return mix(tek, iki, ss(3.2, 4.));
+}
+float kabuk(vec3 p) { return zar(p); }
+vec4 kabukRenk(vec3 p) { return vec4(1., .42, .52, .13); }
+
+/** Çekirdek zarı: profazda parçalanıp kaybolur, telofazda yeniden oluşur. Önü açıktır, içi görünsün diye. */
+float cekirdekZari(vec3 p, vec3 c, float R, float gor) {
+  if (gor < .02) return 9.;
+  float d = abs(length(p - c) - R) - .022, n = doku(p * 7.);
+  d = max(d, (n - gor * 1.15 + .08) * .25);
+  return max(d, p.z - c.z - R * .35);
+}
+float kromatin(vec3 p, vec3 c, float R, float gor) {
+  if (gor < .02) return 9.;
+  vec3 q = (p - c) * 13.;
+  return max(abs(dot(sin(q), cos(q.zxy))) / 13. - .012 * gor, length(p - c) - R * .88);
+}
+
+vec2 harita(vec3 p) {
+  vec2 s = vec2(9., 0.);
+  // Kromozomlar
+  for (int i = 0; i < 4; i++) {
+    vec3 c, e, k; float a, r, g;
+    durum(i, c, e, k, a, r, g);
+    if (r < .004) continue;
+    float L = boy_(i) * mix(1.5, 1., ss(.4, 1.2));
+    for (int j = 0; j < 2; j++) {
+      float sk = j == 0 ? -1. : 1.;
+      vec3 cs = c + e * sk * a, dis = e * sk * .05 - e * sk * g * (mayoz() && uEvre > 5. ? 1. : 1.);
+      // Mayozda krossing-over: iç kromatidin üst kolunun ucu, homoloğunun rengine döner.
+      bool ic = mayoz() && uEvre > 1.25 && (sk * yan(i) < 0.);
+      if (ic) {
+        float alt = birlestir(kapsul(p, cs, cs + k * L * .55 + dis * .55, r), kapsul(p, cs, cs - k * L * .8 + dis * .8, r), .035);
+        float uc = kapsul(p, cs + k * L * .55 + dis * .55, cs + k * L + dis, r);
+        s = yakin(s, vec2(alt, float(10 + i)));
+        s = yakin(s, vec2(uc, float(10 + (i ^ 1))));
+      } else s = yakin(s, vec2(kromatit(p, cs, k, dis, L, r), float(10 + i)));
+    }
+  }
+  // İğ iplikleri: kutuplardan sentromerlere
+  float ig = mayoz() ? ss(1.4, 2.) * (1. - ss(3.6, 4.2)) + ss(5.2, 5.8) * (1. - ss(7.6, 8.1)) : ss(1.1, 1.8) * (1. - ss(3.9, 4.4));
+  if (ig > .05) {
+    float f = 9.;
+    for (int i = 0; i < 4; i++) {
+      vec3 c, e, k; float a, r, g;
+      durum(i, c, e, k, a, r, g);
+      for (int j = 0; j < 2; j++) {
+        float sk = j == 0 ? -1. : 1.;
+        vec3 kutup = mayoz() && uEvre > 4.8 ? vec3(yan(i) * 1.0, sk * .72, 0) : vec3(sk * (mayoz() ? 1.0 : 1.1), 0, 0);
+        if (mayoz() && uEvre < 4.8) kutup.x = yan(i) * 1.05;
+        vec3 cs = c + e * sk * a;
+        f = min(f, kapsul(p, kutup, cs, .010 * ig));
+      }
+    }
+    s = yakin(s, vec2(f, 2.));
+  }
+  // Sentrozomlar: interfazda birlikte, profazda kutuplara gider
+  vec3 S[4]; int n = 2;
+  float git = ss(.6, 1.6);
+  if (!mayoz()) { S[0] = mix(vec3(-.08, .7, 0), vec3(-1.1, 0, 0), git); S[1] = mix(vec3(.08, .7, 0), vec3(1.1, 0, 0), git); }
+  else if (uEvre < 4.8) { S[0] = mix(vec3(-.08, .7, 0), vec3(-1.05, 0, 0), git); S[1] = mix(vec3(.08, .7, 0), vec3(1.05, 0, 0), git); }
+  else { float y = ss(4.8, 5.6) * .72; S[0] = vec3(-1., y, 0); S[1] = vec3(-1., -y, 0); S[2] = vec3(1., y, 0); S[3] = vec3(1., -y, 0); n = 4; }
+  for (int i = 0; i < 4; i++) {
+    if (i >= n) break;
+    vec3 q = p - S[i];
+    s = yakin(s, vec2(min(kapsul(q, vec3(-.05, 0, 0), vec3(.05, 0, 0), .028), kapsul(q, vec3(0, -.05, .02), vec3(0, .05, .02), .028)), 3.));
+  }
+  // Çekirdek zarı ve kromatin: interfazda bir tane; telofazda her yeni hücrede bir tane
+  float g0 = 1. - ss(.5, 1.3);
+  vec2 cz = vec2(min(cekirdekZari(p, vec3(0), .55, g0), 9.), 4.);
+  vec2 kr = vec2(kromatin(p, vec3(0), .55, g0 * (1. - ss(.2, .8))), 5.);
+  if (!mayoz()) {
+    float g1 = ss(3.9, 4.7);
+    vec3 q = p; q.x = abs(q.x) - (.6 + .38 * ss(3.5, 4.9));
+    cz.x = min(cz.x, cekirdekZari(q + p * 0., vec3(0), .36, g1));
+    kr.x = min(kr.x, kromatin(q, vec3(0), .36, g1));
+  } else {
+    float g1 = ss(3.9, 4.5) * (1. - ss(4.9, 5.4)), g2 = ss(7.9, 8.7);
+    vec3 q = p; q.x = abs(q.x) - (.6 + .38 * ss(3.5, 4.9));
+    cz.x = min(cz.x, cekirdekZari(q, vec3(0), .34, g1));
+    kr.x = min(kr.x, kromatin(q, vec3(0), .34, g1));
+    vec3 u = q; u.y = abs(u.y) - .6 * ss(7.5, 8.7);
+    cz.x = min(cz.x, cekirdekZari(u, vec3(0), .26, g2));
+    kr.x = min(kr.x, kromatin(u, vec3(0), .26, g2));
+  }
+  return yakin(yakin(s, cz), kr);
+}
+vec4 renk(float m, vec3 p) {
+  if (m > 9.5) { bool anne = mod(m - 10., 2.) < .5; return vec4(anne ? vec3(1., .10, .16) : vec3(.08, .38, 1.), .28); }
+  if (m < 2.5) return vec4(1., .93, .62, .2);
+  if (m < 3.5) return vec4(1., .55, .18, .3);
+  if (m < 4.5) return vec4(.55, .34, 1., .35);
+  return vec4(.86, .60, 1., .4);
+}`,
+
     /* ---------- Sito'nun gövdesi (yüzü cizimler.js'te eklenir) ---------- */
 
     'sito-govde': `
@@ -624,11 +778,11 @@ void main() {
       if (programlar[ad]) return programlar[ad];
       const { p, parcalar } = baslat(ad);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(parcalar.map(s => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(p) || 'WebGL');
-      const yer = Object.fromEntries(['uBoyut', 'uDon', 'uOlcek', 'uKes', 'uZaman', 'uAdim', 'uBoy', 'uHedef', 'uMenzil'].map(u => [u, gl.getUniformLocation(p, u)]));
+      const yer = Object.fromEntries(['uBoyut', 'uDon', 'uOlcek', 'uKes', 'uZaman', 'uAdim', 'uBoy', 'uHedef', 'uMenzil', 'uEvre', 'uMayoz'].map(u => [u, gl.getUniformLocation(p, u)]));
       return programlar[ad] = { p, yer };
     }
     /** bolge: [x, y, g, yuk] verilirse yalnızca o parça çizilir (büyük resimler parça parça üretilir) */
-    function ciz(ad, { don = donus(0, 0), kes = 1, olcek = 1.1, adim = 110, zaman = 0, boy = [1, 1], bolge = null, hedef = [0, 0, 0], menzil = 2.1 }) {
+    function ciz(ad, { don = donus(0, 0), kes = 1, olcek = 1.1, adim = 110, zaman = 0, boy = [1, 1], bolge = null, hedef = [0, 0, 0], menzil = 2.1, evre = 0, mayoz = 0 }) {
       const { p, yer } = program(ad);
       gl.viewport(0, 0, tuval.width, tuval.height);
       gl.useProgram(p);
@@ -637,6 +791,7 @@ void main() {
       gl.uniform1f(yer.uOlcek, olcek); gl.uniform1f(yer.uKes, kes); gl.uniform1f(yer.uZaman, zaman); gl.uniform1i(yer.uAdim, adim);
       if (yer.uBoy) gl.uniform2f(yer.uBoy, ...boy);
       gl.uniform3f(yer.uHedef, ...hedef); gl.uniform1f(yer.uMenzil, menzil);
+      if (yer.uEvre) { gl.uniform1f(yer.uEvre, evre); gl.uniform1f(yer.uMayoz, mayoz); }
       if (bolge) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...bolge); } else gl.disable(gl.SCISSOR_TEST);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }

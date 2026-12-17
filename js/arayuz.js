@@ -26,8 +26,8 @@ const Arayuz = (() => {
     ekran.dataset.cikis = cikis;
     document.body.classList.toggle('oyunda', oyunda);
     document.body.classList.toggle('savunmada', sinif === 'savunma');
-    document.body.classList.toggle('mikroskopta', sinif === 'mikroskop' || sinif === 'yolculuk');
-    Muzik.hava(sinif === 'savunma' ? 'savunma' : ['oyun', 'zaman', 'vaka', 'test', 'fabrika'].includes(sinif) ? 'oyun' : 'menu');
+    document.body.classList.toggle('mikroskopta', ['mikroskop', 'yolculuk', 'bolunme'].includes(sinif));
+    Muzik.hava(sinif === 'savunma' ? 'savunma' : ['oyun', 'zaman', 'vaka', 'test', 'fabrika', 'bolunme'].includes(sinif) ? 'oyun' : 'menu');
     $('#menu').hidden = oyunda;   // test ve oyun sırasında organel bilgileri açılamaz
     $('#cik').hidden = !oyunda;
     window.scrollTo(0, 0);
@@ -124,6 +124,9 @@ const Arayuz = (() => {
           <button type="button" class="mod mod-fabrika" data-mod="fabrika">
             <span class="mod-sahne">${sahne([['ribozom', 'a'], ['golgi', 'b']])}</span>
             <span class="mod-yazi"><b>Protein Fabrikası</b><span>Siparişleri doğru organellerden geçirip teslim et.</span>${rekor('fabrika') ? `<em>En iyin: ${rekor('fabrika')} puan</em>` : ''}</span></button>
+          <button type="button" class="mod mod-bolunme" data-mod="bolunme">
+            <span class="mod-sahne">${sahne([['mitoz-3', 'a']])}</span>
+            <span class="mod-yazi"><b>Bölünme Laboratuvarı</b><span>Mitozu ve mayozu 3B izle, evreleri öğren.</span>${rekor('bolunme') ? `<em>En iyin: ${rekor('bolunme')} / 8</em>` : ''}</span></button>
           <button type="button" class="mod mod-mikroskop" data-mod="mikroskop">
             <span class="mod-sahne">${sahne([['mitokondri', 'a'], ['kloroplast', 'b'], ['cekirdek', 'c']])}</span>
             <span class="mod-yazi"><b>3B Mikroskop</b><span>Organelleri döndür, kes ve içlerinde ne olduğunu gör.</span></span></button>
@@ -226,10 +229,19 @@ const Arayuz = (() => {
   }
 
   async function basla() {
+    // Ölçüm modu ve öğretmen sayfası yalnızca Türkçedir; bu adreslerle açılınca dil seçimi değişmeden Türkçe kullanılır.
+    const adres = new URLSearchParams(location.search), sabitTurkce = adres.get('olcum') === '1' || adres.get('kontrol') === '1';
+    Dil.ayarla(sabitTurkce ? 'tr' : Depo.ayar().dil);
+    $('#dil').hidden = sabitTurkce;
     ekranlar.ana = anaEkran;
     $('#marka').onclick = () => ($('#cik').hidden ? anaEkran() : cikisSor());
     $('#cik').onclick = cikisSor;
     $('#ses').onclick = () => { Depo.ayarla({ ses: !Depo.ayar().ses }); sesDugmesi(); Ses.cal('tik'); };
+    // Dil düğmesi: seçim kaydedilir ve sayfa yeni dildeki içerikle yeniden açılır.
+    $('#dil').textContent = Dil.dil() === 'en' ? 'TR' : 'EN';
+    $('#dil').setAttribute('aria-label', Dil.dil() === 'en' ? 'Türkçeye geç' : 'Switch to English');
+    $('#dil').lang = Dil.dil() === 'en' ? 'tr' : 'en';
+    $('#dil').onclick = () => { Depo.ayarla({ dil: Dil.dil() === 'en' ? 'tr' : 'en' }); location.reload(); };
     $('#muzik').onclick = () => { Depo.ayarla({ muzik: !Depo.ayar().muzik }); muzikDugmesi(); Muzik.guncelle(); };
     muzikDugmesi();
     Cizimler.hepsiniYukle();
@@ -239,9 +251,9 @@ const Arayuz = (() => {
     try {
       // Çevrimdışı tek dosyalık sürümde içerik sayfanın içine gömülüdür (bkz. araclar/tek_dosya_yap.py).
       // ?v= sayısı, index.html'deki gibi, yeni sürümde artırılır; böylece tarayıcı eski dosyayı kullanmaz.
-      const oku = async yol => (await fetch(`${yol}?v=4`)).json();
-      icerik = window.ICERIK || await oku('data/icerik.json');
-      Modlar.icerikAyarla(icerik, window.VAKALAR || await oku('data/vakalar.json'));
+      const oku = async yol => (await fetch(`${yol}?v=4`)).json(), en = Dil.dil() === 'en';
+      icerik = (en ? window.ICERIK_EN : window.ICERIK) || await oku(en ? 'data/icerik.en.json' : 'data/icerik.json');
+      Modlar.icerikAyarla(icerik, (en ? window.VAKALAR_EN : window.VAKALAR) || await oku(en ? 'data/vakalar.en.json' : 'data/vakalar.json'));
       Olcum.icerikAyarla(window.TEST || await oku('data/test.json'));
     } catch {
       goster('<h1>Sorular yüklenemedi</h1><p class="buyuk">Dosyayı doğrudan açtıysan bunun yerine <b>organelya-cevrimdisi.html</b> dosyasını aç. İnternetteysen sayfayı yenile.</p>', 'sayfa');
@@ -252,7 +264,6 @@ const Arayuz = (() => {
     Savunma.icerikAyarla(icerik);
     Fabrika.icerikAyarla(icerik);
     // Adresin sonuna ?olcum=1 eklenirse doğrudan ölçüm modu, ?kontrol=1 eklenirse öğretmen sayfası açılır.
-    const adres = new URLSearchParams(location.search);
     if (adres.get('olcum') === '1') ekranlar.olcum();
     else if (adres.get('kontrol') === '1') ekranlar.kontrol();   // öğretmenler için soru listesi
     else { anaEkran(); Efekt.acilis(); }

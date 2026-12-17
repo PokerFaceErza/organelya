@@ -1,0 +1,239 @@
+{
+ "surum": "2.0",
+ "vakalar": [
+  {
+   "id": "vo1",
+   "seviye": "ortaokul",
+   "hucre": "hayvan",
+   "organel": "cekirdek",
+   "ad": "A factory without a manager",
+   "belirtiler": [
+    "The cell is confused about what to do and when; everything is a mess.",
+    "The order to grow and divide never arrives.",
+    "The place where hereditary information is stored is damaged."
+   ],
+   "tani": "When the control center was damaged, the cell's work fell apart."
+  },
+  {
+   "id": "vo2",
+   "seviye": "ortaokul",
+   "hucre": "hayvan",
+   "organel": "mitokondri",
+   "ad": "Tired muscle cell",
+   "belirtiler": [
+    "The muscle cell stops before finishing even the easiest task.",
+    "Food and oxygen arrive but sit there unused.",
+    "The cell has almost run out of energy."
+   ],
+   "tani": "Without energy from food, the muscle cell couldn't work."
+  },
+  {
+   "id": "vo3",
+   "seviye": "ortaokul",
+   "hucre": "hayvan",
+   "organel": "ribozom",
+   "ad": "A wound that won't heal",
+   "belirtiler": [
+    "The skin cell can't help repair the wound.",
+    "The building blocks arrive in the cell but aren't joined together.",
+    "No new proteins are being made in the cell."
+   ],
+   "tani": "The wound couldn't heal because no proteins were made."
+  },
+  {
+   "id": "vo4",
+   "seviye": "ortaokul",
+   "hucre": "hayvan",
+   "organel": "er",
+   "ad": "Traffic jam",
+   "belirtiler": [
+    "The materials pile up where they are made.",
+    "The packaging center is ready but nothing reaches it.",
+    "The channels starting next to the nucleus are blocked."
+   ],
+   "tani": "With the roads inside the cell closed, materials couldn't be carried."
+  },
+  {
+   "id": "vo5",
+   "seviye": "ortaokul",
+   "hucre": "hayvan",
+   "organel": "golgi",
+   "ad": "Dry mouth",
+   "belirtiler": [
+    "The salivary gland cell can't release its secretion.",
+    "Materials are made and carried, then left lying around.",
+    "Nothing is being packaged."
+   ],
+   "tani": "Without packaging, saliva couldn't be secreted."
+  },
+  {
+   "id": "vo6",
+   "seviye": "ortaokul",
+   "hucre": "hayvan",
+   "organel": "lizozom",
+   "ad": "Mountains of trash",
+   "belirtiler": [
+    "The cell is full of old and broken parts.",
+    "A white blood cell caught a germ but can't destroy it.",
+    "Digestion inside the cell has stopped."
+   ],
+   "tani": "When the breaking-down stopped, waste piled up in the cell."
+  },
+  {
+   "id": "vo7",
+   "seviye": "ortaokul",
+   "hucre": "bitki",
+   "organel": "koful",
+   "ad": "Drooping flower",
+   "belirtiler": [
+    "The flower's petals are limp and its stem is bent.",
+    "The plant is watered but its cells can't hold the water.",
+    "The cell's biggest storage space is empty."
+   ],
+   "tani": "Without water storage, the cells lost their firmness."
+  },
+  {
+   "id": "vo8",
+   "seviye": "ortaokul",
+   "hucre": "bitki",
+   "organel": "kloroplast",
+   "ad": "Pale leaf",
+   "belirtiler": [
+    "The plant gets plenty of sun but doesn't grow at all.",
+    "The leaf's green color is fading.",
+    "The cell can't use light to make food."
+   ],
+   "tani": "When photosynthesis stopped, the plant was left without food."
+  },
+  {
+   "id": "vo9",
+   "seviye": "ortaokul",
+   "hucre": "hayvan",
+   "organel": "sentrozom",
+   "ad": "Unfinished division",
+   "belirtiler": [
+    "The cell started to split in two but stopped halfway.",
+    "The chromosomes wait in the middle and can't be pulled apart.",
+    "The spindle fibers just won't form."
+   ],
+   "tani": "Without spindle fibers, the chromosomes couldn't separate."
+  },
+  {
+   "id": "vl1",
+   "seviye": "lise",
+   "hucre": "bitki",
+   "organel": "cekirdek",
+   "ad": "The message isn't coming",
+   "belirtiler": [
+    "Protein production is dropping, even though there are enough amino acids and ribosomes.",
+    "No new mRNA reaches the cytoplasm.",
+    "DNA inside the porous double membrane can't be copied."
+   ],
+   "tani": "When the information in DNA couldn't be passed to mRNA, protein production dropped."
+  },
+  {
+   "id": "vl2",
+   "seviye": "lise",
+   "hucre": "bitki",
+   "organel": "mitokondri",
+   "ad": "A root that can't take in minerals",
+   "belirtiler": [
+    "The root cell can't take in minerals from the soil by active transport.",
+    "There is glucose and oxygen, but aerobic respiration isn't moving forward.",
+    "ATP production on the cristae has stopped."
+   ],
+   "tani": "Active transport needs ATP. Without ATP, mineral uptake stopped."
+  },
+  {
+   "id": "vl3",
+   "seviye": "lise",
+   "hucre": "hayvan",
+   "organel": "ribozom",
+   "ad": "Shrinking enzymes",
+   "belirtiler": [
+    "The amount of every enzyme in the cell is dropping.",
+    "mRNA reaches the cytoplasm but isn't read.",
+    "Peptide bonds can't form between amino acids."
+   ],
+   "tani": "Enzymes are proteins. When protein synthesis stopped, enzymes decreased."
+  },
+  {
+   "id": "vl4",
+   "seviye": "lise",
+   "hucre": "hayvan",
+   "organel": "er",
+   "ad": "A cell that can't renew its membrane",
+   "belirtiler": [
+    "The liver cell is struggling to renew its membranes.",
+    "Lipid synthesis has dropped and poisons can't be neutralized.",
+    "The part of the channels without ribosomes, connected to the nuclear envelope, is damaged."
+   ],
+   "tani": "With the smooth part not working, lipid production and detoxification failed."
+  },
+  {
+   "id": "vl5",
+   "seviye": "lise",
+   "hucre": "hayvan",
+   "organel": "golgi",
+   "ad": "Proteins that can't find their address",
+   "belirtiler": [
+    "The cell makes plenty of protein but no secretion comes out.",
+    "Proteins leave the endoplasmic reticulum and then stay unprocessed.",
+    "Glycoproteins and secretory vesicles can't be formed."
+   ],
+   "tani": "Proteins that couldn't be processed and packaged couldn't be sent out of the cell."
+  },
+  {
+   "id": "vl6",
+   "seviye": "lise",
+   "hucre": "hayvan",
+   "organel": "lizozom",
+   "ad": "Piling molecules",
+   "belirtiler": [
+    "Large undigested molecules are piling up in the cell.",
+    "Particles taken in by phagocytosis sit unchanged inside vesicles.",
+    "One of the hydrolytic enzymes is missing."
+   ],
+   "tani": "Because an enzyme was missing, digestion inside the cell couldn't happen."
+  },
+  {
+   "id": "vl7",
+   "seviye": "lise",
+   "hucre": "bitki",
+   "organel": "koful",
+   "ad": "Falling pressure",
+   "belirtiler": [
+    "The plant cell is losing its firmness and the pressure on the cell wall is falling.",
+    "Water and ions can't be stored in the cell.",
+    "The membrane of the big sac in the middle of the cell is leaking."
+   ],
+   "tani": "Without water, turgor pressure dropped."
+  },
+  {
+   "id": "vl8",
+   "seviye": "lise",
+   "hucre": "bitki",
+   "organel": "kloroplast",
+   "ad": "No oxygen coming out",
+   "belirtiler": [
+    "The plant gets light but releases no oxygen.",
+    "Carbon dioxide isn't used and organic food production has stopped.",
+    "The chlorophyll in the grana is damaged."
+   ],
+   "tani": "Without working chlorophyll, photosynthesis couldn't happen."
+  },
+  {
+   "id": "vl9",
+   "seviye": "lise",
+   "hucre": "hayvan",
+   "organel": "sentrozom",
+   "ad": "Division without poles",
+   "belirtiler": [
+    "The animal cell entered mitosis but its chromosomes don't separate properly.",
+    "The cell can't set up its division poles.",
+    "The centrioles that should be copied before division weren't copied."
+   ],
+   "tani": "Without proper poles and spindle fibers, division went wrong."
+  }
+ ]
+}

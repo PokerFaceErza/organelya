@@ -15,7 +15,7 @@ const Depo = (() => {
   if (!veri) veri = { profil: bosProfil(), oyunlar: [] };
   // Önceki sürümün kayıtlarıyla uyum: eksik alanlar boş değerle tamamlanır.
   veri = { olcumler: [], denemeler: [], ...veri };
-  veri.ayar = { ses: true, muzik: true, seviye: 'ortaokul', sito: {}, ...veri.ayar };
+  veri.ayar = { ses: true, muzik: true, seviye: 'ortaokul', sito: {}, dil: 'tr', ...veri.ayar };
   veri.profil = { ...bosProfil(), ...veri.profil };
 
   function yaz() {

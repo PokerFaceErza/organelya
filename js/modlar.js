@@ -75,9 +75,9 @@ const Modlar = (() => {
 
   /** Arkadaşa gönderilecek metin. Cevapları ele vermez. */
   const gunMetni = (tarih, sonuc, seri, adres) => {
-    const [, ay, gun] = tarih.split('-').map(Number);
-    const aylar = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-    return `Organelya, ${gun} ${aylar[ay - 1]}\n${sonuc.map(x => x ? '🟢' : '🔴').join('')} ${sonuc.filter(Boolean).length}/5${seri > 1 ? `\n${seri} gün üst üste` : ''}\n${adres}`;
+    const [y, ay, gun] = tarih.split('-').map(Number), en = Dil.dil() === 'en';
+    const gunAdi = new Date(y, ay - 1, gun).toLocaleDateString(en ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long' });
+    return `Organelya, ${gunAdi}\n${sonuc.map(x => x ? '🟢' : '🔴').join('')} ${sonuc.filter(Boolean).length}/5${seri > 1 ? `\n${en ? `${seri} days in a row` : `${seri} gün üst üste`}` : ''}\n${adres}`;
   };
 
   /* ---------- Ustalık ve sana özel tekrar ---------- */

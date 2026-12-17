@@ -27,7 +27,7 @@
       }).join('')}</ul>
       <section id="karsilastirma"><h2>Karıştırdıklarını karşılaştır</h2>
         <p>En sık karışan ikililerden birini seç ya da kendi ikilini oluştur.</p>
-        <div class="ikililer">${karsilastirmalar.map((k, i) => `<button type="button" data-ikili="${i}">${k.ikili.map(id => Cizimler.organel(id)).join('')}<span>${k.ikili.map(id => Arayuz.adlar()[id]).join(' ve ')}</span></button>`).join('')}</div>
+        <div class="ikililer">${karsilastirmalar.map((k, i) => `<button type="button" data-ikili="${i}">${k.ikili.map(id => Cizimler.organel(id)).join('')}<span>${k.ikili.map(id => Arayuz.adlar()[id]).join(Dil.dil() === 'en' ? ' and ' : ' ve ')}</span></button>`).join('')}</div>
         <div class="kendi-ikilin"><label>1. organel <select id="k1">${secenek('mitokondri')}</select></label><label>2. organel <select id="k2">${secenek('kloroplast')}</select></label></div>
         <div id="karsi-sonuc"></div></section>
       <p class="kucuk">Çekirdek, hücrenin temel bir bölümüdür; pek çok kaynakta organellerden ayrı ele alınır. Oyunda kolaylık olsun diye diğerleriyle birlikte yer alır. Çizimler gerçek boyutları ve renkleri göstermez.</p>
@@ -77,7 +77,7 @@
       <p>Ad, okul ya da e-posta istenmez. Sonuçlar rastgele bir kodla, yalnızca oyunun oynandığı cihazda saklanır ve internete gönderilmez.</p>
       <button type="button" class="ikinci-dugme" data-git="kayit">Bu cihazdaki kayıtlar</button>
       <h2>Yapay zekâ kullanımı</h2>
-      <p>Oyunun kodu, çizimleri ve soru, vaka, test ve anket metinlerinin ilk hâli bir yapay zekâ aracının (Claude) yardımıyla hazırlandı.</p>
+      <p>Oyunun kodu, çizimleri ve soru, vaka, test ve anket metinlerinin ilk hâli bir yapay zekâ aracının (Claude) yardımıyla hazırlandı. İngilizce çeviri de aynı araçla yapıldı.</p>
       <h2>Oyun ile gerçek arasındaki fark</h2>
       <p>Virüs Savunması'nda organeller virüslere karşı savaşır. Gerçekte insanda bu savunmayı bağışıklık sistemi hücreleri yapar. Organellerin oyundaki güçleri, hücredeki gerçek görevlerinden esinlenerek seçildi.</p>
       <p>3B modeller bu proje için formüllerle oluşturuldu. Renkler, boyutlar ve oranlar öğretmek için seçildi, gerçek bir mikroskop görüntüsü değildir.</p>
@@ -109,6 +109,10 @@
         `<b>${v.ad}</b> (${v.hucre === 'bitki' ? 'bitki' : 'hayvan'} hücresi). ${v.belirtiler.join(' ')} <b>Cevap: ${ad(v.organel)}.</b> ${v.tani}`))}`).join('')}
       <h2>Protein Fabrikası siparişleri</h2>${liste(Arayuz.icerik().siparisler.map(x => `<b>${x.ad}</b> (${x.seviye.map(v => Arayuz.SEVIYE_ADI[v].toLocaleLowerCase('tr')).join(', ')}). ${x.is} <b>Yol: ${x.yol.map(d => Arayuz.icerik().duraklar[d].ad).join(' → ')}.</b> ${x.son}`))}
       ${liste(Object.values(Arayuz.icerik().duraklar).filter(d => d.oldu).map(d => `<b>${d.ad}:</b> ${d.oldu}`))}
+      <h2>Bölünme Laboratuvarı</h2><h3>Mitoz</h3>${liste(Arayuz.icerik().bolunme.mitoz.map(e => `<b>${e.ad}:</b> ${e.is}`))}
+      <h3>Mayoz</h3>${liste(Arayuz.icerik().bolunme.mayoz.map(e => `<b>${e.ad}:</b> ${e.is}`))}
+      <h3>Sorular</h3>${liste([...Arayuz.icerik().bolunme.olaylar.map(o => `${o.metin} <b>Cevap: ${o.evre}.</b>`), ...Arayuz.icerik().bolunme.karsilastir.map(k => `${k.soru} <b>Cevap: ${k.dogru}.</b> Diğer şıklar: ${k.yanlis.join(', ')}.`),
+        `Kromozom sayıları (2n): ${Arayuz.icerik().bolunme.canlilar.map(c => `${c.ad} ${c.n}`).join(', ')}.`])}
       <h2>Hikâye modu metinleri</h2>${liste(Arayuz.icerik().hikaye.map((b, i) => `<b>${i + 1}. ${b.ad}:</b> ${b.giris} <i>Görev:</i> ${b.gorev} <i>Bitince:</i> ${b.cikis}`))}
       <h2>Virüs Savunması'ndaki özel güçler</h2>${liste(Object.values(Savunma.OZEL_GUC).map(g => `<b>${g.ad}:</b> ${g.is}`))}
       <h2>Ön test ve son test</h2>${seviyeler.map(([s, yazi]) => `<h3>${yazi}</h3>${liste(Olcum.sorular(s).map(x => `${x.soru} <b>Cevap: ${x.dogru}.</b> Diğer şıklar: ${x.yanlis.join(', ')}.`))}`).join('')}

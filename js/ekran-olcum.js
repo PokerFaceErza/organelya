@@ -9,6 +9,7 @@
 
   function tanitim() {
     document.body.classList.add('olcumde');   // ölçüm boyunca müzik çalmaz
+    Dil.ayarla('tr');                          // ölçüm Türkçedir; araştırmada herkes aynı metni okur
     goster(`<h1>Ölçüm moduna hoş geldin</h1>
       <p class="buyuk">Bu mod, oyunun öğrenmeye yardımcı olup olmadığını araştırmak için hazırlandı.</p>
       <ol class="adimlar"><li>10 soruluk ön test</li><li>Bitki hücresini kur</li><li>Hayvan hücresini kur</li><li>10 soruluk son test</li><li>4 maddelik anket</li></ol>

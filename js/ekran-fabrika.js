@@ -99,7 +99,7 @@
     function bozuldu() {
       const a = f.aktif;
       Ses.cal('kayip');
-      siparisCiz(Arayuz.sitoBalon('uzgun', `<b>Süre doldu, ${a.ad.toLocaleLowerCase('tr')} bozuldu.</b> Doğru yol şuydu: ${a.yol.map(d => D[d].ad).join(' → ')}.`));
+      siparisCiz(Arayuz.sitoBalon('uzgun', `<b>Süre doldu, ${Dil.kucuk(a.ad)} bozuldu.</b> Doğru yol şuydu: ${a.yol.map(d => D[d].ad).join(' → ')}.`));
       $('#fb-mesaj').insertAdjacentHTML('beforeend', '<button type="button" class="ana-dugme" id="fb-devam">Sıradaki sipariş</button>');
       $('#fb-devam').onclick = yeniSiparis;
     }

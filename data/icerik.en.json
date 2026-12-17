@@ -1,0 +1,1383 @@
+{
+ "surum": "3.0",
+ "organeller": [
+  {
+   "id": "cekirdek",
+   "ad": "Nucleus",
+   "bitki": true,
+   "hayvan": true,
+   "ozet": "Controls the cell and carries hereditary information (DNA).",
+   "zar": "Double",
+   "benzetme": "Control center",
+   "sasirtici": "Mature human red blood cells have no nucleus. This leaves more room inside for carrying oxygen.",
+   "bilgi": "The nucleus is the control center of the cell. Thanks to the information in DNA, it controls the cell's growth, division and protein production.",
+   "ipucu": "I am usually the most noticeable, round structure in the cell.",
+   "yapi": [
+    {
+     "ad": "Nuclear envelope",
+     "is": "It is double-layered. It separates the nucleus from the cytoplasm.",
+     "yer": [
+      -0.66,
+      0.16,
+      0.64
+     ]
+    },
+    {
+     "ad": "Pore",
+     "soru": 1,
+     "is": "An opening in the envelope. mRNA leaves through here into the cytoplasm.",
+     "yer": [
+      -0.28,
+      -0.62,
+      0.66
+     ]
+    },
+    {
+     "ad": "Chromatin",
+     "soru": 1,
+     "ic": 1,
+     "is": "Threads made of DNA and proteins.",
+     "yer": [
+      0.46,
+      -0.16,
+      0.3
+     ]
+    },
+    {
+     "ad": "Nucleolus",
+     "soru": 1,
+     "ic": 1,
+     "is": "Ribosome subunits are made here.",
+     "yer": [
+      0.14,
+      0.16,
+      0.42
+     ]
+    }
+   ],
+   "gorevler": {
+    "ortaokul": [
+     "I am the control center of the cell. I manage everything that happens in it.",
+     "I store your hereditary information, from your eye color to the shape of your hair.",
+     "I am the center that decides when the cell grows and divides.",
+     "I keep most of the DNA inside me. When the cell divides, this information passes to the new cells.",
+     "If I am removed from an amoeba, it lives for a while but can no longer reproduce."
+    ],
+    "lise": [
+     "I am surrounded by a porous, double membrane. I carry most of the cell's DNA.",
+     "Inside me is a special region where ribosome subunits are made.",
+     "mRNA is made using the information in DNA and leaves through my pores into the cytoplasm.",
+     "My DNA forms chromatin together with proteins. Chromatin turns into chromosomes during division.",
+     "My membrane is called the karyolemma and my fluid the karyoplasm."
+    ]
+   }
+  },
+  {
+   "id": "mitokondri",
+   "ad": "Mitochondrion",
+   "bitki": true,
+   "hayvan": true,
+   "ozet": "Produces energy (ATP) through aerobic respiration.",
+   "zar": "Double",
+   "benzetme": "Power plant",
+   "sasirtici": "Mitochondria have their own DNA. This DNA is almost always passed to a child from the mother.",
+   "bilgi": "Mitochondria use oxygen to turn the energy in food into ATP, which the cell can use. They are also found in plant cells.",
+   "ipucu": "There are many of me in hard-working muscle cells.",
+   "yapi": [
+    {
+     "ad": "Outer membrane",
+     "is": "Smooth; it surrounds the organelle.",
+     "yer": [
+      0.62,
+      0.43,
+      0.05
+     ]
+    },
+    {
+     "ad": "Inner membrane",
+     "ic": 1,
+     "is": "Lies inside the outer membrane and forms folds.",
+     "yer": [
+      -0.88,
+      0.02,
+      0.05
+     ]
+    },
+    {
+     "ad": "Crista",
+     "soru": 1,
+     "ic": 1,
+     "is": "A fold of the inner membrane. It increases the surface where ATP is made.",
+     "yer": [
+      0,
+      0.06,
+      0.05
+     ]
+    },
+    {
+     "ad": "Matrix",
+     "soru": 1,
+     "ic": 1,
+     "is": "The inner fluid. The mitochondrion's DNA and ribosomes are here.",
+     "yer": [
+      0.09,
+      -0.27,
+      -0.11
+     ]
+    }
+   ],
+   "gorevler": {
+    "ortaokul": [
+     "I am the cell's power plant. I break down food with the help of oxygen and produce energy.",
+     "Muscle cells use a lot of energy. That's why they contain plenty of me.",
+     "I give your cells energy while you run, think and even sleep.",
+     "I turn the energy in food into ATP, which the cell can use.",
+     "I use most of the oxygen you breathe in."
+    ],
+    "lise": [
+     "I turn the energy in organic food into ATP through aerobic respiration.",
+     "My inner membrane forms folds called cristae. These folds increase the surface where ATP is made.",
+     "My fluid is called the matrix. I am numerous in cells that need a lot of energy, such as muscle and nerve cells.",
+     "The Krebs cycle takes place in my matrix in eukaryotic cells.",
+     "I have my own DNA. In my electron transport chain, the final electron acceptor is oxygen."
+    ]
+   }
+  },
+  {
+   "id": "ribozom",
+   "ad": "Ribosome",
+   "bitki": true,
+   "hayvan": true,
+   "ozet": "Makes proteins.",
+   "zar": "None",
+   "benzetme": "Protein factory",
+   "sasirtici": "A single fast-growing bacterium can contain tens of thousands of ribosomes.",
+   "bilgi": "Ribosomes join amino acids together to make proteins. They have no membrane and are found in all types of living cells.",
+   "ipucu": "I am one of the smallest structures in the cell, and I have no membrane.",
+   "yapi": [
+    {
+     "ad": "Large subunit",
+     "soru": 1,
+     "is": "Amino acids are linked together here.",
+     "yer": [
+      -0.34,
+      0.42,
+      0.55
+     ]
+    },
+    {
+     "ad": "Small subunit",
+     "soru": 1,
+     "is": "Holds the mRNA.",
+     "yer": [
+      -0.25,
+      -0.52,
+      0.48
+     ]
+    },
+    {
+     "ad": "mRNA",
+     "is": "Brings the protein's recipe from the nucleus.",
+     "yer": [
+      -0.88,
+      -0.14,
+      0.45
+     ]
+    },
+    {
+     "ad": "New protein",
+     "is": "Amino acids grow into a chain.",
+     "yer": [
+      0.68,
+      0.73,
+      0.3
+     ]
+    }
+   ],
+   "gorevler": {
+    "ortaokul": [
+     "I am the cell's protein factory.",
+     "I am tiny but my job is big: I make the proteins in your hair and muscles.",
+     "You need proteins to grow and heal wounds. I make those proteins.",
+     "Enzymes are proteins too. I make the enzymes the cell needs.",
+     "Some of us float freely in the cytoplasm; others attach to the endoplasmic reticulum."
+    ],
+    "lise": [
+     "I join amino acids with peptide bonds to make proteins.",
+     "I am made of two subunits, a large one and a small one. I am built from rRNA and protein.",
+     "I have no membrane. I read the code in mRNA, and I am found in prokaryotic cells too.",
+     "My subunits are made in the nucleolus. They come together when protein synthesis begins.",
+     "Amino acids brought by tRNAs are lined up on me."
+    ]
+   }
+  },
+  {
+   "id": "er",
+   "ad": "Endoplasmic Reticulum",
+   "kisa": "Endoplasmic R.",
+   "bitki": true,
+   "hayvan": true,
+   "ozet": "Transports materials within the cell.",
+   "zar": "Single",
+   "benzetme": "Road network",
+   "sasirtici": "A special endoplasmic reticulum in muscle cells stores calcium. When this calcium is released, the muscle contracts.",
+   "bilgi": "The endoplasmic reticulum is a network of channels connected to the nuclear envelope. The rough part helps make proteins and the smooth part makes fats (lipids).",
+   "ipucu": "I look like winding channels that start next to the nucleus.",
+   "yapi": [
+    {
+     "ad": "Channel space",
+     "ic": 1,
+     "is": "Materials are transported inside these channels.",
+     "yer": [
+      -0.1,
+      -0.04,
+      0.33
+     ]
+    },
+    {
+     "ad": "Ribosome",
+     "is": "It sits on the rough part and makes proteins.",
+     "yer": [
+      0.12,
+      0.76,
+      0.12
+     ]
+    },
+    {
+     "ad": "Membrane",
+     "is": "It is single-layered and connected to the nuclear envelope.",
+     "yer": [
+      0.95,
+      0.12,
+      0.15
+     ]
+    }
+   ],
+   "gorevler": {
+    "ortaokul": [
+     "I am the cell's road network. Materials travel through my channels from one place to another.",
+     "My channels start near the nucleus and carry things around the cell.",
+     "I am like the cell's tunnels. The materials it makes travel through me.",
+     "Some parts of me are covered with ribosomes, so I look bumpy.",
+     "I am a network of channels stretching between the nucleus and the cell membrane."
+    ],
+    "lise": [
+     "I am a system of channels connected to the nuclear envelope. I transport materials within the cell.",
+     "My part with ribosomes helps make proteins; my part without ribosomes helps make lipids.",
+     "I come in two types: rough and smooth.",
+     "In liver cells, my smooth type reduces the effects of drugs and poisons.",
+     "I send the proteins made on me to the Golgi apparatus in vesicles."
+    ]
+   }
+  },
+  {
+   "id": "golgi",
+   "ad": "Golgi Apparatus",
+   "bitki": true,
+   "hayvan": true,
+   "ozet": "Packages and secretes materials.",
+   "zar": "Single",
+   "benzetme": "Packaging and shipping center",
+   "sasirtici": "It is named after Camillo Golgi, the scientist who studied it under a microscope and described it in 1898.",
+   "bilgi": "The Golgi apparatus processes the materials made in the cell, packages them and sends them where they need to go. It is well developed in cells that secrete.",
+   "ipucu": "I look like flat sacs stacked on top of each other.",
+   "yapi": [
+    {
+     "ad": "Flat sac",
+     "soru": 1,
+     "is": "Materials are processed here. The sacs are stacked on top of each other.",
+     "yer": [
+      -0.3,
+      -0.02,
+      0.28
+     ]
+    },
+    {
+     "ad": "Vesicle",
+     "is": "Carries the packaged material to where it is needed.",
+     "yer": [
+      1.0,
+      -0.02,
+      0.16
+     ]
+    }
+   ],
+   "gorevler": {
+    "ortaokul": [
+     "I am the cell's packaging and shipping center.",
+     "I help prepare secretions such as sweat, saliva and milk.",
+     "I package the materials made in the cell and send them where they need to go.",
+     "I work like a post office: I process what arrives, put it into vesicles and send it on.",
+     "I am well developed in secreting cells, such as those of the salivary glands."
+    ],
+    "lise": [
+     "I process the proteins that come from the endoplasmic reticulum, package them and send them where they need to go.",
+     "I am made of flat sacs stacked on top of each other. I am well developed in secreting cells.",
+     "I help form glycoproteins and glycolipids and I make secretory vesicles.",
+     "I help form lysosomes. I package digestive enzymes and pinch them off as vesicles.",
+     "When a plant cell divides, I send the materials for the cell plate in vesicles."
+    ]
+   }
+  },
+  {
+   "id": "lizozom",
+   "ad": "Lysosome",
+   "bitki": false,
+   "hayvan": true,
+   "ozet": "Digests materials inside the cell.",
+   "zar": "Single",
+   "benzetme": "Recycling team",
+   "sasirtici": "The inside of a lysosome is acidic (about pH 5). Digestive enzymes work best in this environment.",
+   "bilgi": "Lysosomes use their enzymes to break down large molecules and worn-out organelles.",
+   "neden": "Mature plant cells have no lysosomes. In plants, the vacuole does most of this breaking-down work.",
+   "ipucu": "I am full of digestive enzymes.",
+   "yapi": [
+    {
+     "ad": "Membrane",
+     "is": "It is single-layered. It keeps the enzymes from spreading into the cell.",
+     "yer": [
+      -0.66,
+      -0.52,
+      0.4
+     ]
+    },
+    {
+     "ad": "Digestive enzyme",
+     "soru": 1,
+     "is": "Breaks large molecules into small pieces.",
+     "yer": [
+      0.34,
+      0.02,
+      0.34
+     ]
+    },
+    {
+     "ad": "Organelle being digested",
+     "is": "Worn-out organelles are digested here.",
+     "yer": [
+      -0.16,
+      0.1,
+      0.18
+     ]
+    }
+   ],
+   "gorevler": {
+    "ortaokul": [
+     "I am the cell's recycling team. I break down worn-out organelles.",
+     "Digestion inside the cell is my job. I break big pieces into small ones.",
+     "There are many of me in white blood cells. I digest the germs they catch.",
+     "As a tadpole grows, its tail disappears. I help break down the cells of the tail.",
+     "I contain powerful digestive enzymes. My membrane protects the rest of the cell from them."
+    ],
+    "lise": [
+     "I carry out digestion inside the cell with my hydrolytic enzymes.",
+     "If my membrane tears, my enzymes can digest the cell itself. This is called autolysis.",
+     "I digest large particles taken into the cell by phagocytosis. There are many of me in white blood cells.",
+     "I fuse with food vacuoles to digest food taken in by endocytosis.",
+     "I break down organelles that have finished their job and recycle the materials for the cell. This is called autophagy."
+    ]
+   }
+  },
+  {
+   "id": "koful",
+   "ad": "Vacuole",
+   "bitki": true,
+   "hayvan": true,
+   "ozet": "Stores water, food and waste.",
+   "zar": "Single",
+   "benzetme": "Storage",
+   "sasirtici": "In a mature plant cell, the vacuole can take up as much as 80 percent of the cell's volume.",
+   "bilgi": "The vacuole is the cell's storage. In plant cells it is large and few; in animal cells it is small and many.",
+   "ipucu": "In a plant cell, I take up the most space.",
+   "yapi": [
+    {
+     "ad": "Vacuole membrane",
+     "is": "It is single-layered. In plants it is also called the tonoplast.",
+     "yer": [
+      0.72,
+      -0.36,
+      0.42
+     ]
+    },
+    {
+     "ad": "Cell sap",
+     "is": "Contains water, sugars, ions and pigments.",
+     "yer": [
+      -0.36,
+      -0.22,
+      0.6
+     ]
+    },
+    {
+     "ad": "Crystal",
+     "is": "In some plant cells, waste builds up as crystals.",
+     "yer": [
+      -0.1,
+      0.22,
+      0.12
+     ]
+    }
+   ],
+   "gorevler": {
+    "ortaokul": [
+     "I am the cell's storage. I keep water, food and waste.",
+     "In plant cells I am large and few; in animal cells I am small and many.",
+     "When a wilted flower is watered, it stands up again. That's because water collects inside me.",
+     "The sour juice of a lemon is stored inside me, in its cells.",
+     "The freshwater paramecium has a type of me that pumps out extra water."
+    ],
+    "lise": [
+     "I help regulate turgor pressure in plant cells.",
+     "I store water, ions, pigments and waste inside my single membrane.",
+     "In young plant cells I am small and many. As the cell ages, we merge and grow.",
+     "Anthocyanin, which gives flowers red and purple colors, is found in my cell sap.",
+     "In freshwater single-celled organisms, my contractile type pumps out the extra water that enters the cell."
+    ]
+   }
+  },
+  {
+   "id": "kloroplast",
+   "ad": "Chloroplast",
+   "bitki": true,
+   "hayvan": false,
+   "ozet": "Makes food and oxygen through photosynthesis.",
+   "zar": "Double",
+   "benzetme": "Solar-powered kitchen",
+   "sasirtici": "Chloroplasts have their own DNA too. Scientists think their ancestor was a bacterium that entered another cell long ago.",
+   "bilgi": "Chloroplasts use sunlight, water and carbon dioxide to make food and oxygen. They get their green color from chlorophyll.",
+   "neden": "Animal cells have no chloroplasts. Animals don't photosynthesize; they get their food from outside.",
+   "ipucu": "I am green.",
+   "yapi": [
+    {
+     "ad": "Double membrane",
+     "is": "An outer and an inner membrane surround the organelle.",
+     "yer": [
+      0.74,
+      0.41,
+      0.1
+     ]
+    },
+    {
+     "ad": "Granum",
+     "soru": 1,
+     "ic": 1,
+     "is": "Made of thylakoids stacked on top of each other.",
+     "yer": [
+      0.17,
+      0.1,
+      0.15
+     ]
+    },
+    {
+     "ad": "Thylakoid",
+     "soru": 1,
+     "ic": 1,
+     "is": "Chlorophyll is here. Light energy is captured here.",
+     "yer": [
+      -0.28,
+      0.36,
+      0.12
+     ]
+    },
+    {
+     "ad": "Stroma",
+     "soru": 1,
+     "ic": 1,
+     "is": "The fluid in between. Food production is completed here.",
+     "yer": [
+      0.3,
+      -0.4,
+      -0.12
+     ]
+    }
+   ],
+   "gorevler": {
+    "ortaokul": [
+     "I use sunlight to make food and oxygen.",
+     "I give leaves their green color.",
+     "I am the kitchen that makes food using light, water and carbon dioxide.",
+     "I need light to work. I am plentiful in leaves but usually absent from roots underground.",
+     "Forests release oxygen into the air. That oxygen is made in me, in the trees' leaves."
+    ],
+    "lise": [
+     "I turn light energy into chemical energy and make organic food from inorganic substances.",
+     "My thylakoids stack up to form grana. My fluid is called the stroma.",
+     "The light-dependent reactions happen in my grana and the light-independent reactions in my stroma.",
+     "I carry chlorophyll. Photosynthesis takes place in me.",
+     "I am a type of plastid. As a tomato ripens, I turn into a chromoplast."
+    ]
+   }
+  },
+  {
+   "id": "sentrozom",
+   "ad": "Centrosome",
+   "bitki": false,
+   "hayvan": true,
+   "ozet": "Forms the spindle fibers during cell division.",
+   "zar": "None",
+   "benzetme": "Division expert",
+   "sasirtici": "The centrioles inside the centrosome also help form the tail of a sperm cell.",
+   "bilgi": "The centrosome forms the spindle fibers when the cell divides. These fibers pull the chromosomes apart.",
+   "neden": "Mature plant cells have no centrosome. These cells form their spindle fibers without one.",
+   "ipucu": "I look like two cylinders at right angles to each other.",
+   "yapi": [
+    {
+     "ad": "Centriole",
+     "soru": 1,
+     "is": "A centrosome has two centrioles at right angles to each other.",
+     "yer": [
+      -0.34,
+      0.26,
+      0.34
+     ]
+    },
+    {
+     "ad": "Microtubule",
+     "is": "Each centriole has nine groups of three microtubules.",
+     "yer": [
+      0.44,
+      -0.36,
+      0.34
+     ]
+    }
+   ],
+   "gorevler": {
+    "ortaokul": [
+     "I help separate the chromosomes when the cell divides.",
+     "I am made of two small cylinders at right angles to each other.",
+     "When cell division begins, I form the spindle fibers.",
+     "I copy myself before division starts. Then my twin and I move to opposite ends of the cell.",
+     "I have two small parts called centrioles. I get to work when the cell divides."
+    ],
+    "lise": [
+     "I am a structure without a membrane, made of two centrioles at right angles.",
+     "I help form the spindle fibers during cell division.",
+     "I copy myself before division, move to the poles and help the chromosomes move.",
+     "Each of my centrioles is made of nine groups of three microtubules.",
+     "My centrioles help form the structures at the base of cilia and flagella."
+    ]
+   }
+  }
+ ],
+ "olaylar": [
+  {
+   "id": "oksijen",
+   "ad": "Oxygen Shortage",
+   "simge": "mitokondri",
+   "metin": "Oxygen is low and your mitochondria can't make enough ATP.",
+   "tek": "Your next correct answer is worth half points.",
+   "iki": "You skip your turn this round."
+  },
+  {
+   "id": "protein",
+   "ad": "Protein Synthesis Speeds Up",
+   "simge": "ribozom",
+   "metin": "The ribosomes are working at full speed!",
+   "tek": "Your cell has a ribosome: your next correct answer is worth double points.",
+   "iki": "Your cell has a ribosome: you draw 1 extra card this round.",
+   "yok": "Your cell doesn't have a ribosome yet, so you missed this chance."
+  },
+  {
+   "id": "gunes",
+   "ad": "The Sun Came Out",
+   "simge": "kloroplast",
+   "metin": "More light, faster photosynthesis.",
+   "tek": "You're building a plant cell: +5 points!",
+   "iki": "You're building a plant cell: +5 points!",
+   "yok": "Animal cells have no chloroplasts, so the sun earned you no points."
+  },
+  {
+   "id": "virus",
+   "ad": "Virus Attack",
+   "simge": "cekirdek",
+   "metin": "A virus is trying to get into your cell!",
+   "tek": "Your cell has a nucleus: the information needed for defense is ready, your cell is safe.",
+   "iki": "Your cell has a nucleus: the information needed for defense is ready, your cell is safe.",
+   "yok": "Your cell doesn't have a nucleus yet.",
+   "bos": "Luckily, you have no organelles to lose."
+  }
+ ],
+ "unvanlar": [
+  {
+   "enAz": 90,
+   "ad": "Cell Architect",
+   "soz": "You built the cell almost perfectly!"
+  },
+  {
+   "enAz": 70,
+   "ad": "Organelle Expert",
+   "soz": "You know the organelles really well."
+  },
+  {
+   "enAz": 50,
+   "ad": "Young Researcher",
+   "soz": "You're on the right track. Review a few organelles."
+  },
+  {
+   "enAz": 0,
+   "ad": "Cell Explorer",
+   "soz": "The exploration has begun. Play another round and you'll see the difference."
+  }
+ ],
+ "seviyeler": [
+  {
+   "puan": 0,
+   "ad": "Apprentice"
+  },
+  {
+   "puan": 150,
+   "ad": "Assistant"
+  },
+  {
+   "puan": 400,
+   "ad": "Biologist"
+  },
+  {
+   "puan": 800,
+   "ad": "Expert"
+  },
+  {
+   "puan": 1500,
+   "ad": "Professor"
+  }
+ ],
+ "rozetler": [
+  {
+   "id": "ilk",
+   "ad": "First Cell",
+   "sart": "Complete a cell.",
+   "simge": "cekirdek"
+  },
+  {
+   "id": "bitki",
+   "ad": "Leaf Master",
+   "sart": "Complete the plant cell with at least 80% success.",
+   "simge": "kloroplast"
+  },
+  {
+   "id": "hayvan",
+   "ad": "Animal Cell Master",
+   "sart": "Complete the animal cell with at least 80% success.",
+   "simge": "sentrozom"
+  },
+  {
+   "id": "iki",
+   "ad": "Two Worlds",
+   "sart": "Complete both the plant and the animal cell.",
+   "simge": "koful"
+  },
+  {
+   "id": "tuzak",
+   "ad": "Trap Hunter",
+   "sart": "Catch all the trap cards on the first try in one game.",
+   "simge": "lizozom"
+  },
+  {
+   "id": "seri",
+   "ad": "Production Line",
+   "sart": "Give 6 correct answers in a row.",
+   "simge": "ribozom"
+  },
+  {
+   "id": "azim",
+   "ad": "Determined",
+   "sart": "Get an organelle right after getting it wrong.",
+   "simge": "mitokondri"
+  },
+  {
+   "id": "kusursuz",
+   "ad": "Perfect Cell",
+   "sart": "Finish the high school level without a single mistake.",
+   "simge": "golgi"
+  },
+  {
+   "id": "kalkan",
+   "ad": "Cell Shield",
+   "sart": "Survive 10 waves in Virus Defense.",
+   "simge": "lizozom"
+  },
+  {
+   "id": "dedektif",
+   "ad": "Cell Detective",
+   "sart": "Solve all 5 cases in Sick Cell.",
+   "simge": "er"
+  },
+  {
+   "id": "simsek",
+   "ad": "Lightning",
+   "sart": "Reach 200 points in Against the Clock.",
+   "simge": "mitokondri"
+  },
+  {
+   "id": "gunluk",
+   "ad": "Three Days in a Row",
+   "sart": "Solve the Daily Challenge 3 days in a row.",
+   "simge": "kloroplast"
+  },
+  {
+   "id": "koleksiyon",
+   "ad": "Collector",
+   "sart": "Unlock the secret facts of all 9 organelles.",
+   "simge": "cekirdek"
+  },
+  {
+   "id": "kral",
+   "ad": "King Hunter",
+   "sart": "Defeat the King Virus in Virus Defense.",
+   "simge": "lizozom"
+  },
+  {
+   "id": "uzman",
+   "ad": "Expert Defender",
+   "sart": "Survive 10 waves on Expert difficulty.",
+   "simge": "golgi"
+  },
+  {
+   "id": "fabrika",
+   "ad": "Master Manufacturer",
+   "sart": "Deliver all orders without a mistake in the Protein Factory.",
+   "simge": "ribozom"
+  },
+  {
+   "id": "kasif",
+   "ad": "Cell Explorer",
+   "sart": "Visit every organelle in the 3D journey.",
+   "simge": "er"
+  },
+  {
+   "id": "bolunme",
+   "ad": "Division Master",
+   "sart": "Get at least 7 of the 8 questions right in the Division Lab.",
+   "simge": "sentrozom"
+  },
+  {
+   "id": "kahraman",
+   "ad": "Hero of Cell Town",
+   "sart": "Finish the last chapter of the story mode.",
+   "simge": "cekirdek"
+  }
+ ],
+ "siparisler": [
+  {
+   "id": "amilaz",
+   "ad": "Amylase enzyme",
+   "seviye": [
+    "ortaokul",
+    "lise"
+   ],
+   "is": "An enzyme in saliva that breaks down starch. It will be secreted out of the cell.",
+   "yol": [
+    "cekirdek",
+    "ribozom",
+    "er",
+    "golgi",
+    "zar"
+   ],
+   "son": "The vesicle fused with the cell membrane and the amylase was released out of the cell."
+  },
+  {
+   "id": "insulin",
+   "ad": "Insulin hormone",
+   "seviye": [
+    "ortaokul",
+    "lise"
+   ],
+   "is": "A hormone that controls blood sugar. It will be secreted out of the cell.",
+   "yol": [
+    "cekirdek",
+    "ribozom",
+    "er",
+    "golgi",
+    "zar"
+   ],
+   "son": "The vesicle fused with the cell membrane and the insulin entered the blood."
+  },
+  {
+   "id": "antikor",
+   "ad": "Antibody",
+   "seviye": [
+    "ortaokul",
+    "lise"
+   ],
+   "is": "A defense protein that sticks to viruses. It will be secreted out of a white blood cell.",
+   "yol": [
+    "cekirdek",
+    "ribozom",
+    "er",
+    "golgi",
+    "zar"
+   ],
+   "son": "The antibodies were released and set off to hunt viruses."
+  },
+  {
+   "id": "sindirim",
+   "ad": "Digestive enzyme",
+   "seviye": [
+    "ortaokul",
+    "lise"
+   ],
+   "is": "An enzyme that will work inside the lysosome.",
+   "yol": [
+    "cekirdek",
+    "ribozom",
+    "er",
+    "golgi",
+    "lizozom"
+   ],
+   "son": "The vesicle reached the lysosome and the enzyme got to work."
+  },
+  {
+   "id": "tasiyici",
+   "ad": "Transport protein",
+   "seviye": [
+    "ortaokul",
+    "lise"
+   ],
+   "is": "It will sit in the cell membrane and help materials pass through.",
+   "yol": [
+    "cekirdek",
+    "ribozom",
+    "er",
+    "golgi",
+    "zar"
+   ],
+   "son": "The transport protein settled into the cell membrane."
+  },
+  {
+   "id": "aktin",
+   "ad": "Cytoskeleton protein",
+   "seviye": [
+    "ortaokul",
+    "lise"
+   ],
+   "is": "It will help the cell keep its shape. It stays in the cytoplasm.",
+   "yol": [
+    "cekirdek",
+    "ribozom",
+    "sitoplazma"
+   ],
+   "son": "The protein stayed in the cytoplasm. This protein is made on a free ribosome and never visits the endoplasmic reticulum or the Golgi."
+  },
+  {
+   "id": "mito",
+   "ad": "Mitochondrial protein",
+   "seviye": [
+    "lise"
+   ],
+   "is": "It will help make ATP. It goes to the mitochondrion.",
+   "yol": [
+    "cekirdek",
+    "ribozom",
+    "mitokondri"
+   ],
+   "son": "The protein was taken into the mitochondrion. Most mitochondrial proteins are made from recipes in the nucleus, on free ribosomes."
+  },
+  {
+   "id": "lipit",
+   "ad": "Membrane lipid (phospholipid)",
+   "seviye": [
+    "lise"
+   ],
+   "is": "A building block of the cell membrane. It is not a protein, so it doesn't visit the ribosome.",
+   "yol": [
+    "er",
+    "golgi",
+    "zar"
+   ],
+   "son": "The phospholipid joined the cell membrane. Lipids are made in the smooth endoplasmic reticulum."
+  }
+ ],
+ "duraklar": {
+  "cekirdek": {
+   "ad": "Nucleus",
+   "oldu": "The recipe in DNA was copied into mRNA.",
+   "ipucu": "First go where the recipe is stored."
+  },
+  "ribozom": {
+   "ad": "Ribosome",
+   "oldu": "The ribosome read the recipe and joined the amino acids to make the protein.",
+   "ipucu": "Next is the place that reads the recipe and makes the protein."
+  },
+  "er": {
+   "ad": "Endoplasmic R.",
+   "oldu": "The protein was carried through the channels of the endoplasmic reticulum.",
+   "ipucu": "Next is the place that carries the product through its channels."
+  },
+  "golgi": {
+   "ad": "Golgi Apparatus",
+   "oldu": "The Golgi apparatus processed the product and packed it into a vesicle.",
+   "ipucu": "Next is the packaging and shipping center."
+  },
+  "zar": {
+   "ad": "Cell membrane",
+   "oldu": "",
+   "ipucu": "The package is ready. Now send it to the edge of the cell."
+  },
+  "lizozom": {
+   "ad": "Lysosome",
+   "oldu": "",
+   "ipucu": "This enzyme goes to where digestion happens inside the cell."
+  },
+  "sitoplazma": {
+   "ad": "Cytoplasm",
+   "oldu": "",
+   "ipucu": "This protein stays in the fluid inside the cell."
+  },
+  "mitokondri": {
+   "ad": "Mitochondrion",
+   "oldu": "",
+   "ipucu": "This protein goes to the cell's power plant."
+  }
+ },
+ "hikaye": [
+  {
+   "id": "kesif",
+   "ad": "First steps into the cell",
+   "simge": "cekirdek",
+   "tur": "yolculuk",
+   "ayar": {
+    "hucre": "hayvan",
+    "bul": [
+     "cekirdek",
+     "mitokondri",
+     "ribozom",
+     "golgi"
+    ]
+   },
+   "olcu": "bulunan",
+   "esik": [
+    4,
+    4,
+    4
+   ],
+   "giris": "Hello, I'm Sito! Welcome to Cell Town. I have bad news: the King Virus has gathered his army and is preparing to attack our cell. To stop him, we first need to know our cell really well.",
+   "gorev": "In the 3D cell, find the nucleus, the mitochondrion, the ribosome and the Golgi apparatus, and tap them.",
+   "cikis": "Great! You found the control center, the power plant, the protein factory and the shipping center."
+  },
+  {
+   "id": "onarim",
+   "ad": "Repair the cell",
+   "simge": "er",
+   "tur": "insa",
+   "ayar": {
+    "hucre": "hayvan"
+   },
+   "olcu": "yuzde",
+   "esik": [
+    50,
+    70,
+    90
+   ],
+   "giris": "The virus scouts passed by and wrecked our cell! The organelles have fallen out of place.",
+   "gorev": "Read the task cards and rebuild the animal cell. If your success passes 50, 70 and 90 percent, you get 1, 2 and 3 stars.",
+   "cikis": "The cell is working again. But there is a problem: energy is running low."
+  },
+  {
+   "id": "enerji",
+   "ad": "Energy crisis",
+   "simge": "mitokondri",
+   "tur": "soru",
+   "ayar": {
+    "sorular": [
+     "mitokondri",
+     "kloroplast"
+    ]
+   },
+   "olcu": "dogru",
+   "esik": [
+    4,
+    5,
+    6
+   ],
+   "giris": "The cell is almost out of ATP! We need to restart the power plants.",
+   "gorev": "Answer 6 questions about energy. 4, 5 and 6 correct answers give 1, 2 and 3 stars.",
+   "cikis": "The mitochondria are making ATP again. Now we can prepare defense proteins."
+  },
+  {
+   "id": "kargo",
+   "ad": "Lost cargo",
+   "simge": "golgi",
+   "tur": "fabrika",
+   "ayar": {
+    "siparis": 4
+   },
+   "olcu": "teslim",
+   "esik": [
+    2,
+    3,
+    4
+   ],
+   "giris": "We need proteins for defense, but the cell's shipping system is in chaos. Packages are going to the wrong places!",
+   "gorev": "Deliver 4 orders by the correct route in the Protein Factory. Delivering 2, 3 and 4 orders gives 1, 2 and 3 stars.",
+   "cikis": "The cargo arrived. Just in time, because viruses have appeared on the horizon!"
+  },
+  {
+   "id": "saldiri",
+   "ad": "First attack",
+   "simge": "lizozom",
+   "tur": "savunma",
+   "ayar": {
+    "hucre": "hayvan",
+    "sonDalga": 4
+   },
+   "olcu": "zar",
+   "esik": [
+    1,
+    50,
+    85
+   ],
+   "giris": "The first waves of viruses are coming! Answer questions, earn ATP and place your organelles around the cell.",
+   "gorev": "Survive 4 waves. If 50 and 85 percent of the cell membrane is intact at the end, you get more stars.",
+   "cikis": "We drove back the first attack! But some nearby cells got sick."
+  },
+  {
+   "id": "hasta",
+   "ad": "Sick neighborhood",
+   "simge": "koful",
+   "tur": "hasta",
+   "ayar": {
+    "vaka": 3
+   },
+   "olcu": "cozulen",
+   "esik": [
+    1,
+    2,
+    3
+   ],
+   "giris": "The neighboring cells are sick. Look at the symptoms and find which organelle is broken.",
+   "gorev": "Solve 3 cases. Each solved case is one star.",
+   "cikis": "The neighborhood is healthy again. Now let's go to the land of plant cells to ask for help."
+  },
+  {
+   "id": "yesil",
+   "ad": "Green land",
+   "simge": "kloroplast",
+   "tur": "insa",
+   "ayar": {
+    "hucre": "bitki"
+   },
+   "olcu": "yuzde",
+   "esik": [
+    50,
+    70,
+    90
+   ],
+   "giris": "This is the land of plant cells. To get their help, we need to build a plant cell. Careful: some organelles aren't found here!",
+   "gorev": "Build the plant cell. If your success passes 50, 70 and 90 percent, you get 1, 2 and 3 stars.",
+   "cikis": "The plants sent us food and oxygen. Time for the final preparations."
+  },
+  {
+   "id": "yaris",
+   "ad": "Final preparations",
+   "simge": "ribozom",
+   "tur": "zaman",
+   "olcu": "puan",
+   "esik": [
+    80,
+    140,
+    200
+   ],
+   "giris": "The King Virus is approaching. Before the battle, you must be the fastest at recognizing organelles!",
+   "gorev": "80, 140 and 200 points in 60 seconds: 1, 2 and 3 stars.",
+   "cikis": "We're ready. The King Virus has appeared on the horizon..."
+  },
+  {
+   "id": "kral",
+   "ad": "King Virus",
+   "simge": "v-kral",
+   "tur": "savunma",
+   "ayar": {
+    "hucre": "hayvan",
+    "dalga": 7,
+    "sonDalga": 10,
+    "atp": 550,
+    "guc": 2,
+    "carpan": 0.85
+   },
+   "olcu": "zar",
+   "esik": [
+    1,
+    40,
+    75
+   ],
+   "giris": "Here he comes: the King Virus! He brought shielded viruses too. I've given you 550 ATP and two antibody powers ready to use. Protect Cell Town!",
+   "gorev": "Survive waves 8, 9 and 10 and defeat the King Virus.",
+   "cikis": "You did it! The King Virus is defeated and Cell Town is saved. You're a true cell hero!"
+  }
+ ],
+ "bolunme": {
+  "mitoz": [
+   {
+    "ad": "Interphase",
+    "is": "The preparation stage. The cell grows and copies its DNA. In animal cells the centrosome is copied too. This stage comes before mitosis."
+   },
+   {
+    "ad": "Prophase",
+    "is": "Chromatin shortens and thickens, and chromosomes become visible. The nuclear envelope and nucleolus disappear. The centrosomes move to opposite poles and spindle fibers begin to form."
+   },
+   {
+    "ad": "Metaphase",
+    "is": "The chromosomes line up in the middle of the cell. Spindle fibers attach to their centromeres. Chromosomes are easiest to see in this stage."
+   },
+   {
+    "ad": "Anaphase",
+    "is": "Sister chromatids separate and are pulled to opposite poles by the spindle fibers."
+   },
+   {
+    "ad": "Telophase",
+    "is": "The chromosomes that reached the poles become thin and long. The nuclear envelope and nucleolus form again."
+   },
+   {
+    "ad": "Cytokinesis",
+    "is": "The cytoplasm divides and two new cells form. An animal cell pinches in the middle; in a plant cell a cell plate forms in the middle. The new cells have the same number of chromosomes as the parent cell."
+   }
+  ],
+  "mayoz": [
+   {
+    "ad": "Interphase",
+    "is": "The preparation stage. The cell grows and copies its DNA. Meiosis happens in cells that make reproductive cells."
+   },
+   {
+    "ad": "Prophase I",
+    "is": "Chromosomes become visible. Homologous chromosomes pair up side by side. Non-sister chromatids may exchange pieces: this is called crossing over and it increases variety."
+   },
+   {
+    "ad": "Metaphase I",
+    "is": "Pairs of homologous chromosomes line up in the middle of the cell. Which homolog goes to which side is random."
+   },
+   {
+    "ad": "Anaphase I",
+    "is": "Homologous chromosomes separate and are pulled to opposite poles. Sister chromatids stay together."
+   },
+   {
+    "ad": "Telophase I",
+    "is": "Two cells form. The chromosome number in each cell has been halved (n)."
+   },
+   {
+    "ad": "Prophase II",
+    "is": "The second division begins. DNA is not copied before this division. Spindle fibers form again."
+   },
+   {
+    "ad": "Metaphase II",
+    "is": "In both cells, the chromosomes line up in the middle."
+   },
+   {
+    "ad": "Anaphase II",
+    "is": "Sister chromatids separate and are pulled to opposite poles."
+   },
+   {
+    "ad": "Telophase II",
+    "is": "Four cells form. Each has half the chromosome number of the parent cell (n), and their genetic makeup can differ from one another."
+   }
+  ],
+  "olaylar": [
+   {
+    "metin": "Sister chromatids are separating and being pulled to opposite poles.",
+    "evre": "Anaphase",
+    "tur": "mitoz"
+   },
+   {
+    "metin": "The chromosomes are lining up in a single row in the middle of the cell.",
+    "evre": "Metaphase",
+    "tur": "mitoz"
+   },
+   {
+    "metin": "The nuclear envelope is disappearing and chromatin is shortening and thickening into chromosomes.",
+    "evre": "Prophase",
+    "tur": "mitoz"
+   },
+   {
+    "metin": "A nuclear envelope is forming again around the chromosomes that reached the poles.",
+    "evre": "Telophase",
+    "tur": "mitoz"
+   },
+   {
+    "metin": "Homologous chromosomes are pairing up and exchanging pieces.",
+    "evre": "Prophase I",
+    "tur": "mayoz"
+   },
+   {
+    "metin": "Homologous chromosomes are separating; sister chromatids are still together.",
+    "evre": "Anaphase I",
+    "tur": "mayoz"
+   },
+   {
+    "metin": "Pairs of homologous chromosomes are lining up in the middle of the cell.",
+    "evre": "Metaphase I",
+    "tur": "mayoz"
+   }
+  ],
+  "karsilastir": [
+   {
+    "soru": "Which of these happens only in meiosis?",
+    "dogru": "Crossing over",
+    "yanlis": [
+     "Formation of spindle fibers",
+     "Separation of sister chromatids",
+     "Disappearance of the nuclear envelope"
+    ]
+   },
+   {
+    "soru": "What is the role of mitosis in a living thing?",
+    "dogru": "Growth and repairing wounds",
+    "yanlis": [
+     "Making reproductive cells",
+     "Halving the chromosome number",
+     "Variety through crossing over"
+    ]
+   },
+   {
+    "soru": "In which cells does meiosis happen?",
+    "dogru": "In cells that make reproductive cells",
+    "yanlis": [
+     "In skin cells",
+     "In all body cells",
+     "In muscle cells"
+    ]
+   },
+   {
+    "soru": "Which structure forms the spindle fibers in an animal cell?",
+    "dogru": "Centrosome",
+    "yanlis": [
+     "Ribosome",
+     "Golgi apparatus",
+     "Lysosome"
+    ]
+   },
+   {
+    "soru": "What is the genetic makeup of the two cells made by mitosis?",
+    "dogru": "They are identical to each other and to the parent cell",
+    "yanlis": [
+     "They are different from each other",
+     "Their chromosome number has been halved",
+     "Only one resembles the parent cell"
+    ]
+   },
+   {
+    "soru": "How does a plant cell divide during cytokinesis?",
+    "dogru": "A cell plate forms in the middle",
+    "yanlis": [
+     "It pinches in the middle",
+     "The centrosomes split the cell in two",
+     "The cell wall melts"
+    ]
+   }
+  ],
+  "canlilar": [
+   {
+    "ad": "human",
+    "n": 46
+   },
+   {
+    "ad": "cat",
+    "n": 38
+   },
+   {
+    "ad": "dog",
+    "n": 78
+   },
+   {
+    "ad": "potato",
+    "n": 48
+   },
+   {
+    "ad": "chickpea",
+    "n": 16
+   },
+   {
+    "ad": "fruit fly",
+    "n": 8
+   }
+  ]
+ },
+ "karsilastirmalar": [
+  {
+   "ikili": [
+    "mitokondri",
+    "kloroplast"
+   ],
+   "fark": "Chloroplasts make food using light; mitochondria turn the energy in food into ATP. Plant cells have both."
+  },
+  {
+   "ikili": [
+    "er",
+    "golgi"
+   ],
+   "fark": "The endoplasmic reticulum is the road that carries; the Golgi apparatus is the shipping center that packages. Materials usually visit the ER first, then the Golgi."
+  },
+  {
+   "ikili": [
+    "lizozom",
+    "koful"
+   ],
+   "fark": "Lysosomes break things down; vacuoles store. In plant cells, the vacuole also does most of the breaking down."
+  },
+  {
+   "ikili": [
+    "ribozom",
+    "er"
+   ],
+   "fark": "Ribosomes make proteins. The grains on the rough ER are actually ribosomes."
+  },
+  {
+   "ikili": [
+    "cekirdek",
+    "ribozom"
+   ],
+   "fark": "The recipe is in the nucleus (DNA); the ribosome is the cook. mRNA carries the message between them."
+  },
+  {
+   "ikili": [
+    "cekirdek",
+    "sentrozom"
+   ],
+   "fark": "Information in the nucleus decides when to divide. In animal cells, the centrosome forms the spindle fibers."
+  },
+  {
+   "ikili": [
+    "ribozom",
+    "golgi"
+   ],
+   "fark": "Ribosomes make proteins; the Golgi apparatus processes and packages them."
+  },
+  {
+   "ikili": [
+    "mitokondri",
+    "lizozom"
+   ],
+   "fark": "Mitochondria make energy from food. Lysosomes break big molecules into small pieces and do not make ATP."
+  }
+ ],
+ "karakter": {
+  "ad": "Sito",
+  "karsilama": [
+   "Hello, I'm Sito! Tap the organelles and I'll tell you what they do.",
+   "You're back! Which cell are we building today?",
+   "Tap the organelles and I'll introduce them all."
+  ],
+  "dogru": [
+   "Great!",
+   "That's it!",
+   "Spot on!",
+   "The cell thanks you!",
+   "Exactly!"
+  ],
+  "seri": [
+   "You're unstoppable!",
+   "The organelles are lining up!",
+   "What a streak!"
+  ],
+  "yanlis": [
+   "It happens.",
+   "We learned this together.",
+   "You'll get it next time.",
+   "So close, we'll try again."
+  ],
+  "merak": [
+   "Hmm, who could it be?",
+   "Read carefully, the clue is in the sentence.",
+   "I think you know this one.",
+   "Take your time."
+  ]
+ }
+}

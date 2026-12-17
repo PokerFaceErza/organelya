@@ -240,7 +240,7 @@
       const gecici = document.createElement('canvas');
       await Sertifika.ciz(gecici, {
         isim: isimler[i].trim(), yuzde: y, unvan: Oyun.unvan(y).ad, hucre: p.hucre, seviye, puan: p.puan, bitti: p.bitti, ikiHucre: p.ikiHucre,
-        tarih: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+        tarih: new Date().toLocaleDateString(Dil.dil() === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
       });
       const hedef = $('#belge');
       if (no !== cizimNo || !hedef) return;   // bu sırada yeni harf yazıldıysa eski çizimi atla

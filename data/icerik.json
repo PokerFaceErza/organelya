@@ -321,6 +321,7 @@
     { "id": "uzman", "ad": "Uzman Savunucu", "sart": "Uzman zorluğunda 10 dalgayı atlat.", "simge": "golgi" },
     { "id": "fabrika", "ad": "Usta Fabrikatör", "sart": "Protein Fabrikası'nda bütün siparişleri hatasız teslim et.", "simge": "ribozom" },
     { "id": "kasif", "ad": "Hücre Kâşifi", "sart": "3B yolculukta bütün organelleri ziyaret et.", "simge": "er" },
+    { "id": "bolunme", "ad": "Bölünme Ustası", "sart": "Bölünme Laboratuvarı'nda 8 sorunun en az 7'sini bil.", "simge": "sentrozom" },
     { "id": "kahraman", "ad": "Hücreköy Kahramanı", "sart": "Hikâye modunun son bölümünü bitir.", "simge": "cekirdek" }
   ],
   "siparisler": [
@@ -354,6 +355,191 @@
     {"id": "yaris", "ad": "Son hazırlık", "simge": "ribozom", "tur": "zaman", "olcu": "puan", "esik": [80, 140, 200], "giris": "Kral Virüs yaklaşıyor. Savaştan önce organelleri en hızlı tanıyan sen olmalısın!", "gorev": "60 saniyede 80, 140 ve 200 puan: 1, 2 ve 3 yıldız.", "cikis": "Hazırız. Kral Virüs ufukta göründü..."},
     {"id": "kral", "ad": "Kral Virüs", "simge": "v-kral", "tur": "savunma", "ayar": {"hucre": "hayvan", "dalga": 7, "sonDalga": 10, "atp": 550, "guc": 2, "carpan": 0.85}, "olcu": "zar", "esik": [1, 40, 75], "giris": "İşte geldi: Kral Virüs! Yanında kalkanlı virüsler de var. Sana 550 ATP ve hazır iki antikor gücü verdim. Hücreköy'ü koru!", "gorev": "8, 9 ve 10. dalgaya dayan ve Kral Virüs'ü yen.", "cikis": "Başardın! Kral Virüs yenildi ve Hücreköy kurtuldu. Sen gerçek bir hücre kahramanısın!"}
   ],
+  "bolunme": {
+    "mitoz": [
+      {
+        "ad": "İnterfaz",
+        "is": "Hazırlık evresi. Hücre büyür ve DNA'sını eşler. Hayvan hücresinde sentrozom da eşlenir. Bu evre mitozdan önce gelir."
+      },
+      {
+        "ad": "Profaz",
+        "is": "Kromatin kısalıp kalınlaşır, kromozomlar görünür olur. Çekirdek zarı ve çekirdekçik kaybolur. Sentrozomlar zıt kutuplara gider, iğ iplikleri oluşmaya başlar."
+      },
+      {
+        "ad": "Metafaz",
+        "is": "Kromozomlar hücrenin ortasında dizilir. İğ iplikleri kromozomların sentromerine bağlanır. Kromozomlar en iyi bu evrede görülür."
+      },
+      {
+        "ad": "Anafaz",
+        "is": "Kardeş kromatitler birbirinden ayrılır ve iğ iplikleriyle zıt kutuplara çekilir."
+      },
+      {
+        "ad": "Telofaz",
+        "is": "Kutuplara ulaşan kromozomlar incelip uzar. Çekirdek zarı ve çekirdekçik yeniden oluşur."
+      },
+      {
+        "ad": "Sitokinez",
+        "is": "Sitoplazma bölünür ve iki yeni hücre oluşur. Hayvan hücresi ortadan boğumlanır, bitki hücresinde ise ortada ara lamel oluşur. Yeni hücrelerin kromozom sayısı ana hücreyle aynıdır."
+      }
+    ],
+    "mayoz": [
+      {
+        "ad": "İnterfaz",
+        "is": "Hazırlık evresi. Hücre büyür ve DNA'sını eşler. Mayoz, üreme ana hücrelerinde görülür."
+      },
+      {
+        "ad": "Profaz I",
+        "is": "Kromozomlar görünür olur. Homolog kromozomlar yan yana gelip eşleşir. Kardeş olmayan kromatitler arasında parça değişimi olabilir: Buna krossing-over denir ve çeşitliliği artırır."
+      },
+      {
+        "ad": "Metafaz I",
+        "is": "Homolog kromozom çiftleri hücrenin ortasında dizilir. Hangi homoloğun hangi tarafa geçeceği rastgeledir."
+      },
+      {
+        "ad": "Anafaz I",
+        "is": "Homolog kromozomlar birbirinden ayrılıp zıt kutuplara çekilir. Kardeş kromatitler hâlâ birliktedir."
+      },
+      {
+        "ad": "Telofaz I",
+        "is": "İki hücre oluşur. Her hücrede kromozom sayısı yarıya inmiştir (n)."
+      },
+      {
+        "ad": "Profaz II",
+        "is": "İkinci bölünme başlar. Bu bölünmeden önce DNA eşlenmez. İğ iplikleri yeniden oluşur."
+      },
+      {
+        "ad": "Metafaz II",
+        "is": "İki hücrede de kromozomlar ortada dizilir."
+      },
+      {
+        "ad": "Anafaz II",
+        "is": "Kardeş kromatitler ayrılır ve zıt kutuplara çekilir."
+      },
+      {
+        "ad": "Telofaz II",
+        "is": "Dört hücre oluşur. Her birinde ana hücredeki kromozom sayısının yarısı (n) vardır ve genetik yapıları birbirinden farklı olabilir."
+      }
+    ],
+    "olaylar": [
+      {
+        "metin": "Kardeş kromatitler birbirinden ayrılıp zıt kutuplara çekiliyor.",
+        "evre": "Anafaz",
+        "tur": "mitoz"
+      },
+      {
+        "metin": "Kromozomlar hücrenin ortasında tek sıra hâlinde diziliyor.",
+        "evre": "Metafaz",
+        "tur": "mitoz"
+      },
+      {
+        "metin": "Çekirdek zarı kayboluyor, kromatin kısalıp kalınlaşarak kromozomları oluşturuyor.",
+        "evre": "Profaz",
+        "tur": "mitoz"
+      },
+      {
+        "metin": "Kutuplara ulaşan kromozomların çevresinde çekirdek zarı yeniden oluşuyor.",
+        "evre": "Telofaz",
+        "tur": "mitoz"
+      },
+      {
+        "metin": "Homolog kromozomlar eşleşiyor ve aralarında parça değişimi oluyor.",
+        "evre": "Profaz I",
+        "tur": "mayoz"
+      },
+      {
+        "metin": "Homolog kromozomlar birbirinden ayrılıyor, kardeş kromatitler hâlâ birlikte.",
+        "evre": "Anafaz I",
+        "tur": "mayoz"
+      },
+      {
+        "metin": "Homolog kromozom çiftleri hücrenin ortasında diziliyor.",
+        "evre": "Metafaz I",
+        "tur": "mayoz"
+      }
+    ],
+    "karsilastir": [
+      {
+        "soru": "Hangisi yalnızca mayozda görülür?",
+        "dogru": "Krossing-over",
+        "yanlis": [
+          "İğ ipliklerinin oluşması",
+          "Kardeş kromatitlerin ayrılması",
+          "Çekirdek zarının kaybolması"
+        ]
+      },
+      {
+        "soru": "Mitozun canlıdaki görevi hangisidir?",
+        "dogru": "Büyüme ve yaraların onarılması",
+        "yanlis": [
+          "Üreme hücrelerinin oluşması",
+          "Kromozom sayısının yarıya inmesi",
+          "Krossing-over ile çeşitlilik"
+        ]
+      },
+      {
+        "soru": "Mayoz hangi hücrelerde görülür?",
+        "dogru": "Üreme ana hücrelerinde",
+        "yanlis": [
+          "Deri hücrelerinde",
+          "Bütün vücut hücrelerinde",
+          "Kas hücrelerinde"
+        ]
+      },
+      {
+        "soru": "Hayvan hücresinde iğ ipliklerini hangi yapı oluşturur?",
+        "dogru": "Sentrozom",
+        "yanlis": [
+          "Ribozom",
+          "Golgi aygıtı",
+          "Lizozom"
+        ]
+      },
+      {
+        "soru": "Mitozla oluşan iki hücrenin genetik yapısı nasıldır?",
+        "dogru": "Birbirinin ve ana hücrenin aynısıdır",
+        "yanlis": [
+          "Birbirinden farklıdır",
+          "Kromozom sayıları yarıya inmiştir",
+          "Yalnızca biri ana hücreye benzer"
+        ]
+      },
+      {
+        "soru": "Bitki hücresi sitokinezde nasıl bölünür?",
+        "dogru": "Ortada ara lamel oluşur",
+        "yanlis": [
+          "Ortadan boğumlanır",
+          "Sentrozomlar hücreyi ikiye ayırır",
+          "Hücre çeperi erir"
+        ]
+      }
+    ],
+    "canlilar": [
+      {
+        "ad": "insan",
+        "n": 46
+      },
+      {
+        "ad": "kedi",
+        "n": 38
+      },
+      {
+        "ad": "köpek",
+        "n": 78
+      },
+      {
+        "ad": "patates",
+        "n": 48
+      },
+      {
+        "ad": "nohut",
+        "n": 16
+      },
+      {
+        "ad": "sirke sineği",
+        "n": 8
+      }
+    ]
+  },
   "karsilastirmalar": [
     { "ikili": ["mitokondri", "kloroplast"], "fark": "Kloroplast ışıkla besin üretir, mitokondri besindeki enerjiyi ATP'ye çevirir. Bitki hücresinde ikisi de vardır." },
     { "ikili": ["er", "golgi"], "fark": "Endoplazmik retikulum taşıyan yoldur, Golgi aygıtı paketleyen kargo merkezidir. Madde genellikle önce ER'ye, sonra Golgi'ye uğrar." },

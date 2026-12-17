@@ -37,6 +37,22 @@
     'sito-pembe': [512, 512, 0, 0, 1, 1.12],
     'sito-altin': [512, 512, 0, 0, 1, 1.12],
     'arka-hucre': [320, 320, 10, 20, 1, 1.3, [1, 1], 'arka-hucre', 9],   // son sayı: bulanıklık (odak dışı arka plan)
+    // Hücre bölünmesinin evreleri (oyundaki sorular ve 3B desteklemeyen cihazlar için)
+    'mitoz-0': [480, 360, 24, -18, 1, 1.45, [1, 1], 'bolunme', 0, 0, 0],
+    'mitoz-1': [480, 360, 24, -18, 1, 1.45, [1, 1], 'bolunme', 0, 1.05, 0],
+    'mitoz-2': [480, 360, 24, -18, 1, 1.45, [1, 1], 'bolunme', 0, 2.05, 0],
+    'mitoz-3': [480, 360, 24, -18, 1, 1.45, [1, 1], 'bolunme', 0, 3.1, 0],
+    'mitoz-4': [480, 360, 24, -18, 1, 1.45, [1, 1], 'bolunme', 0, 4.05, 0],
+    'mitoz-5': [480, 360, 24, -18, 1, 1.45, [1, 1], 'bolunme', 0, 5, 0],
+    'mayoz-0': [480, 360, 24, -18, 1, 1.75, [1, 1], 'bolunme', 0, 0, 1],
+    'mayoz-1': [480, 360, 24, -18, 1, 1.75, [1, 1], 'bolunme', 0, 1.35, 1],
+    'mayoz-2': [480, 360, 24, -18, 1, 1.75, [1, 1], 'bolunme', 0, 2.05, 1],
+    'mayoz-3': [480, 360, 24, -18, 1, 1.75, [1, 1], 'bolunme', 0, 3.1, 1],
+    'mayoz-4': [480, 360, 24, -18, 1, 1.75, [1, 1], 'bolunme', 0, 4.6, 1],
+    'mayoz-5': [480, 360, 24, -18, 1, 1.75, [1, 1], 'bolunme', 0, 5.6, 1],
+    'mayoz-6': [480, 360, 24, -18, 1, 1.75, [1, 1], 'bolunme', 0, 6.05, 1],
+    'mayoz-7': [480, 360, 24, -18, 1, 1.75, [1, 1], 'bolunme', 0, 7.1, 1],
+    'mayoz-8': [480, 360, 24, -18, 1, 1.75, [1, 1], 'bolunme', 0, 8.7, 1],
     // Hücreler: 412x332'lik çizim alanına birebir oturur (100 birim = 1)
     'hucre-hayvan': [1236, 996, 0, 0, 1, 1.66, [1.88, 1.50]],
     'hucre-bitki': [1236, 996, 0, 0, 1, 1.66, [1.94, 1.54]],
@@ -46,12 +62,12 @@
   };
   const ORNEK = 4;   // kenarlar pürüzsüz olsun diye 4 kat büyük çizilir, sonra her adımda yarıya küçültülür
 
-  async function uret(ad, [g, y, dx, dy, kes, olcek, boy = [1, 1], model = ad, bulanik = 0], ornek = ORNEK) {
+  async function uret(ad, [g, y, dx, dy, kes, olcek, boy = [1, 1], model = ad, bulanik = 0, evre = 0, mayoz = 0], ornek = ORNEK) {
     const buyuk = document.createElement('canvas');
     buyuk.width = g * ornek; buyuk.height = y * ornek;
     const c = UcBoyut.cizici(buyuk), P = 384;
     for (let yy = 0; yy < buyuk.height; yy += P) for (let x = 0; x < buyuk.width; x += P) {
-      c.ciz(model, { don: UcBoyut.donus(dx, dy), kes, olcek, boy, adim: 220, bolge: [x, yy, P, P] });
+      c.ciz(model, { don: UcBoyut.donus(dx, dy), kes, olcek, boy, adim: 220, bolge: [x, yy, P, P], evre, mayoz, menzil: 2.6 });
       c.bitir();
       if (x === 0) await new Promise(r => setTimeout(r));
     }

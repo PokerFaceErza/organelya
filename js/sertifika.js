@@ -50,21 +50,22 @@ const Sertifika = (() => {
 
     c.textAlign = 'center';
     c.fillStyle = '#231A45';
-    sigdir(c, 'Başarı Sertifikası', 240, 84, 800, 900);
+    const T = Dil.cevir;   // resmin üstündeki yazılar da seçili dile çevrilir
+    sigdir(c, T('Başarı Sertifikası'), 240, 84, 800, 900);
     c.fillStyle = '#4A4368';
-    sigdir(c, 'Organelya: Hücre İnşa Et', 300, 34, 500, 900);
+    sigdir(c, T('Organelya: Hücre İnşa Et'), 300, 34, 500, 900);
     c.fillStyle = renk.koyu;
-    sigdir(c, bilgi.isim || 'Hücre Araştırmacısı', 450, 92, 800, 1240);
+    sigdir(c, bilgi.isim || T('Hücre Araştırmacısı'), 450, 92, 800, 1240);
     c.fillStyle = '#231A45';
     const tip = bilgi.hucre === 'bitki' ? 'Bitki' : 'Hayvan';
-    sigdir(c, bilgi.ikiHucre ? 'Bitki ve hayvan hücresini aşağıdaki başarıyla kurdu:' : bilgi.bitti ? `${tip} hücresini aşağıdaki başarıyla kurdu:` : `${tip} hücresi oyununda bu başarıyı gösterdi:`, 530, 38, 500, 1240);
+    sigdir(c, T(bilgi.ikiHucre ? 'Bitki ve hayvan hücresini aşağıdaki başarıyla kurdu:' : bilgi.bitti ? `${tip} hücresini aşağıdaki başarıyla kurdu:` : `${tip} hücresi oyununda bu başarıyı gösterdi:`), 530, 38, 500, 1240);
     c.fillStyle = renk.koyu;
-    sigdir(c, `%${bilgi.yuzde}`, 735, 200, 800, 900);
+    sigdir(c, T(`%${bilgi.yuzde}`), 735, 200, 800, 900);
     c.fillStyle = '#231A45';
     sigdir(c, bilgi.unvan, 835, 64, 800, 860);
     c.fillStyle = '#4A4368';
     const seviye = bilgi.seviye === 'lise' ? 'Lise seviyesi' : 'Ortaokul seviyesi';
-    sigdir(c, `${seviye}, ${bilgi.puan} puan`, 900, 34, 500, 860);
+    sigdir(c, T(`${seviye}, ${bilgi.puan} puan`), 900, 34, 500, 860);
     sigdir(c, bilgi.tarih, 950, 34, 500, 860);
   }
 
