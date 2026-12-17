@@ -291,5 +291,13 @@ Dil.sozlukEkle('en', {
   'Ölçüm sonuçları': 'Measurement results', 'Test cevapları': 'Test answers', 'Oyun özetleri': 'Game summaries', 'Oyun cevapları': 'Game answers', 'Diğer modlar': 'Other modes',
   'Ön test ve son test': 'Pretest and posttest', 'Bölüm': 'Section', 'Ön test': 'Pretest', 'Son test': 'Posttest', 'Tüm sorular': 'All questions', 'Organel görevleri': 'Organelle jobs', 'Bitki-hayvan farkı': 'Plant-animal difference',
   '{0}, {#1} kişi': '{0}, {1} people', 'Ölçüm modunu aç': 'Open research mode',
-  '{#0} ölçüm kayıtlı. Ortalamalar {#1} kişiye dayanıyor: Oyunu daha önce oynamış veya testi ikinci kez çözmüş olanlar ortalamaya girmez, ama indirilen dosyada yer alır.': '{0} measurements recorded. Averages are based on {1} people: those who played before or took the test a second time are left out of the averages but included in the downloaded file.'
+  '{#0} ölçüm kayıtlı. Ortalamalar {#1} kişiye dayanıyor: Oyunu daha önce oynamış veya testi ikinci kez çözmüş olanlar ortalamaya girmez, ama indirilen dosyada yer alır.': '{0} measurements recorded. Averages are based on {1} people: those who played before or took the test a second time are left out of the averages but included in the downloaded file.',
+
+  // Hücre Çeşitleri
+  'Hücre Çeşitleri': 'Cell Types', 'Sinir, kas, kan, bakteri ve yaprak hücresi: Yapısı görevine nasıl uyuyor?': 'Nerve, muscle, blood, bacterial and leaf cells: how does each one\'s structure fit its job?',
+  'Keşfet': 'Explore', 'Hücre seç': 'Choose a cell', 'Bol bulunur:': 'Plenty of:', 'Bulunmaz:': 'None:', '{0}, 3B model': '{0}, 3D model',
+  'Bu hangi hücre?': 'Which cell is this?', 'Bir hücre': 'A cell', 'Hangi hücrede çok {0} bulunmasını beklersin?': 'Which cell would you expect to contain a lot of this organelle: {0}?',
+  'Hangi hücrede {0} yoktur?': 'Which cell has no {0}?', '"{0}" Bu hangi hücre?': '"{0}" Which cell is this?',
+  'Hücre uzmanı!': 'Cell expert!', 'Tur bitti': 'Round over', 'En iyi skorun {#0} doğru. Hücreleri "Keşfet" bölümünde yeniden inceleyebilirsin.': 'Your best score is {0} correct. You can look at the cells again in "Explore".',
+  'Ana fikir: Bir hücrenin yapısı, yaptığı işe uygundur. Çok enerji harcayan hücrede çok mitokondri, mikrop sindiren hücrede çok lizozom bulunur.': 'The big idea: a cell\'s structure fits its job. A cell that uses a lot of energy has many mitochondria; a cell that digests germs has many lysosomes.'
 });

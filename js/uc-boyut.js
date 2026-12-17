@@ -578,6 +578,191 @@ vec4 renk(float m, vec3 p) {
   return vec4(.86, .60, 1., .4);
 }`,
 
+    /* ---------- Hücre çeşitleri: yapı göreve uyar ---------- */
+
+    // Alyuvar: çekirdeksiz, iki yüzü çukur disk. Üç tane, biri önde.
+    'h-alyuvar': BOS_KABUK + `
+float disk(vec3 p) {
+  float r = length(p.xz);
+  float tor = length(vec2(r - .58, p.y)) - .29;
+  float orta = max(abs(p.y) - .10, r - .66);
+  return birlestir(tor, orta, .28);
+}
+vec2 harita(vec3 p) {
+  vec3 a = p; a.yz *= cevir(1.05); a.xy *= cevir(.25);
+  vec3 b = p - vec3(.95, .62, -.75); b.yz *= cevir(.9); b.xy *= cevir(-.4);
+  vec3 c = p - vec3(-1.0, -.55, -.6); c.yz *= cevir(1.4); c.xz *= cevir(.7);
+  return vec2(min(disk(a), min(disk(b / .8) * .8, disk(c / .85) * .85)), 1);
+}
+vec4 renk(float m, vec3 p) { return vec4(mix(vec3(.55, .02, .04), vec3(.95, .16, .14), .5 + .5 * doku(p * 4.)), .42); }`,
+
+    // Bakteri: çekirdeksiz prokaryot. DNA sitoplazmada, ribozomlar, plazmit ve kamçı.
+    'h-bakteri': `
+vec3 yer_(vec3 p) { vec3 q = p + vec3(.35, 0, 0); q.xy *= cevir(-.25); return q; }
+float govde_(vec3 q) { return kapsul(q, vec3(-.62, 0, 0), vec3(.62, 0, 0), .44); }
+float kabuk(vec3 p) { vec3 q = yer_(p); return govde_(q) - .01 * doku(q * 9.); }
+vec4 kabukRenk(vec3 p) { return vec4(mix(vec3(.10, .55, .30), vec3(.40, .90, .55), smoothstep(-.4, .4, p.y)), .30); }
+vec2 harita(vec3 p) {
+  vec3 q = yer_(p);
+  vec3 g = q * 9. + 1.3 * sin(q.yzx * 3.);
+  float dna = max(abs(dot(sin(g), cos(g.zxy))) / 9. - .010, elipsoid(q, vec3(.46, .2, .2)));
+  vec3 h = q / .14, no = round(h), e = h - no - .3 * (vec3(rast(no), rast(no + 3.), rast(no + 7.)) - .5);
+  float rib = max((length(e) - .2) * .14, govde_(q) + .1);
+  rib = rast(no + 11.) < .5 ? 9. : rib;
+  vec3 c = q - vec3(.38, .16, .1); c.yz *= cevir(.7);
+  float plazmit = length(vec2(length(c.xy) - .1, c.z)) - .018;
+  float x = clamp(q.x, .95, 2.1), k = 9.;
+  float kamci = length(q - vec3(x, .1 * sin(k * x), .1 * cos(k * x))) - .028;
+  kamci = birlestir(kamci, kapsul(q, vec3(.88, 0, 0), vec3(1.0, .1 * sin(k), .1 * cos(k)), .03), .05) * .6;
+  return yakin(yakin(yakin(vec2(dna * .8, 1), vec2(rib, 2)), vec2(plazmit, 3)), vec2(kamci, 4));
+}
+vec4 renk(float m, vec3 p) {
+  if (m < 1.5) return vec4(.88, .58, 1., .4);
+  if (m < 2.5) return vec4(.25, .55, 1., .3);
+  if (m < 3.5) return vec4(1., .78, .2, .25);
+  return vec4(.85, .95, .80, .4);
+}`,
+
+    // Sinir hücresi: gövde, dallanan dendritler, miyelinli uzun akson. Gövdede bol mitokondri ve granüllü ER.
+    'h-noron': `
+const vec3 GOVDE = vec3(-.62, .12, 0);
+float dal(vec3 p, vec3 a, vec3 b, float r1, float r2) {
+  vec3 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.);
+  return length(pa - ba * h) - mix(r1, r2, h);
+}
+float aksonX(float x) { return .12 - .3 * smoothstep(-.3, 1.5, x); }
+float kabuk(vec3 p) {
+  float d = elipsoid(p - GOVDE, vec3(.40, .34, .30)) + .02 * doku(p * 6.);
+  for (int i = 0; i < 6; i++) {
+    float a = 1.4 + float(i) * .62, b = .3 * sin(float(i) * 2.1);
+    vec3 u = normalize(vec3(cos(a), sin(a), b)), uc = GOVDE + u * .85;
+    vec3 v = normalize(u + vec3(.3 * sin(float(i) * 3.), .35, .25 * cos(float(i))));
+    d = birlestir(d, dal(p, GOVDE + u * .25, uc, .075, .035), .08);
+    d = birlestir(d, dal(p, uc, uc + v * .35, .035, .018), .04);
+    d = birlestir(d, dal(p, uc, uc + normalize(u - v * .5) * .3, .035, .018), .04);
+  }
+  float x = clamp(p.x, -.3, 1.55);
+  float akson = length(p - vec3(x, aksonX(x), 0)) - .045;
+  d = birlestir(d, akson, .1);
+  vec3 s = vec3(1.55, aksonX(1.55), 0);
+  for (int i = 0; i < 3; i++) {
+    float a = -.8 + float(i) * .8; vec3 u = normalize(vec3(.8, sin(a), cos(a) * .6));
+    d = min(d, birlestir(dal(p, s, s + u * .28, .03, .02), length(p - s - u * .3) - .055, .04));
+  }
+  return d;
+}
+vec4 kabukRenk(vec3 p) { return vec4(mix(vec3(.55, .25, .85), vec3(.95, .55, 1.), smoothstep(-.5, .6, p.y)), .42); }
+vec2 harita(vec3 p) {
+  float cek = length(p - GOVDE - vec3(.02, .02, .02)) - .15, cik = length(p - GOVDE - vec3(.06, .06, .1)) - .05;
+  vec3 h = (p - GOVDE) / .11, no = round(h), e = h - no;
+  float mito = (kapsul(e, vec3(-.25, 0, 0), vec3(.25, 0, 0), .16)) * .11;
+  mito = max(mito, elipsoid(p - GOVDE, vec3(.30, .25, .22))); mito = max(mito, .2 - length(p - GOVDE) + .0);
+  mito = rast(no) < .55 ? 9. : mito;
+  float x = clamp(p.x, -.2, 1.5), n = floor((x + .2) / .25), m = -.2 + (n + .5) * .25;
+  float miyelin = 9.;
+  if (p.x > -.15 && p.x < 1.48) { vec3 c = vec3(m, aksonX(m), 0); vec3 d = p - c; miyelin = kapsul(d, vec3(-.085, 0, 0), vec3(.085, 0, 0), .085); }
+  return yakin(yakin(yakin(vec2(cek, 1), vec2(cik, 2)), vec2(mito, 3)), vec2(miyelin, 4));
+}
+vec4 renk(float m, vec3 p) {
+  if (m < 1.5) return vec4(.45, .25, .95, .35);
+  if (m < 2.5) return vec4(.90, .30, .75, .4);
+  if (m < 3.5) return vec4(1., .45, .12, .35);
+  return vec4(.95, .92, 1., .35);
+}`,
+
+    // Kas hücresi (iskelet kası lifi): çok çekirdekli; içi çizgili protein iplikleriyle (miyofibril) dolu.
+    'h-kas': BOS_KABUK + `
+float kz() { return mix(.7, .0, uKes); }
+vec2 harita(vec3 p) {
+  vec3 q = p; q.xy *= cevir(.18);
+  float silindir_ = max(length(q.yz) - .52, abs(q.x) - 1.05);
+  float kes = min(q.z - kz(), q.x + .35);                      // önden ve sağ yarıdan açılan bölge
+  float zar = max(max(silindir_, -(silindir_ + .035)), kes);
+  // Miyofibriller: altıgen düzende dizilmiş ince silindirler
+  vec2 k = vec2(.17, .147), a = q.yz - k * round(q.yz / k), b = q.yz - k * (round(q.yz / k - .5) + .5);
+  float fib = max(min(length(a), length(b)) - .066, max(length(q.yz) - .47, abs(q.x) - 1.0));
+  // Çekirdekler: zarın hemen altında, lif boyunca
+  float cek = 9.;
+  for (int i = 0; i < 4; i++) { float x = -.85 + float(i) * .55, a2 = float(i) * 2.3; cek = min(cek, elipsoid(q - vec3(x, .46 * cos(a2), .46 * sin(a2)), vec3(.17, .06, .06))); }
+  // Mitokondriler: iplikler arasında
+  vec3 h = q / vec3(.16, .17, .147), no = round(h), e = q - no * vec3(.16, .17, .147) - vec3(0, .085, .073);
+  float mito = rast(no) < .7 ? 9. : max(max(kapsul(e, vec3(-.04, 0, 0), vec3(.04, 0, 0), .026), length(q.yz) - .44), abs(q.x) - .95);
+  return yakin(yakin(yakin(vec2(zar, 1), vec2(max(fib, kes), 2)), vec2(max(cek, kes), 3)), vec2(max(mito, kes), 4));
+}
+vec4 renk(float m, vec3 p) {
+  vec3 q = p; q.xy *= cevir(.18);
+  if (m < 1.5) return vec4(mix(vec3(.62, .10, .14), vec3(.92, .38, .36), .5 + .5 * sin(q.x * 39.)), .4);
+  if (m < 2.5) {   // çizgiler: koyu (A) ve açık (I) bantlar, ince Z çizgileri
+    float b = fract(q.x / .16 + .5), z = smoothstep(.03, .0, abs(b - .5));
+    vec3 c = mix(vec3(1., .62, .58), vec3(.62, .10, .14), 1. - step(.3, abs(b - .5)));
+    return vec4(mix(c, vec3(.25, .02, .05), z), .35);
+  }
+  if (m < 3.5) return vec4(.45, .25, .95, .35);
+  return vec4(1., .45, .12, .35);
+}`,
+
+    // Akyuvar: şekil değiştirip bakteriyi yutar; içinde bol lizozom ve parçalı çekirdek var.
+    'h-akyuvar': `
+float kabuk(vec3 p) {
+  float d = length(p * vec3(1., 1.05, 1.1)) - .78 + .07 * doku(p * 3.) - .03 * sin(p.x * 7.) * sin(p.y * 6.);
+  d = birlestir(d, kapsul(p, vec3(.4, .45, .1), vec3(1.05, .62, .15), .14), .25);
+  d = birlestir(d, kapsul(p, vec3(.45, .05, .1), vec3(1.15, .1, .1), .13), .25);
+  return d * .9;
+}
+vec4 kabukRenk(vec3 p) { return vec4(mix(vec3(.62, .55, .85), vec3(.95, .9, 1.), smoothstep(-.6, .6, p.y)), .36); }
+vec2 harita(vec3 p) {
+  float cek = birlestir(birlestir(length(p - vec3(-.25, .18, -.05)) - .19, length(p - vec3(-.1, -.1, -.1)) - .17, .08), length(p - vec3(-.38, -.15, 0)) - .16, .08);
+  vec3 h = p / .2, no = round(h), e = h - no - .35 * (vec3(rast(no), rast(no + 5.), rast(no + 9.)) - .5);
+  float liz = max((length(e) - .3) * .2, length(p) - .62);
+  liz = rast(no + 2.) < .4 ? 9. : max(liz, .26 - length(p - vec3(-.25, 0, -.05)));
+  float bakteri = kapsul(p, vec3(.95, .38, .12), vec3(1.25, .30, .12), .12);   // yutulmakta olan bakteri
+  float yutulan = kapsul(p, vec3(.15, -.35, .2), vec3(.32, -.42, .22), .09);    // içeride sindirilen bakteri
+  float koful = abs(length(p - vec3(.24, -.39, .21)) - .2) - .012;
+  return yakin(yakin(yakin(vec2(cek, 1), vec2(liz, 2)), vec2(min(bakteri, yutulan), 3)), vec2(koful, 4));
+}
+vec4 renk(float m, vec3 p) {
+  if (m < 1.5) return vec4(.42, .22, .92, .35);
+  if (m < 2.5) return vec4(.05, .80, .65, .25);
+  if (m < 3.5) return vec4(.30, .75, .25, .4);
+  return vec4(.75, .85, 1., .2);
+}`,
+
+    // Yaprak (palizat) hücresi: uzun, çeperli; içi kloroplastla dolu, ortada büyük koful.
+    'h-yaprak': BOS_KABUK + `
+float kz() { return mix(.8, .0, uKes); }
+float kutu_(vec3 p, float i) { return kutu(p, vec3(.52 - i, 1.08 - i, .46 - i), .22 - i * .5); }
+vec2 harita(vec3 p) {
+  vec3 q = p; q.xy *= cevir(-.12);
+  float g = kutu_(q, 0.);
+  float ceper = max(max(g, -(g + .085)), q.z - kz());
+  float zar = max(max(g + .1, -(g + .125)), q.z - kz() - .01);
+  float koful = kutu_(q - vec3(.02, 0, -.10), .23) + .02 * doku(q * 4.);
+  koful = max(koful, q.z - kz() + .03);
+  // Kloroplastlar duvarlar boyunca dizilir
+  float klo = 9.;
+  vec3 h = q; float n = clamp(round(h.y / .2), -4., 4.); h.y -= n * .2;
+  for (int i = 0; i < 3; i++) {
+    vec3 c = i == 0 ? vec3(-.33, 0, -.05) : i == 1 ? vec3(.33, 0, -.05) : vec3(0, 0, -.30);
+    float sx = i == 2 ? .13 : .055, sz = i == 2 ? .055 : .13;
+    for (int j = -1; j <= 1; j++) {
+      vec3 d = h - c - (i == 2 ? vec3(float(j) * .2, 0, 0) : vec3(0, 0, float(j) * .17 + .05));
+      if (i < 2 && j == 1 && q.z > kz() - .1) continue;
+      klo = min(klo, elipsoid(d, vec3(sx, .085, sz)));
+    }
+  }
+  klo = max(klo, q.z - kz() + .02);
+  float cek = elipsoid(q - vec3(.28, .62, -.1), vec3(.1, .12, .1));
+  vec2 s = yakin(vec2(ceper, 1), vec2(zar, 2));
+  return yakin(yakin(yakin(s, vec2(koful, 3)), vec2(klo, 4)), vec2(cek, 5));
+}
+vec4 renk(float m, vec3 p) {
+  if (m < 1.5) return vec4(p.z > kz() - .01 ? vec3(.75, 1., .45) : mix(vec3(.30, .62, .12), vec3(.55, .85, .25), doku(p * 5.)), .5);
+  if (m < 2.5) return vec4(.85, 1., .7, .4);
+  if (m < 3.5) return vec4(.30, .62, .95, .1);
+  if (m < 4.5) return vec4(mix(vec3(.08, .45, .10), vec3(.30, .78, .20), doku(p * 9.)), .3);
+  return vec4(.45, .25, .95, .35);
+}`,
+
     /* ---------- Sito'nun gövdesi (yüzü cizimler.js'te eklenir) ---------- */
 
     'sito-govde': `

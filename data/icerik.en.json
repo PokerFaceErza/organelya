@@ -751,6 +751,12 @@
    "simge": "sentrozom"
   },
   {
+   "id": "cesit",
+   "ad": "Cell Expert",
+   "sart": "Get at least 7 of the 8 questions right in Cell Types.",
+   "simge": "mitokondri"
+  },
+  {
    "id": "kahraman",
    "ad": "Hero of Cell Town",
    "sart": "Finish the last chapter of the story mode.",
@@ -1290,6 +1296,233 @@
    }
   ]
  },
+ "hucreler": [
+  {
+   "id": "noron",
+   "ad": "Nerve cell",
+   "kisa": "Carries electrical messages around the body.",
+   "boyut": "Its body is about 0.004-0.1 mm; its axon can be over a meter long.",
+   "tanim": "It carries electrical messages around the body with its long extensions.",
+   "ozellik": [
+    {
+     "organel": null,
+     "metin": "It has long extensions: dendrites receive messages and the axon passes them on. The myelin sheath around the axon speeds this up."
+    },
+    {
+     "organel": "mitokondri",
+     "metin": "It has many mitochondria: sending messages and running ion pumps takes a lot of energy."
+    },
+    {
+     "organel": "ribozom",
+     "metin": "Its body is rich in ribosomes and rough endoplasmic reticulum; it constantly makes the proteins it needs."
+    },
+    {
+     "organel": null,
+     "metin": "Mature nerve cells usually don't divide. That's why they don't easily recover after damage."
+    }
+   ],
+   "bol": [
+    "mitokondri",
+    "ribozom",
+    "er"
+   ],
+   "yok": [],
+   "sasirtici": "The human brain is estimated to have about 86 billion nerve cells.",
+   "aci": [
+    14,
+    -18
+   ],
+   "olcek": 1.45
+  },
+  {
+   "id": "kas",
+   "ad": "Muscle cell",
+   "kisa": "Contracts to make movement possible.",
+   "boyut": "Thin but long; it can reach several centimeters.",
+   "tanim": "It has more than one nucleus and contracts to make movement possible.",
+   "ozellik": [
+    {
+     "organel": "mitokondri",
+     "metin": "It has many mitochondria: contracting uses a lot of ATP."
+    },
+    {
+     "organel": "cekirdek",
+     "metin": "A skeletal muscle cell has many nuclei, because it forms when many cells fuse together."
+    },
+    {
+     "organel": "er",
+     "metin": "Its special endoplasmic reticulum stores calcium. When the calcium is released, the muscle contracts."
+    },
+    {
+     "organel": null,
+     "metin": "It is packed with protein threads that contract. These threads make muscle look striped under a microscope."
+    }
+   ],
+   "bol": [
+    "mitokondri",
+    "cekirdek",
+    "er"
+   ],
+   "yok": [],
+   "sasirtici": "When oxygen runs short, a muscle cell switches to anaerobic respiration, which produces lactic acid.",
+   "aci": [
+    26,
+    -30
+   ],
+   "olcek": 1.2
+  },
+  {
+   "id": "alyuvar",
+   "ad": "Red blood cell",
+   "kisa": "Carries oxygen in the blood.",
+   "boyut": "About 0.007 mm across.",
+   "tanim": "It has no nucleus and is shaped like a disc that is dented on both sides.",
+   "ozellik": [
+    {
+     "organel": "cekirdek",
+     "metin": "A mature human red blood cell has no nucleus: this leaves more room for hemoglobin, which carries oxygen."
+    },
+    {
+     "organel": "mitokondri",
+     "metin": "It has no mitochondria either, so it doesn't use up the oxygen it carries."
+    },
+    {
+     "organel": "ribozom",
+     "metin": "A mature red blood cell has no ribosomes, so it can't make new proteins."
+    },
+    {
+     "organel": null,
+     "metin": "It is shaped like a disc dented on both sides. This shape increases its surface and helps it squeeze through narrow capillaries."
+    }
+   ],
+   "bol": [],
+   "yok": [
+    "cekirdek",
+    "mitokondri",
+    "ribozom",
+    "er",
+    "golgi"
+   ],
+   "sasirtici": "A red blood cell lives about 120 days. Your bone marrow makes millions of new ones every second.",
+   "aci": [
+    0,
+    0
+   ],
+   "olcek": 1.4
+  },
+  {
+   "id": "akyuvar",
+   "ad": "White blood cell",
+   "kisa": "Swallows and destroys germs.",
+   "boyut": "Most are bigger than red blood cells, about 0.01-0.02 mm.",
+   "tanim": "It changes shape to swallow germs and contains many lysosomes.",
+   "ozellik": [
+    {
+     "organel": "lizozom",
+     "metin": "It has many lysosomes: it digests the germs it swallows with their enzymes."
+    },
+    {
+     "organel": null,
+     "metin": "It can change shape, wrapping its extensions around germs and taking them in. This is called phagocytosis."
+    },
+    {
+     "organel": "cekirdek",
+     "metin": "It has a nucleus; in some white blood cells the nucleus looks like it has several lobes."
+    }
+   ],
+   "bol": [
+    "lizozom"
+   ],
+   "yok": [],
+   "sasirtici": "White blood cells can squeeze through the walls of capillaries into the tissues.",
+   "aci": [
+    10,
+    -14
+   ],
+   "olcek": 1.25
+  },
+  {
+   "id": "bakteri",
+   "ad": "Bacterium",
+   "kisa": "A single-celled prokaryotic organism.",
+   "boyut": "About 0.001-0.005 mm; even smaller than a red blood cell.",
+   "tanim": "It has no nucleus and no membrane-bound organelles; its DNA sits in the cytoplasm.",
+   "ozellik": [
+    {
+     "organel": "cekirdek",
+     "metin": "It has no nucleus: its DNA sits in the cytoplasm without a membrane around it. That's why it is called a prokaryote."
+    },
+    {
+     "organel": "mitokondri",
+     "metin": "It has no membrane-bound organelles such as mitochondria, the Golgi apparatus or the endoplasmic reticulum."
+    },
+    {
+     "organel": "ribozom",
+     "metin": "It has ribosomes: ribosomes are found in all living cells."
+    },
+    {
+     "organel": null,
+     "metin": "It has a cell wall outside its membrane. Some have a flagellum for swimming and small rings of DNA called plasmids."
+    }
+   ],
+   "bol": [
+    "ribozom"
+   ],
+   "yok": [
+    "cekirdek",
+    "mitokondri",
+    "er",
+    "golgi",
+    "lizozom",
+    "kloroplast",
+    "sentrozom"
+   ],
+   "sasirtici": "The number of bacterial cells living in your body is roughly the same as the number of your own cells.",
+   "aci": [
+    16,
+    -20
+   ],
+   "olcek": 1.45
+  },
+  {
+   "id": "yaprak",
+   "ad": "Leaf cell",
+   "kisa": "Carries out photosynthesis in the leaf.",
+   "boyut": "About 0.03-0.08 mm long.",
+   "tanim": "It has a cell wall and a large vacuole and is packed with chloroplasts.",
+   "ozellik": [
+    {
+     "organel": "kloroplast",
+     "metin": "It has many chloroplasts. These cells stand upright near the top of the leaf to catch the most light."
+    },
+    {
+     "organel": "koful",
+     "metin": "It has a large vacuole; the water-filled vacuole keeps the cell firm."
+    },
+    {
+     "organel": "mitokondri",
+     "metin": "It has mitochondria too, because plants also respire."
+    },
+    {
+     "organel": null,
+     "metin": "It is surrounded by a strong cell wall made of cellulose."
+    }
+   ],
+   "bol": [
+    "kloroplast"
+   ],
+   "yok": [
+    "lizozom",
+    "sentrozom"
+   ],
+   "sasirtici": "A single leaf cell can contain dozens of chloroplasts.",
+   "aci": [
+    14,
+    -20
+   ],
+   "olcek": 1.32
+  }
+ ],
  "karsilastirmalar": [
   {
    "ikili": [

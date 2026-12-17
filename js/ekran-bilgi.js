@@ -113,6 +113,8 @@
       <h3>Mayoz</h3>${liste(Arayuz.icerik().bolunme.mayoz.map(e => `<b>${e.ad}:</b> ${e.is}`))}
       <h3>Sorular</h3>${liste([...Arayuz.icerik().bolunme.olaylar.map(o => `${o.metin} <b>Cevap: ${o.evre}.</b>`), ...Arayuz.icerik().bolunme.karsilastir.map(k => `${k.soru} <b>Cevap: ${k.dogru}.</b> Diğer şıklar: ${k.yanlis.join(', ')}.`),
         `Kromozom sayıları (2n): ${Arayuz.icerik().bolunme.canlilar.map(c => `${c.ad} ${c.n}`).join(', ')}.`])}
+      <h2>Hücre Çeşitleri</h2>${Arayuz.icerik().hucreler.map(c => `<h3>${c.ad}</h3>${liste([`<b>Kısa:</b> ${c.kisa} <b>Boyut:</b> ${c.boyut} <b>Soru tanımı:</b> ${c.tanim}`, ...c.ozellik.map(o => o.metin),
+        `<b>Bol bulunur:</b> ${c.bol.map(o => Oyun.organel(o).ad).join(', ') || '-'}. <b>Bulunmaz:</b> ${c.yok.map(o => Oyun.organel(o).ad).join(', ') || '-'}.`, `<b>Biliyor muydun:</b> ${c.sasirtici}`])}`).join('')}
       <h2>Hikâye modu metinleri</h2>${liste(Arayuz.icerik().hikaye.map((b, i) => `<b>${i + 1}. ${b.ad}:</b> ${b.giris} <i>Görev:</i> ${b.gorev} <i>Bitince:</i> ${b.cikis}`))}
       <h2>Virüs Savunması'ndaki özel güçler</h2>${liste(Object.values(Savunma.OZEL_GUC).map(g => `<b>${g.ad}:</b> ${g.is}`))}
       <h2>Ön test ve son test</h2>${seviyeler.map(([s, yazi]) => `<h3>${yazi}</h3>${liste(Olcum.sorular(s).map(x => `${x.soru} <b>Cevap: ${x.dogru}.</b> Diğer şıklar: ${x.yanlis.join(', ')}.`))}`).join('')}

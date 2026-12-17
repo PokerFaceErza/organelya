@@ -127,6 +127,9 @@ const Arayuz = (() => {
           <button type="button" class="mod mod-bolunme" data-mod="bolunme">
             <span class="mod-sahne">${sahne([['mitoz-3', 'a']])}</span>
             <span class="mod-yazi"><b>Bölünme Laboratuvarı</b><span>Mitozu ve mayozu 3B izle, evreleri öğren.</span>${rekor('bolunme') ? `<em>En iyin: ${rekor('bolunme')} / 8</em>` : ''}</span></button>
+          <button type="button" class="mod mod-cesitler" data-mod="cesitler">
+            <span class="mod-sahne">${sahne([['h-noron', 'a'], ['h-alyuvar', 'b'], ['h-bakteri', 'c']])}</span>
+            <span class="mod-yazi"><b>Hücre Çeşitleri</b><span>Sinir, kas, kan, bakteri ve yaprak hücresi: Yapısı görevine nasıl uyuyor?</span>${rekor('cesitler') ? `<em>En iyin: ${rekor('cesitler')} / 8</em>` : ''}</span></button>
           <button type="button" class="mod mod-mikroskop" data-mod="mikroskop">
             <span class="mod-sahne">${sahne([['mitokondri', 'a'], ['kloroplast', 'b'], ['cekirdek', 'c']])}</span>
             <span class="mod-yazi"><b>3B Mikroskop</b><span>Organelleri döndür, kes ve içlerinde ne olduğunu gör.</span></span></button>
